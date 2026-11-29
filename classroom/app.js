@@ -1777,6 +1777,11 @@ openMathsExample('unlikeFractionsExample','Adding Unlike Fractions',[
   'Multiply the top and bottom of 1/2 by 3 to get 3/6. Multiply the top and bottom of 1/3 by 2 to get 2/6.',
   'Add 3/6 and 2/6. Three sixths plus two sixths is five sixths, so 1/2 + 1/3 = 5/6.',
 ]);
+openMathsExample('roundingTenExample','Rounding to the Nearest Ten',[
+  'Round 47 to the nearest ten. On a number line, 47 lies between 40 and 50.',
+  'The halfway point between 40 and 50 is 45. Since 47 is greater than 45, it is closer to 50.',
+  'So 47 rounded to the nearest ten is 50. For whole numbers, round up when the units digit is 5 or more, and round down when it is less than 5.',
+]);
 practiceButton.addEventListener('click',openPractice);
 startPracticeButton.addEventListener('click',startPracticeSession);
 startDiagnosticButton.addEventListener('click',startDiagnosticSession);
