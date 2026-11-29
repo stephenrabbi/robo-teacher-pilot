@@ -2189,7 +2189,14 @@ async function finishRecording(){
   micButton.disabled=true;
   try{
     const token=await ensureSession();const body=new FormData();body.append('session_token',token);body.append('language',language.value);
-    const videoContext=lessonInterruption?.video||captureLessonCheckpoint()?.video;if(window.RoboTeacherVideos?.validCheckpoint(videoContext)){body.append('video_id',videoContext.id);body.append('video_time',String(videoContext.time));}
+    const checkpoint=lessonInterruption||captureLessonCheckpoint();
+    const videoContext=checkpoint?.video;
+    if(window.RoboTeacherVideos?.validCheckpoint(videoContext)){
+      body.append('video_id',videoContext.id);
+      body.append('video_time',String(videoContext.time));
+    }
+    const lessonStep=checkpoint?.step?.trim();
+    if(lessonStep)body.append('lesson_step',Array.from(lessonStep).slice(0,1000).join(''));
     body.append('audio',blob,`maths-question.${type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'}`);
     const response=await fetch('/api/classroom/audio',{method:'POST',headers:{'Accept':'application/json'},body});
     const data=await response.json();
