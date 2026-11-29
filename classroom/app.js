@@ -1782,6 +1782,11 @@ openMathsExample('roundingTenExample','Rounding to the Nearest Ten',[
   'The halfway point between 40 and 50 is 45. Since 47 is greater than 45, it is closer to 50.',
   'So 47 rounded to the nearest ten is 50. For whole numbers, round up when the units digit is 5 or more, and round down when it is less than 5.',
 ]);
+openMathsExample('linearGraphsExample','Linear Graphs',[
+  'Draw the graph of y = 2x + 1. Start a table of values with x equal to −1, 0, and 1.',
+  'Substitute each x value into y = 2x + 1. The corresponding y values are −1, 1, and 3.',
+  'Plot the points (−1, −1), (0, 1), and (1, 3). Join them with a straight line. The line crosses the y-axis at 1 and rises by 2 for every 1 unit to the right.',
+]);
 practiceButton.addEventListener('click',openPractice);
 startPracticeButton.addEventListener('click',startPracticeSession);
 startDiagnosticButton.addEventListener('click',startDiagnosticSession);
