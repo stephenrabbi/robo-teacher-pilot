@@ -617,13 +617,17 @@ def _algebraic_fractions(level):
     denominator = _int(2, 9)
     common_factor = _int(2, 5) if level == "Easy" else _int(6, 12)
     top, bottom = numerator * common_factor, denominator * common_factor
+    divisor = math.gcd(top, bottom)
     answer = _fraction(Fraction(top, bottom))
     return (
         f"Simplify ({top}x)/({bottom}x), where x is not zero.",
         "Cancel the common nonzero factor x, then reduce the fraction.",
         answer,
         f"Step 1: Cancel x because x is not zero. This leaves {top}/{bottom}.\n"
-        f"Step 2: Reduce the fraction. Therefore, the answer is {answer}.",
+        f"Step 2: The highest common factor of {top} and {bottom} is {divisor}.\n"
+        f"Step 3: Divide both by {divisor}: ({top} ÷ {divisor})/({bottom} ÷ {divisor}) "
+        f"= {top // divisor}/{bottom // divisor}.\n"
+        f"Therefore, the answer is {answer}.",
     )
 
 
