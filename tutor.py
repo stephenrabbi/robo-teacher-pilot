@@ -813,7 +813,7 @@ def generate_visual_aid(text: str, response_language: str, class_level: str = "J
         points = [{"label": f"{x},{y}", "value": index + 1} for index, (x, y) in enumerate(coordinate_matches[:8])]
         return {"title": title, "kind": "coordinate", "items": points, "caption": caption}
     if response_language == "English" and re.search(r"\bnumber line\b", text, re.IGNORECASE):
-        inequality = re.search(r"(?<![\w.])x\s*(<=|>=|≤|≥|<|>)\s*([−-]?\d+(?:\.\d+)?)(?![\w./])", text)
+        inequality = re.search(r"(?<![\w.])x\s*(<=|>=|≤|≥|<|>)\s*([−-]?\d+(?:\.\d+)?)(?![\w/]|\.\d)", text)
         if inequality:
             relation, endpoint = inequality.groups()
             value = float(endpoint.replace("−", "-"))
