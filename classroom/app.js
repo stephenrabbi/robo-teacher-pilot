@@ -252,6 +252,7 @@ let teacherAudioGain=null;
 const teacherAudioSources=new Set();
 let activeMathsNarration=null;
 const mathsNarrationCheckpoints=new Map();
+const recordedVoiceCheckpoints=new WeakSet();
 const founderAudioSources=new Set();
 let teacherStreamComplete=false;
 let founderStreamComplete=false;
@@ -1656,7 +1657,18 @@ askLessonQuestion.addEventListener('click',event=>{
   if(lessonInterruption){const checkpoint=lessonInterruption;lessonInterruption=null;lessonDirector.classList.remove('lesson-paused');if(checkpoint.example||checkpoint.video)restoreLessonCheckpoint(checkpoint);else renderCurrentLessonStep();setLearningStatus('Paused explanation resumed');if(event.detail===0&&teachingStage.mode==='lesson')canvasAnswer.focus({preventScroll:true});return}
   pauseLessonForQuestion();question.placeholder='Ask a question about this step…';question.focus();
 });
-returnToLesson.addEventListener('click',event=>{if(!lessonHistory.length)return;stopTeacherAudio();lessonInterruption=null;lessonDirector.classList.remove('lesson-paused');const lesson=lessonHistory.pop();restoreLessonCheckpoint(lesson);canvasStatus.textContent='Previous lesson resumed';setLearningStatus('Returned to your lesson');if(event.detail===0&&teachingStage.mode==='lesson')canvasAnswer.focus({preventScroll:true})});
+returnToLesson.addEventListener('click',event=>{
+  if(!lessonHistory.length)return;
+  const checkpoint=lessonHistory[lessonHistory.length-1];
+  if(recordedVoiceCheckpoints.has(checkpoint)&&mathsNarrationCheckpoints.has(checkpoint)){
+    resumeBookmarkedLessonByVoice();
+  }else{
+    stopTeacherAudio();lessonInterruption=null;lessonDirector.classList.remove('lesson-paused');
+    restoreLessonCheckpoint(lessonHistory.pop());
+    canvasStatus.textContent='Previous lesson resumed';setLearningStatus('Returned to your lesson');
+  }
+  if(event.detail===0&&teachingStage.mode==='lesson')canvasAnswer.focus({preventScroll:true});
+});
 endLesson.addEventListener('click',event=>{stopTeacherAudio();currentLesson=null;lessonInterruption=null;lessonHistory.length=0;clearClassroomSnapshot();lessonDirector.classList.add('hidden');lessonDirector.classList.remove('lesson-paused');canvasWork.classList.add('hidden');canvasEmpty.classList.remove('hidden');canvasAnswer.replaceChildren();readAnswerButton.disabled=true;question.placeholder='Ask your teacher a question…';setLearningStatus('Lesson ended');if(event.detail===0)question.focus()});
 
 window.addEventListener('pagehide',saveClassroomSnapshot);
@@ -2202,7 +2214,12 @@ async function finishRecording(){
     const data=await response.json();
     if(response.status===401){sessionToken=null;throw new Error('session');}
     if(!response.ok)throw new Error(data.detail||'request');
-    if(lessonInterruption){lessonHistory.push(lessonInterruption);lessonInterruption=null;lessonDirector.classList.remove('lesson-paused')}
+    if(lessonInterruption){
+      recordedVoiceCheckpoints.add(lessonInterruption);
+      lessonHistory.push(lessonInterruption);
+      lessonInterruption=null;
+      lessonDirector.classList.remove('lesson-paused');
+    }
     canvasWork.classList.add('text-only');problemPreview.hidden=true;
     backToWhiteboard.classList.add('hidden');
     showCanvasAnswer(data.reply,'Voice question explained',true);
