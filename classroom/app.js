@@ -1787,6 +1787,11 @@ openMathsExample('linearGraphsExample','Linear Graphs',[
   'Substitute each x value into y = 2x + 1. The corresponding y values are −1, 1, and 3.',
   'Plot the points (−1, −1), (0, 1), and (1, 3). Join them with a straight line. The line crosses the y-axis at 1 and rises by 2 for every 1 unit to the right.',
 ]);
+openMathsExample('linearInequalitiesExample','Linear Inequalities',[
+  'Solve 2x + 3 < 9. Subtract 3 from both sides to get 2x < 6.',
+  'Divide both sides by positive 2. The inequality sign keeps its direction, so x < 3.',
+  'On a number line, draw an open circle at 3 and shade to the left. Check with x = 2: 2 × 2 + 3 = 7, and 7 < 9.',
+]);
 practiceButton.addEventListener('click',openPractice);
 startPracticeButton.addEventListener('click',startPracticeSession);
 startDiagnosticButton.addEventListener('click',startDiagnosticSession);
