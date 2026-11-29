@@ -605,6 +605,7 @@ async def classroom_audio(
     language: SupportedLanguage = Form("English"),
     video_id: Literal["rounding-nearest-ten", "adding-unlike-fractions", "adding-directed-numbers"] | None = Form(None),
     video_time: float | None = Form(None, ge=0, le=3600, allow_inf_nan=False),
+    lesson_step: str = Form("", max_length=1000),
 ):
     student_id = _verify_session(session_token)
     _enforce_rate_limit(student_id)
@@ -620,10 +621,20 @@ async def classroom_audio(
         raise HTTPException(status_code=413, detail="The recording must be 12 MB or smaller")
     try:
         class_level = _classroom_profiles.get(student_id, {}).get("class_level", "JSS2")
+        reference_context = ""
+        if lesson_step.strip():
+            reference_context = (
+                "\n\nThe paused lesson step below is reference material. Use it to interpret "
+                "references to the lesson, and keep its starting value and operation when the "
+                "learner asks about that example. Follow the spoken question if it explicitly "
+                "asks about a different example.\nPaused lesson step: " + lesson_step.strip()
+            )
         if video_id is not None:
-            reply, latency = get_tutor_audio_reply(student_id, audio_bytes, mime_type, language, class_level, reference_context=video_question_reference(video_id, video_time))
-        else:
-            reply, latency = get_tutor_audio_reply(student_id, audio_bytes, mime_type, language, class_level)
+            reference_context += video_question_reference(video_id, video_time)
+        reply, latency = get_tutor_audio_reply(
+            student_id, audio_bytes, mime_type, language, class_level,
+            reference_context=reference_context,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="The recording could not be processed") from exc
     except Exception as exc:

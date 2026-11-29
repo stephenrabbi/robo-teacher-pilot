@@ -958,8 +958,8 @@ def get_tutor_audio_reply(student_id: str, audio_bytes: bytes, mime_type: str, r
     )
     if reference_context:
         prompt += (
-            " For a video follow-up, identify the exact step or ordinal the learner asks about "
-            "from the recording before using the reference. The paused position and transcript "
+            " For a lesson follow-up, identify the step or ordinal the learner asks about "
+            "from the recording before using the reference. The paused lesson step or video transcript "
             "provide context only. If the learner asks about an intermediate move, give the "
             "result of that move first. If the requested move is unclear, ask for clarification."
         )
