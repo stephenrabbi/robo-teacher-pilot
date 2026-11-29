@@ -1741,16 +1741,25 @@ language.addEventListener('change',async()=>{
 });
 languageButton.addEventListener('click',()=>language.focus());
 chatButton.addEventListener('click',openChat);
-document.getElementById('simpleEquationsExample').addEventListener('click',event=>{
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)prepareMathsMouthImages();
-  openChat();
-  showCanvasAnswer([
-    'Solve x − 2 = 5. The goal is to get x on its own.',
-    'Add two to both sides of the equation.',
-    'Simplify to get x = 7. Check: 7 − 2 = 5.',
-  ].join('\n\n'),'Simple Equations');
-  if(event.detail===0)canvasAnswer.focus({preventScroll:true});
-});
+function openMathsExample(buttonId, topic, steps){
+  document.getElementById(buttonId).addEventListener('click',event=>{
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)prepareMathsMouthImages();
+    openChat();
+    showCanvasAnswer(steps.join('\n\n'),topic);
+    if(event.detail===0)canvasAnswer.focus({preventScroll:true});
+  });
+}
+
+openMathsExample('simpleEquationsExample','Simple Equations',[
+  'Solve x − 2 = 5. The goal is to get x on its own.',
+  'Add two to both sides of the equation.',
+  'Simplify to get x = 7. Check: 7 − 2 = 5.',
+]);
+openMathsExample('directedNumbersExample','Directed Numbers',[
+  'Work out 3 + (−5). Start at 3 on the number line.',
+  'Adding negative five means moving five places to the left from 3.',
+  'You land on −2. So 3 + (−5) = −2. Check by moving five places to the right from −2 to get back to 3.',
+]);
 practiceButton.addEventListener('click',openPractice);
 startPracticeButton.addEventListener('click',startPracticeSession);
 startDiagnosticButton.addEventListener('click',startDiagnosticSession);
