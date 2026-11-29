@@ -1772,6 +1772,11 @@ openMathsExample('directedNumbersExample','Directed Numbers',[
   'Adding negative five means moving five places to the left from 3.',
   'You land on −2. So 3 + (−5) = −2. Check by moving five places to the right from −2 to get back to 3.',
 ]);
+openMathsExample('unlikeFractionsExample','Adding Unlike Fractions',[
+  'Work out 1/2 + 1/3. Choose a common denominator. Six is the smallest number divisible by both 2 and 3.',
+  'Multiply the top and bottom of 1/2 by 3 to get 3/6. Multiply the top and bottom of 1/3 by 2 to get 2/6.',
+  'Add 3/6 and 2/6. Three sixths plus two sixths is five sixths, so 1/2 + 1/3 = 5/6.',
+]);
 practiceButton.addEventListener('click',openPractice);
 startPracticeButton.addEventListener('click',startPracticeSession);
 startDiagnosticButton.addEventListener('click',startDiagnosticSession);
