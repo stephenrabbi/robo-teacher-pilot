@@ -2354,6 +2354,30 @@ function renderVisualAid(data,savedGraph){
   if(data.kind==='fraction'){const numerator=Math.round(data.items[0].value),denominator=Math.round(data.items[1].value),model=document.createElement('div');model.className='fraction-model';model.style.setProperty('--fraction-parts',String(denominator));for(let index=0;index<denominator;index++){const part=document.createElement('span');if(index<numerator)part.className='shaded';model.appendChild(part)}const label=document.createElement('strong');label.textContent=`${numerator}/${denominator}`;visualGraphic.append(model,label);return;}
   if(data.kind==='balance'){const beam=document.createElement('div');beam.className='balance-model';data.items.slice(0,2).forEach(item=>{const side=document.createElement('div'),value=document.createElement('strong'),label=document.createElement('span');value.textContent=String(item.value);label.textContent=item.label;side.append(value,label);beam.appendChild(side)});visualGraphic.appendChild(beam);return;}
   if(data.kind==='geometry'){window.RoboTeacherGeometry.renderGeometry(visualGraphic,data.items?.[0]?.label);return;}
+  if(data.kind==='inequality_number_line'){
+    const namespace='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(namespace,'svg');
+    svg.setAttribute('viewBox','0 0 320 96');
+    svg.setAttribute('width','100%');
+    svg.style.maxWidth='420px';
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',data.title+'. '+data.caption);
+    const add=(tag,attributes)=>{
+      const node=document.createElementNS(namespace,tag);
+      for(const [name,value] of Object.entries(attributes))node.setAttribute(name,value);
+      svg.appendChild(node);
+      return node;
+    };
+    const left=data.direction==='left';
+    const tip=left?20:300;
+    const tail=left?34:286;
+    add('path',{d:'M20 42H300 M20 42l9 -5 M20 42l9 5 M300 42l-9 -5 M300 42l-9 5',fill:'none',stroke:'currentColor'});
+    add('path',{d:`M160 42H${tip} M${tail} 34L${tip} 42L${tail} 50`,fill:'none',stroke:'#0284c7','stroke-width':4,'stroke-linejoin':'round'});
+    add('circle',{cx:160,cy:42,r:7,fill:data.included?'#0284c7':'Canvas',stroke:'#0284c7','stroke-width':4});
+    add('text',{x:160,y:72,'text-anchor':'middle',fill:'currentColor'}).textContent=data.items[0].label;
+    visualGraphic.appendChild(svg);
+    return;
+  }
   if(data.kind==='coordinate'){
     const items=data.items.slice(0,8).map(item=>({label:String(item.label).slice(0,160)}));
     const graph=window.RoboTeacherGraphs.renderCoordinateGraph(visualGraphic,items,data.title,{saved:savedGraph,onChange:saveClassroomSnapshot});

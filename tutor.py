@@ -812,6 +812,23 @@ def generate_visual_aid(text: str, response_language: str, class_level: str = "J
         title, caption = labels.get(response_language, labels["English"])
         points = [{"label": f"{x},{y}", "value": index + 1} for index, (x, y) in enumerate(coordinate_matches[:8])]
         return {"title": title, "kind": "coordinate", "items": points, "caption": caption}
+    if response_language == "English" and re.search(r"\bnumber line\b", text, re.IGNORECASE):
+        inequality = re.search(r"(?<![\w.])x\s*(<=|>=|≤|≥|<|>)\s*([−-]?\d+(?:\.\d+)?)(?![\w/]|\.\d)", text)
+        if inequality:
+            relation, endpoint = inequality.groups()
+            value = float(endpoint.replace("−", "-"))
+            if abs(value) <= 1_000_000:
+                relation = {"<=": "≤", ">=": "≥"}.get(relation, relation)
+                direction = "left" if relation in ("<", "≤") else "right"
+                included = relation in ("≤", "≥")
+                return {
+                    "title": f"Number line for x {relation} {endpoint}",
+                    "kind": "inequality_number_line",
+                    "items": [{"label": endpoint, "value": value}],
+                    "direction": direction,
+                    "included": included,
+                    "caption": f"The endpoint is {'included' if included else 'excluded'}. The solution extends to the {direction}.",
+                }
     geometry=geometry_visual_aid(text,response_language)
     if geometry is not None:
         return geometry
