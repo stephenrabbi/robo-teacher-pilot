@@ -211,7 +211,10 @@ def _factors_roots(level):
             root=_int(3,20); square=root*root
             return (f"What is the square root of {square}?", "Find the number that multiplies by itself to give the value.", str(root), f"Step 1: {root} × {root} = {square}.\nTherefore, √{square} = {root}.")
         common=_int(2,10); a=common*_int(2,6); b=common*_int(2,6); answer=math.gcd(a,b)
-        return (f"Find the HCF of {a} and {b}.", "List the factors common to both numbers.", str(answer), f"Step 1: List the factors of {a} and {b}.\nStep 2: Choose their highest common factor.\nTherefore, the HCF is {answer}.")
+        factors_a = [n for n in range(1, a + 1) if a % n == 0]
+        factors_b = [n for n in range(1, b + 1) if b % n == 0]
+        shared = [n for n in factors_a if b % n == 0]
+        return (f"Find the HCF of {a} and {b}.", "List the factors common to both numbers.", str(answer), f"Step 1: Factors of {a}: {', '.join(map(str, factors_a))}.\nStep 2: Factors of {b}: {', '.join(map(str, factors_b))}.\nStep 3: Common factors: {', '.join(map(str, shared))}. The greatest is {answer}.\nTherefore, the HCF is {answer}.")
     if level == "Medium":
         common=_int(2,10); a=common*_int(2,8); b=common*_int(2,8); answer=math.gcd(a,b)
         return (f"Find the HCF of {a} and {b}.", "List factors or use prime factorisation.", str(answer), f"Step 1: Find the prime factors of both numbers.\nStep 2: Multiply the shared prime factors.\nTherefore, HCF({a}, {b}) = {answer}.")
