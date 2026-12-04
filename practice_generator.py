@@ -479,7 +479,7 @@ def _data_presentation(level):
     frequencies = [_int(2, 12) for _ in range(4)]; answer = sum(frequencies)
     if level == "Medium":
         values = ", ".join(map(str, frequencies))
-        return (f"A frequency table has frequencies {values}. Find the total frequency.", "Add all the frequencies.", str(answer), f"Step 1: Add {values}.\nStep 2: The sum is {answer}.\nTherefore, the total frequency is {answer}.")
+        return (f"A frequency table has frequencies {values}. Find the total frequency.", "Add all the frequencies.", str(answer), f"Step 1: Total frequency = {' + '.join(map(str, frequencies))}.\nStep 2: {frequencies[0]} + {frequencies[1]} = {sum(frequencies[:2])}; {sum(frequencies[:2])} + {frequencies[2]} = {sum(frequencies[:3])}; {sum(frequencies[:3])} + {frequencies[3]} = {answer}.\nTherefore, the total frequency is {answer}.")
     height1, height2 = _int(5, 25), _int(26, 50); difference = height2-height1
     return (f"On a bar chart, Class A has {height1} learners and Class B has {height2}. How many more learners are in Class B?", "Subtract the smaller bar value from the larger one.", str(difference), f"Step 1: Difference = {height2} - {height1}.\nStep 2: The difference is {difference}.\nTherefore, Class B has {difference} more learners.")
 
