@@ -16,6 +16,26 @@
   if(wakeListening)return {state:'listening',icon:'◉',label:'Listening for Robo-Teacher'};
   return {state:'ready',icon:'●',label:'Ready to guide you step by step'};
  }
+ // Time-based smoothing keeps mouth motion consistent across display refresh rates.
+ function speechMotion(samples,previous=0,elapsedMs=16){
+  let energy=0;
+  for(const sample of samples){const level=(sample-128)/128;energy+=level*level}
+  const rms=samples.length?Math.sqrt(energy/samples.length):0;
+  const target=Math.max(0,Math.min(1,(rms-.018)*8.5));
+  const dt=Math.max(0,Math.min(100,elapsedMs));
+  const alpha=1-Math.exp(-dt/(target>previous?35:65));
+  const next=previous+(target-previous)*alpha;
+  return next<.008&&target===0?0:Math.max(0,Math.min(1,next));
+ }
+ // Approximate openness for unscripted speech; never claim phoneme alignment.
+ // Hysteresis prevents rapid switching when speech sits near a threshold.
+ function fallbackMouthCue(energy,previous='X'){
+  if(!Number.isFinite(energy)||energy<.06)return 'X';
+  if(previous==='C'&&energy>=.48)return 'C';
+  if(energy>=.62)return 'C';
+  if(previous==='F'&&energy>=.13)return 'F';
+  return energy>=.22?'F':'X';
+ }
  function mathsGestureTopic(text=''){
   // The classroom uses the lesson's own topic/step, not microphone text,
   // to choose a gentle presenting-arm motion during Maths narration.
@@ -44,6 +64,6 @@
   button.addEventListener('click',()=>{enabled=!enabled;render();});
   preference.addEventListener('change',render);render();
  }
- if(typeof module==='object'&&module.exports)module.exports={teacherPresence,renderTeacherPresence,initGestureMotion,mathsGestureTopic};
- else root.RoboTeacherPresence={teacherPresence,renderTeacherPresence,initGestureMotion,mathsGestureTopic};
+ if(typeof module==='object'&&module.exports)module.exports={teacherPresence,renderTeacherPresence,initGestureMotion,mathsGestureTopic,speechMotion,fallbackMouthCue};
+ else root.RoboTeacherPresence={teacherPresence,renderTeacherPresence,initGestureMotion,mathsGestureTopic,speechMotion,fallbackMouthCue};
 })(typeof window==='undefined'?globalThis:window);
