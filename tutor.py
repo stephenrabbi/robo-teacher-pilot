@@ -289,7 +289,9 @@ def stream_tutor_speech(text: str, language: str = "English", voice_gender: str 
         f"{local_number_direction}"
         f"{delivery_style}"
         f"{_speech_pace_direction(pace)}"
-        "Use punctuation for natural pauses and keep the delivery fluid.\n\n"
+        "Read the transcript verbatim, without adding greetings, commentary or sound effects. "
+        "Use brief thought-group pauses, gentle emphasis on key Maths terms, and a slight upward inflection for questions. "
+        "Avoid exaggerated emotion, sing-song delivery and unnatural pauses within numbers or equations.\n\n"
         f"TRANSCRIPT:\n{transcript}"
     )
     client = _get_client()
@@ -340,7 +342,9 @@ def stream_stable_tutor_speech(text: str, language: str = "English", voice_gende
             f"{local_number_direction}"
             f"{delivery_style}"
             f"{_speech_pace_direction(pace)}"
-            "Use the written punctuation for natural pauses, vary emphasis slightly, and avoid a stiff announcer cadence.\n\n"
+            "Read the transcript verbatim; do not improvise or add greetings. "
+            "Use gentle emphasis, natural pauses between thought groups, and a slight upward inflection for questions. "
+            "Avoid exaggerated emotion and pauses within numbers or equations.\n\n"
             f"TRANSCRIPT:\n{chunk}"
         )
         last_error = None
