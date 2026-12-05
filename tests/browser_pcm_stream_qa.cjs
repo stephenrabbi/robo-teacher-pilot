@@ -242,10 +242,12 @@ const { gunzipSync } = require('node:zlib');
       'teacherStreamComplete && activeMathsNarration && activeMathsNarration.chunks.length>0'
     ));
     assert.equal(await page.evaluate(()=>window.eval('activeMathsNarration.cues')),null);
-    assert.equal(await page.locator('#teacherPanel').getAttribute('data-mouth-cue'),null);
-    await page.waitForFunction(()=>
-      Number(document.getElementById('teacherPanel').style.getPropertyValue('--mouth-open'))>.07
-    );
+    await page.waitForFunction(()=>{
+      const panel=document.getElementById('teacherPanel');
+      return ['F','C'].includes(panel.dataset.mouthCue)&&Number(panel.style.getPropertyValue('--mouth-open'))>.07;
+    });
+    assert.equal(await page.locator('#teacherPanel .maths-mouth-cue').isVisible(),true,
+      'Unscripted speech must animate an existing portrait pose');
     await page.evaluate(()=>window.eval(`handsFreeBargeIn([{transcript:'Robo-Teacher, why do we add to both sides?'}])`));
     await page.waitForFunction(()=>window.eval('teacherSpeechPaused && teacherAudioContext.state==="suspended"'));
     assert.equal(await mouth(),0,'Avatar mouth should close during interruption');
@@ -262,10 +264,12 @@ const { gunzipSync } = require('node:zlib');
       'activeMathsNarration?.chunks[0]?.offset>0 && teacherPanel.classList.contains("speaking")'
     ));
     assert.equal(await page.evaluate(()=>window.eval('activeMathsNarration.chunks[0].offset')),uncuedOffset);
-    assert.equal(await page.locator('#teacherPanel').getAttribute('data-mouth-cue'),null);
-    await page.waitForFunction(()=>
-      Number(document.getElementById('teacherPanel').style.getPropertyValue('--mouth-open'))>.07
-    );
+    await page.waitForFunction(()=>{
+      const panel=document.getElementById('teacherPanel');
+      return ['F','C'].includes(panel.dataset.mouthCue)&&Number(panel.style.getPropertyValue('--mouth-open'))>.07;
+    });
+    assert.equal(await page.locator('#teacherPanel .maths-mouth-cue').isVisible(),true,
+      'Unscripted speech must animate an existing portrait pose');
     assert.deepEqual(speechRequests,[originalStep,followUp,originalStep,followUp],
       'Resuming uncued Maths audio must not request speech again');
     console.log('Maths uncued speech audio-energy animation and interruption/resume: PASS');
