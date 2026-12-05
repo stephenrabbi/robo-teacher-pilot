@@ -1130,7 +1130,8 @@ function startAvatarMotion(rig){
     const nod=Math.sin(now*.0047)*1.8*motion;
     const turn=Math.sin(now*.0029)*1.2*motion;
     let cue=null;
-    if(mathsAvatar&&!reducedMotion.matches){
+    if(mathsAvatar){
+      // Keep the audio timeline current; CSS hides the animated overlay in reduced-motion mode.
       const timedCue=mathsMouthCueAt(activeMathsNarration,teacherAudioContext.currentTime);
       fallbackCue=window.RoboTeacherPresence.fallbackMouthCue(avatarEnergy,fallbackCue);
       cue=timedCue??fallbackCue;
