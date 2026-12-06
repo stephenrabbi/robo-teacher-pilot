@@ -137,7 +137,8 @@ async def run_live_voice_probe():
         return {"status": "wrong_provider"}
     if not Path(os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "")).is_file():
         return {"status": "waiting_for_secret"}
-    client = create_ai_client()
+    from google import genai
+    client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="us-central1")
     results = []
     try:
         async with asyncio.timeout(45):
@@ -189,6 +190,9 @@ async def lifespan(app):
     except Exception as exc:
         # Exception strings and API responses can contain sensitive details.
         app.state.probe = {'status': 'failed', 'error_type': type(exc).__name__}
+        code = getattr(exc, 'code', None)
+        if isinstance(code, int):
+            app.state.probe['api_code'] = code
     logger.warning('CLOUD_RUNTIME_PROBE %s', app.state.probe)
     yield
 
