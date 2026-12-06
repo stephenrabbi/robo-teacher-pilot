@@ -329,11 +329,50 @@ async def run_avatar_probe():
         client.close()
 
 
+
+_fraction_audio = {}
+FRACTION_LINES = (
+    "Imagine a whole divided into two equal parts. One shaded part represents one half.",
+    "Divide each half into two equal parts. The same shaded amount now covers two quarters.",
+    "Divide each quarter into two equal parts. Four eighths are still equal to one half.",
+    "Multiply the numerator and denominator by the same non-zero whole number. The value of the fraction stays the same.",
+    "Which fraction is equivalent to one half: three sixths or three eighths? Three sixths is correct.",
+)
+
+def run_fraction_narration_probe():
+    import io
+    import wave
+    client = create_ai_client()
+    result = []
+    try:
+        for i, line in enumerate(FRACTION_LINES):
+            chunks = []
+            total = 0
+            for pcm in stream_cloud_speech(client, os.environ["GEMINI_STREAMING_TTS_MODEL"],
+                     "Read the following exactly in formal Nigerian English, with a clear educated Nigerian accent and calm classroom pacing. Do not add words: " + line, "Kore"):
+                total += len(pcm)
+                if total > 1200000: raise ValueError("Narration limit exceeded")
+                chunks.append(pcm)
+            pcm = b"".join(chunks)
+            if not pcm or len(pcm) % 2: raise ValueError("Invalid narration")
+            out = io.BytesIO()
+            with wave.open(out,"wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(24000)
+                wav.writeframes(pcm)
+            _fraction_audio[i] = out.getvalue()
+            result.append({"step":i,"duration_seconds":round(len(pcm)/48000,3)})
+        return {"status":"passed","test":"fraction_narration","steps":result}
+    finally:
+        client.close()
+
+
 @asynccontextmanager
 async def lifespan(app):
     # Once per process start. GET requests can never consume AI credits.
     try:
-        app.state.probe = (await run_avatar_probe()) if os.getenv('ROBO_AVATAR_PROBE_ENABLED') == 'true' or os.getenv('ROBO_CUSTOM_AVATAR_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
+        app.state.probe = (await __import__('asyncio').to_thread(run_fraction_narration_probe)) if os.getenv('ROBO_FRACTION_NARRATION_PROBE') == 'true' else (await run_avatar_probe()) if os.getenv('ROBO_AVATAR_PROBE_ENABLED') == 'true' or os.getenv('ROBO_CUSTOM_AVATAR_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
     except Exception as exc:
         # Exception strings and API responses can contain sensitive details.
         app.state.probe = {'status': 'failed', 'error_type': type(exc).__name__}
@@ -378,3 +417,8 @@ def avatar_demo_video():
 @app.get("/avatar-demo", response_class=HTMLResponse)
 def avatar_demo():
     return """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Robo-Teacher | Neural avatar test</title><style>body{font:16px system-ui;background:#eef4f6;color:#183647;margin:0}main{max-width:680px;margin:auto;padding:24px}video{width:100%;max-height:65vh;background:#152b36;border-radius:14px}a{color:#12665f}</style><main><p>EARLYON TECH BRAINERY · RESEARCH PREVIEW</p><h1>Neural Mathematics teacher</h1><p>Generated video of a built-in Google avatar responding to a synthetic mathematics question. This is not our original teacher or a live conversation.</p><video controls playsinline preload="metadata" src="/avatar-demo-video"></video><p>Question: What is two plus three?</p><p><a href="/live-preview">Return to the existing voice preview</a></p></main></html>"""
+
+@app.get("/fraction-narration/{step}")
+def fraction_narration(step: int):
+    if step not in _fraction_audio: return Response(status_code=404)
+    return Response(_fraction_audio[step],media_type="audio/wav",headers={"Cache-Control":"no-store"})
