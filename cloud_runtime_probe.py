@@ -128,11 +128,64 @@ def run_probe():
         client.close()
 
 
+async def run_live_voice_probe():
+    """Bounded, synthetic two-turn Live API check; never receives student data."""
+    import asyncio
+    import time
+    model = os.environ.get("ROBO_LIVE_MODEL", "gemini-3.8-live")
+    if os.getenv("ROBO_AI_PROVIDER", "").lower() != "vertex":
+        return {"status": "wrong_provider"}
+    if not Path(os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "")).is_file():
+        return {"status": "waiting_for_secret"}
+    client = create_ai_client()
+    results = []
+    try:
+        async with asyncio.timeout(45):
+            async with client.aio.live.connect(model=model, config=types.LiveConnectConfig(
+                response_modalities=["AUDIO"],
+                output_audio_transcription=types.AudioTranscriptionConfig(),
+                system_instruction="You are an AI mathematics teacher. Answer only educational questions in one short sentence.",
+                speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))),
+            )) as session:
+                for question in ("What is two plus three?", "Now add four to that answer."):
+                    started = time.monotonic()
+                    first = None
+                    size = 0
+                    transcript = []
+                    async def collect():
+                        nonlocal first, size
+                        async for event in session.receive():
+                            content = event.server_content
+                            if not content:
+                                continue
+                            if content.output_transcription and content.output_transcription.text:
+                                transcript.append(content.output_transcription.text)
+                            for part in (content.model_turn.parts or []) if content.model_turn else []:
+                                audio = part.inline_data
+                                if audio and audio.data and (audio.mime_type or "").startswith("audio/pcm"):
+                                    if first is None:
+                                        first = time.monotonic() - started
+                                    size += len(audio.data)
+                            if content.turn_complete:
+                                return
+                    await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(text=question)]), turn_complete=True)
+                    await collect()
+                    expected = r"\b(?:5|five)\b" if not results else r"\b(?:9|nine)\b"
+                    results.append({"audio_bytes": size, "first_audio_seconds": round(first, 3) if first is not None else None,
+                                    "answer_correct": bool(re.search(expected, " ".join(transcript), re.I))})
+        return {"status": "passed" if all(x["audio_bytes"] and x["answer_correct"] for x in results) and len(results)==2 else "partial",
+                "model": model, "turns": results}
+    finally:
+        await client.aio.aclose()
+        client.close()
+
+
 @asynccontextmanager
 async def lifespan(app):
     # Once per process start. GET requests can never consume AI credits.
     try:
-        app.state.probe = run_probe()
+        app.state.probe = (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
     except Exception as exc:
         # Exception strings and API responses can contain sensitive details.
         app.state.probe = {'status': 'failed', 'error_type': type(exc).__name__}
