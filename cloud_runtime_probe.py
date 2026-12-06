@@ -206,11 +206,81 @@ async def run_live_voice_probe():
         client.close()
 
 
+
+def run_bridge_probe():
+    """Exercise the exact WebSocket endpoint in-process; never expose it publicly."""
+    import secrets
+    import time
+    from fastapi.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect
+    from live_voice_bridge import router
+    from google import genai
+    client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="us-central1")
+    samples = []
+    try:
+        for question in ("What is two plus three?", "Now add four to that answer."):
+            pcm = b"".join(stream_cloud_speech(client, os.environ["GEMINI_STREAMING_TTS_MODEL"], "Read exactly: " + question, "Kore"))
+            if not pcm or len(pcm) % 2 or len(pcm) > 480000:
+                raise ValueError("Invalid synthetic input")
+            src = struct.unpack("<" + "h" * (len(pcm)//2), pcm)
+            out = []
+            for i in range(0,len(src)-2,3):
+                out.extend(((src[i]+src[i+1])//2,(src[i+1]+src[i+2])//2))
+            samples.append(struct.pack("<"+"h"*len(out),*out))
+    finally:
+        client.close()
+    secret = secrets.token_hex(32)
+    settings = {"ROBO_LIVE_TEST_ENABLED":"true","ROBO_LIVE_TEST_SECRET":secret,"ROBO_LIVE_TEST_ORIGIN":"https://synthetic.invalid"}
+    previous = {key:os.environ.get(key) for key in settings}
+    os.environ.update(settings)
+    isolated = FastAPI()
+    isolated.include_router(router)
+    results=[]
+    try:
+        with TestClient(isolated) as http:
+            headers={"origin":"https://synthetic.invalid"}
+            with http.websocket_connect("/api/live-voice-test",headers=headers) as ws:
+                ws.send_text("invalid")
+                try:
+                    ws.receive_json()
+                    raise AssertionError("Unauthorized access")
+                except WebSocketDisconnect as exc:
+                    if exc.code != 1008: raise
+            with http.websocket_connect("/api/live-voice-test",headers=headers) as ws:
+                ws.send_text(secret)
+                ready=ws.receive_json()
+                if ready.get("type")!="ready": raise ValueError("Not ready")
+                for pcm in samples:
+                    ws.send_text("start")
+                    for offset in range(0,len(pcm),1280):
+                        ws.send_bytes(pcm[offset:offset+1280])
+                    started=time.monotonic()
+                    ws.send_text("end")
+                    count=0
+                    first=None
+                    while True:
+                        event=ws.receive()
+                        if event.get("bytes"):
+                            if first is None: first=time.monotonic()-started
+                            count+=len(event["bytes"])
+                        elif event.get("text"):
+                            import json
+                            if json.loads(event["text"]).get("type")=="turn_complete": break
+                        elif event["type"]=="websocket.close":
+                            raise ValueError("Premature close")
+                    results.append({"audio_bytes":count,"first_audio_seconds":round(first,3) if first is not None else None})
+        return {"status":"passed" if len(results)==2 and all(t["audio_bytes"] for t in results) else "partial","test":"websocket_synthetic","unauthorized_rejected":True,"turns":results}
+    finally:
+        for key,value in previous.items():
+            if value is None: os.environ.pop(key,None)
+            else: os.environ[key]=value
+
+
 @asynccontextmanager
 async def lifespan(app):
     # Once per process start. GET requests can never consume AI credits.
     try:
-        app.state.probe = (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
+        app.state.probe = (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
     except Exception as exc:
         # Exception strings and API responses can contain sensitive details.
         app.state.probe = {'status': 'failed', 'error_type': type(exc).__name__}
