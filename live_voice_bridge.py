@@ -1,0 +1,97 @@
+"""Opt-in, adult tester-only Gemini Live microphone bridge.
+
+Not a classroom learner endpoint. No audio or transcripts are persisted.
+"""
+import asyncio
+import hmac
+import os
+
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
+router = APIRouter()
+MAX_TURN_BYTES = 32000 * 15
+MAX_TURNS = 3
+_active = asyncio.Lock()
+
+
+@router.websocket("/api/live-voice-test")
+async def live_voice_test(ws: WebSocket):
+    secret = os.getenv("ROBO_LIVE_TEST_SECRET", "")
+    origin = os.getenv("ROBO_LIVE_TEST_ORIGIN", "")
+    if (os.getenv("ROBO_LIVE_TEST_ENABLED") != "true" or len(secret) < 32
+            or not origin or ws.headers.get("origin") != origin):
+        await ws.close(code=1008)
+        return
+    await ws.accept()
+    try:
+        supplied = await asyncio.wait_for(ws.receive_text(), 5)
+        if not hmac.compare_digest(supplied.encode(), secret.encode()) or _active.locked():
+            await ws.close(code=1008)
+            return
+        async with _active, asyncio.timeout(90):
+            from google import genai
+            from google.genai import types
+            client = genai.Client(vertexai=True,
+                                  project=os.environ["GOOGLE_CLOUD_PROJECT"],
+                                  location="us-central1")
+            try:
+                config = types.LiveConnectConfig(
+                    response_modalities=["AUDIO"],
+                    realtime_input_config=types.RealtimeInputConfig(
+                        automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
+                    system_instruction="You are Robo Teacher, an AI mathematics tutor. "
+                    "Respond only to educational mathematics questions in short, age-appropriate explanations. "
+                    "Never request personal details. Decline unrelated or unsafe requests.",
+                    speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
+                        prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))))
+                async with client.aio.live.connect(
+                        model=os.getenv("ROBO_LIVE_MODEL", "gemini-3.8-live"), config=config) as session:
+                    await ws.send_json({"type": "ready", "input_rate": 16000, "output_rate": 24000})
+                    for _ in range(MAX_TURNS):
+                        if await ws.receive_text() != "start":
+                            await ws.close(code=1008)
+                            return
+                        await session.send_realtime_input(activity_start=types.ActivityStart())
+                        total = 0
+                        async with asyncio.timeout(20):
+                            while True:
+                                packet = await ws.receive()
+                                if packet["type"] == "websocket.disconnect":
+                                    return
+                                if packet.get("text") == "end" and total:
+                                    break
+                                pcm = packet.get("bytes")
+                                if not pcm or len(pcm) > 1280 or len(pcm) % 2:
+                                    await ws.close(code=1008)
+                                    return
+                                total += len(pcm)
+                                if total > MAX_TURN_BYTES:
+                                    await ws.close(code=1008)
+                                    return
+                                await session.send_realtime_input(audio=types.Blob(
+                                    data=pcm, mime_type="audio/pcm;rate=16000"))
+                        await session.send_realtime_input(activity_end=types.ActivityEnd())
+                        async with asyncio.timeout(30):
+                            async for event in session.receive():
+                                content = event.server_content
+                                if not content:
+                                    continue
+                                for part in (content.model_turn.parts or []) if content.model_turn else []:
+                                    data = part.inline_data
+                                    if data and data.data and (data.mime_type or "").startswith("audio/pcm"):
+                                        await ws.send_bytes(data.data)
+                                if content.turn_complete:
+                                    break
+                        await ws.send_json({"type": "turn_complete"})
+                    await ws.close(code=1000)
+            finally:
+                await client.aio.aclose()
+                client.close()
+    except WebSocketDisconnect:
+        return
+    except Exception:
+        # Never log audio, credentials or provider exception content.
+        try:
+            await ws.close(code=1011)
+        except Exception:
+            pass
