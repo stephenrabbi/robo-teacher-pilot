@@ -10,7 +10,16 @@
     let phase="connecting", capture=null, next=0, timer, stopped=false;
     const sources=new Set();
     let parts=[], bytes=0, url=null, remoteClosed=false;
-    function clearVideo(){if(video){video.pause();video.removeAttribute("src");video.load();}if(url)URL.revokeObjectURL(url);url=null;parts=[];bytes=0;}
+    let media=null, buffer=null, queue=[], complete=false, fallback=false, started=false;
+    const mime='video/mp4; codecs="avc1.42c01f, mp4a.40.2"';
+    function releaseVideo(){if(url)URL.revokeObjectURL(url);url=null;media=null;buffer=null;queue=[];}
+    function play(){if(!started){started=true;phase="speaking";onStatus(phase);video.play().catch(()=>onStatus("Press play on the video"));}}
+    function fullVideo(){if(!complete)return;releaseVideo();url=URL.createObjectURL(new Blob(parts,{type:"video/mp4"}));video.src=url;started=false;play();}
+    function failStream(){fallback=true;releaseVideo();if(complete)fullVideo();}
+    function pump(){if(fallback||!buffer||buffer.updating)return;try{if(queue.length){buffer.appendBuffer(queue.shift());return;}if(complete && media.readyState==="open")media.endOfStream();if(buffer.buffered.length)play();}catch{failStream();}}
+    function initStream(){if(!root.MediaSource||!MediaSource.isTypeSupported(mime)){fallback=true;return;}const current=new MediaSource();media=current;url=URL.createObjectURL(media);video.src=url;current.addEventListener("sourceopen",()=>{if(media!==current||fallback)return;try{buffer=current.addSourceBuffer(mime);buffer.addEventListener("updateend",()=>{if(media!==current)return;if(buffer.buffered.length)play();pump();});buffer.addEventListener("error",()=>{if(media===current)failStream();});pump();}catch{failStream();}},{once:true});}
+    if(video){video.onended=()=>{if(!complete)return;if(remoteClosed){onStatus("closed");return;}phase="ready";onStatus(phase);};video.onerror=()=>{if(!fallback)failStream();else if(complete){onStatus("Video playback failed");close();}};}
+    function clearVideo(){if(video){video.pause();video.removeAttribute("src");video.load();}releaseVideo();parts=[];bytes=0;complete=false;fallback=false;started=false;}
     const close=async()=>{
       if(stopped)return;
       stopped=true; phase="closed"; clearTimeout(timer);clearVideo();
@@ -22,16 +31,16 @@
       timer=setTimeout(()=>{reject(new Error("Connection timed out"));close();},10000);
       ws.onopen=()=>ws.send(secret);
       ws.onerror=()=>{reject(new Error("Connection failed"));close();};
-      ws.onclose=event=>{if(video && event.code===1000 && phase==="speaking"){remoteClosed=true;return;}reject(new Error("Connection closed"));onStatus("closed");if(event.code===1000 && sources.size){phase="closed";timer=setTimeout(close, Math.max(0,(next-context.currentTime)*1000)+100);}else close();};
+      ws.onclose=event=>{if(video && event.code===1000 && complete){remoteClosed=true;return;}reject(new Error("Connection closed"));onStatus("closed");if(event.code===1000 && sources.size){phase="closed";timer=setTimeout(close, Math.max(0,(next-context.currentTime)*1000)+100);}else close();};
       ws.onmessage=event=>{
         if(typeof event.data==="string"){
           const message=JSON.parse(event.data);
           if(message.type==="ready"){clearTimeout(timer);phase="ready";resolve();onStatus(phase);}
-          if(message.type==="turn_complete" && video){if(!bytes){onStatus("No video received");close();return;}url=URL.createObjectURL(new Blob(parts,{type:"video/mp4"}));parts=[];bytes=0;video.src=url;phase="speaking";onStatus(phase);video.onended=()=>{if(remoteClosed){onStatus("closed");return;}phase="ready";onStatus(phase);};video.onerror=()=>{onStatus("Video playback failed");close();};video.play().catch(()=>onStatus("Press play on the video"));return;}
+          if(message.type==="turn_complete" && video){if(!bytes){onStatus("No video received");close();return;}complete=true;if(fallback)fullVideo();else pump();return;}
           if(message.type==="turn_complete"){phase="draining"; const wait=()=>{if(stopped||phase!=="draining")return;if(sources.size){setTimeout(wait,80);return;}phase="ready";onStatus(phase);};wait();}
           return;
         }
-        if(video){bytes+=event.data.byteLength;if(bytes>16000000){close();return;}parts.push(event.data);return;}
+        if(video){bytes+=event.data.byteLength;if(bytes>16000000){close();return;}parts.push(event.data);if(!fallback){queue.push(event.data);pump();}return;}
         if(phase==="thinking"){phase="speaking";onStatus(phase);}
         const view=new DataView(event.data);
         if(view.byteLength%2)return;
@@ -48,7 +57,7 @@
     await ready;
     async function start(){
       if(phase!=="ready"||sources.size)throw new Error("Wait for the teacher to finish");
-      phase="starting";if(video)clearVideo();
+      phase="starting";if(video){clearVideo();initStream();}
       try{
         capture=await root.RoboLiveMicCapture.startCapture(pcm=>{
           if(phase==="recording" && ws.readyState===WebSocket.OPEN){
