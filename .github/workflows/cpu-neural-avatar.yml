@@ -18,7 +18,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libgl1 libegl1
       - run: |
           python -m pip install 'numpy<2' 'mediapipe==0.10.21' 'opencv-python<4.12' 'opencv-contrib-python<4.12' 'ampixa-talkinghead @ git+https://github.com/ampixa/talkinghead.git@973b8d41c6bdc8f464608cd76da53d8da4c2dbbe'
-      - run: python scripts/render_cpu_neural_avatar.py --seconds 3 --output /tmp/robo-neural/teacher.mp4
+      - run: python scripts/render_cpu_neural_avatar.py --seconds 3 --warm-repeat --output /tmp/robo-neural/teacher.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-neural-teacher
