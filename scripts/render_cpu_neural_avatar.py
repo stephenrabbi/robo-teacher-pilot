@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=3)
+    parser.add_argument("--warm-repeat", action="store_true")
     args = parser.parse_args()
     if not 0.5 <= args.seconds <= 15:
         parser.error("seconds must be between 0.5 and 15")
@@ -40,6 +41,19 @@ def main():
         duration = float(streams["video"]["duration"])
         if abs(duration - args.seconds) > 0.5:
             raise RuntimeError("Unexpected output duration")
+        if args.warm_repeat:
+            warm = tmp / "warm.mp4"
+            warm_start = time.monotonic()
+            avatar.speak(str(wav), str(warm))
+            warm_elapsed = time.monotonic() - warm_start
+            warm_probe = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(warm)]))
+            warm_streams = {s["codec_type"]: s for s in warm_probe["streams"]}
+            if not {"video", "audio"} <= warm_streams.keys():
+                raise RuntimeError("Warm render missing streams")
+            warm_duration = float(warm_streams["video"]["duration"])
+            if abs(warm_duration - args.seconds) > 0.5:
+                raise RuntimeError("Warm render duration mismatch")
+            print(json.dumps({"warm_render_seconds": round(warm_elapsed, 2), "warm_video_seconds": warm_duration, "warm_ratio": round(warm_elapsed/warm_duration, 2), "speedup": round(elapsed/warm_elapsed, 2)}))
         import shutil
         shutil.copyfile(rendered, output)
         print(json.dumps({"registration_seconds": round(registered-start, 2),
