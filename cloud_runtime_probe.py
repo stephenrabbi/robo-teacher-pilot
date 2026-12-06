@@ -422,3 +422,26 @@ def avatar_demo():
 def fraction_narration(step: int):
     if step not in _fraction_audio: return Response(status_code=404)
     return Response(_fraction_audio[step],media_type="audio/wav",headers={"Cache-Control":"no-store"})
+
+
+@app.get("/neural-preview")
+def neural_preview():
+    return FileResponse("live_preview/neural.html", headers={"Cache-Control":"no-store"})
+
+@app.get("/neural-fractions-video")
+def neural_fractions_video():
+    import base64
+    import tempfile
+    from functools import lru_cache
+    return FileResponse(_neural_video_path(), media_type="video/mp4", headers={"X-Content-Type-Options":"nosniff"})
+
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def _neural_video_path():
+    import base64
+    import tempfile
+    data = base64.b64decode(Path("live_preview/neural-fractions.mp4.b64").read_text().strip(), validate=True)
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as file:
+        file.write(data)
+        return file.name
