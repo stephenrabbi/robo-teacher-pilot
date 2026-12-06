@@ -12,7 +12,8 @@
     "@remotion/cli": "4.0.548",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.548"
+    "remotion": "4.0.548",
+    "@remotion/media": "4.0.548"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.548",
@@ -26,7 +27,9 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "predev": "node prepare-narration.cjs",
+    "prebuild": "node prepare-narration.cjs"
   },
   "allowScripts": {
     "esbuild": false
