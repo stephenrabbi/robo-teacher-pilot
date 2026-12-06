@@ -277,6 +277,9 @@ def run_bridge_probe():
 
 
 
+_avatar_demo = b""
+
+
 async def run_avatar_probe():
     """One bounded synthetic question with a built-in avatar; no user images."""
     import asyncio
@@ -284,6 +287,7 @@ async def run_avatar_probe():
     from google import genai
     client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="us-central1")
     video_bytes = 0
+    video_parts = []
     chunks = 0
     first = None
     try:
@@ -306,9 +310,13 @@ async def run_avatar_probe():
                         if data and data.data and (data.mime_type or "").startswith("video/"):
                             if first is None: first = time.monotonic()-started
                             video_bytes += len(data.data)
+                            video_parts.append(bytes(data.data))
                             chunks += 1
                             if video_bytes > 8000000: raise ValueError("video exceeds probe limit")
                     if content.turn_complete: break
+        if video_parts:
+            global _avatar_demo
+            _avatar_demo = b"".join(video_parts)
         return {"status":"passed" if video_bytes else "no_video","test":"built_in_avatar","video_bytes":video_bytes,"video_chunks":chunks,"first_video_seconds":round(first,3) if first is not None else None}
     finally:
         await client.aio.aclose()
@@ -351,3 +359,16 @@ def live_preview():
 @app.get("/live-preview-portrait")
 def preview_portrait():
     return FileResponse("classroom/assets/ai-maths-teacher.jpg")
+
+
+from fastapi.responses import HTMLResponse, Response
+
+@app.get("/avatar-demo-video")
+def avatar_demo_video():
+    if not _avatar_demo:
+        return Response(status_code=404)
+    return Response(_avatar_demo, media_type="video/mp4", headers={"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"})
+
+@app.get("/avatar-demo", response_class=HTMLResponse)
+def avatar_demo():
+    return """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Robo-Teacher | Neural avatar test</title><style>body{font:16px system-ui;background:#eef4f6;color:#183647;margin:0}main{max-width:680px;margin:auto;padding:24px}video{width:100%;max-height:65vh;background:#152b36;border-radius:14px}a{color:#12665f}</style><main><p>EARLYON TECH BRAINERY · RESEARCH PREVIEW</p><h1>Neural Mathematics teacher</h1><p>Generated video of a built-in Google avatar responding to a synthetic mathematics question. This is not our original teacher or a live conversation.</p><video controls playsinline preload="metadata" src="/avatar-demo-video"></video><p>Question: What is two plus three?</p><p><a href="/live-preview">Return to the existing voice preview</a></p></main></html>"""
