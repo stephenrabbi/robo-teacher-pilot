@@ -288,13 +288,19 @@ async def run_avatar_probe():
     client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="us-central1")
     video_bytes = 0
     video_parts = []
+    custom = os.getenv("ROBO_CUSTOM_AVATAR_PROBE_ENABLED") == "true"
+    avatar = types.AvatarConfig(avatar_name="Ben")
+    if custom:
+        import base64
+        portrait = Path("classroom/assets/ai-maths-teacher.jpg").read_bytes()
+        avatar = types.AvatarConfig(customized_avatar={"image_data":base64.b64encode(portrait).decode("ascii"),"image_mime_type":"jpeg"})
     chunks = 0
     first = None
     try:
         async with asyncio.timeout(45):
             async with client.aio.live.connect(model="gemini-3.8-live", config=types.LiveConnectConfig(
                 response_modalities=["VIDEO"],
-                avatar_config=types.AvatarConfig(avatar_name="Ben"),
+                avatar_config=avatar,
                 speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
                     prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))),
                 system_instruction="You are an AI mathematics teacher. Speak formal Nigerian English. Answer in one short sentence."
@@ -314,10 +320,10 @@ async def run_avatar_probe():
                             chunks += 1
                             if video_bytes > 8000000: raise ValueError("video exceeds probe limit")
                     if content.turn_complete: break
-        if video_parts:
+        if video_parts and not custom:
             global _avatar_demo
             _avatar_demo = b"".join(video_parts)
-        return {"status":"passed" if video_bytes else "no_video","test":"built_in_avatar","video_bytes":video_bytes,"video_chunks":chunks,"first_video_seconds":round(first,3) if first is not None else None}
+        return {"status":"passed" if video_bytes else "no_video","test":"custom_avatar" if custom else "built_in_avatar","video_bytes":video_bytes,"video_chunks":chunks,"first_video_seconds":round(first,3) if first is not None else None}
     finally:
         await client.aio.aclose()
         client.close()
@@ -327,7 +333,7 @@ async def run_avatar_probe():
 async def lifespan(app):
     # Once per process start. GET requests can never consume AI credits.
     try:
-        app.state.probe = (await run_avatar_probe()) if os.getenv('ROBO_AVATAR_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
+        app.state.probe = (await run_avatar_probe()) if os.getenv('ROBO_AVATAR_PROBE_ENABLED') == 'true' or os.getenv('ROBO_CUSTOM_AVATAR_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
     except Exception as exc:
         # Exception strings and API responses can contain sensitive details.
         app.state.probe = {'status': 'failed', 'error_type': type(exc).__name__}
