@@ -5,6 +5,7 @@ Not a classroom learner endpoint. No audio or transcripts are persisted.
 import asyncio
 import hmac
 import os
+import time
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -12,22 +13,29 @@ router = APIRouter()
 MAX_TURN_BYTES = 32000 * 15
 MAX_TURNS = 3
 _active = asyncio.Lock()
+_used = False
 
 
 @router.websocket("/api/live-voice-test")
 async def live_voice_test(ws: WebSocket):
+    global _used
+    expiry = int(os.getenv("ROBO_LIVE_TEST_EXPIRES", "0"))
+    single_use = os.getenv("ROBO_LIVE_TEST_SINGLE_USE") == "true"
     secret = os.getenv("ROBO_LIVE_TEST_SECRET", "")
     origin = os.getenv("ROBO_LIVE_TEST_ORIGIN", "")
     if (os.getenv("ROBO_LIVE_TEST_ENABLED") != "true" or len(secret) < 32
-            or not origin or ws.headers.get("origin") != origin):
+            or not origin or ws.headers.get("origin") != origin
+            or (single_use and (_used or time.time() >= expiry))):
         await ws.close(code=1008)
         return
     await ws.accept()
     try:
         supplied = await asyncio.wait_for(ws.receive_text(), 5)
-        if not hmac.compare_digest(supplied.encode(), secret.encode()) or _active.locked():
+        if not hmac.compare_digest(supplied.encode(), secret.encode()) or _active.locked() or (single_use and (_used or time.time() >= expiry)):
             await ws.close(code=1008)
             return
+        if single_use:
+            _used = True
         async with _active, asyncio.timeout(90):
             from google import genai
             from google.genai import types
