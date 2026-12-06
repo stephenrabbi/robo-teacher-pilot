@@ -13,6 +13,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=3)
+    parser.add_argument("--full-clip", action="store_true")
+    parser.add_argument("--step", type=int, choices=range(5), default=0)
     parser.add_argument("--warm-repeat", action="store_true")
     args = parser.parse_args()
     if not 0.5 <= args.seconds <= 15:
@@ -25,7 +27,11 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         mp3, wav, rendered = tmp / "speech.mp3", tmp / "speech.wav", tmp / "rendered.mp4"
-        mp3.write_bytes(base64.b64decode((ROOT / "remotion-lessons/narration/step-0.b64").read_text().strip(), validate=True))
+        mp3.write_bytes(base64.b64decode((ROOT / f"remotion-lessons/narration/step-{args.step}.b64").read_text().strip(), validate=True))
+        if args.full_clip:
+            args.seconds = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3)]))
+            if not 0.5 <= args.seconds <= 15:
+                raise ValueError("Full narration exceeds safe bound")
         subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-t", str(args.seconds),
                         "-ac", "1", "-ar", "16000", str(wav)], check=True)
         start = time.monotonic()
