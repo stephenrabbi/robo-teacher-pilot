@@ -297,3 +297,18 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 @app.get('/health')
 def health():
     return getattr(app.state, 'probe', {'status': 'starting'})
+
+
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from live_voice_bridge import router as live_voice_router
+app.include_router(live_voice_router)
+app.mount("/live-preview-assets", StaticFiles(directory="live_preview"), name="live-preview-assets")
+
+@app.get("/live-preview")
+def live_preview():
+    return FileResponse("live_preview/index.html", headers={"Cache-Control":"no-store"})
+
+@app.get("/live-preview-portrait")
+def preview_portrait():
+    return FileResponse("classroom/assets/ai-maths-teacher.jpg")
