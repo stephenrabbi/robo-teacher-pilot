@@ -1,7 +1,11 @@
 import {NeuralLessonVoiceBridge} from './neural_lesson_voice_bridge.mjs';
 const $=id=>document.getElementById(id);
-let bridge=null, transport=null, connecting=false;
+let bridge=null, transport=null, connecting=false, phaseNow='closed';
+const lesson=$('lesson');
+lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking'].includes(phaseNow))lesson.pause();});
 function update(phase){
+  phaseNow=phase;
+  lesson.controls=!['starting','recording','thinking','speaking'].includes(phase);
   $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected'})[phase]||phase;
   $('ask').disabled=phase!=='ready'||!bridge;
   $('finish').disabled=phase!=='recording';
@@ -16,7 +20,7 @@ $('connect').onclick=async()=>{
  catch{update('closed');$('status').textContent='Connection failed';}
  finally{connecting=false;}
 };
-$('ask').onclick=async()=>{if(bridge){$('ask').disabled=true;await bridge.ask();}};
-$('finish').onclick=()=>bridge?.finish();
+$('ask').onclick=async()=>{if(bridge){update('starting');const active=bridge;const ok=await active.ask();if(!ok && bridge===active){await transport?.close();transport=null;bridge=null;update('closed');}}};
+$('finish').onclick=async()=>{if(bridge){const active=bridge;const ok=await active.finish();if(!ok && bridge===active){await transport?.close();transport=null;bridge=null;update('closed');}}};
 $('disconnect').onclick=async()=>{bridge?.status('closed');await transport?.close();transport=null;bridge=null;update('closed');};
 window.addEventListener('pagehide',()=>transport?.close());
