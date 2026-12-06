@@ -1,0 +1,21 @@
+name: Remotion lesson evaluation
+on:
+  push:
+    branches: [pitch/remotion-fractions-evaluation]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: remotion-lessons
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npx tsc --noEmit
+      - run: npm run build:player
+      - run: node tests/player-smoke.cjs
