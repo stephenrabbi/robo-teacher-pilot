@@ -19,6 +19,10 @@ _used = False
 @router.websocket("/api/live-voice-test")
 async def live_voice_test(ws: WebSocket):
     global _used
+    video_mode = ws.query_params.get("mode") == "video"
+    if video_mode and os.getenv("ROBO_LIVE_VIDEO_ENABLED") != "true":
+        await ws.close(code=1008)
+        return
     expiry = int(os.getenv("ROBO_LIVE_TEST_EXPIRES", "0"))
     single_use = os.getenv("ROBO_LIVE_TEST_SINGLE_USE") == "true"
     secret = os.getenv("ROBO_LIVE_TEST_SECRET", "")
@@ -44,7 +48,8 @@ async def live_voice_test(ws: WebSocket):
                                   location="us-central1")
             try:
                 config = types.LiveConnectConfig(
-                    response_modalities=["AUDIO"],
+                    response_modalities=["VIDEO"] if video_mode else ["AUDIO"],
+                    avatar_config=types.AvatarConfig(avatar_name="Ben") if video_mode else None,
                     realtime_input_config=types.RealtimeInputConfig(
                         automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
                     system_instruction="You are Robo Teacher, an AI mathematics tutor. "
@@ -58,7 +63,7 @@ async def live_voice_test(ws: WebSocket):
                         prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))))
                 async with client.aio.live.connect(
                         model=os.getenv("ROBO_LIVE_MODEL", "gemini-3.8-live"), config=config) as session:
-                    await ws.send_json({"type": "ready", "input_rate": 16000, "output_rate": 24000})
+                    await ws.send_json({"type": "ready", "input_rate": 16000, "output_rate": 24000, "mode": "video" if video_mode else "audio"})
                     for _ in range(MAX_TURNS):
                         if await ws.receive_text() != "start":
                             await ws.close(code=1008)
@@ -83,6 +88,7 @@ async def live_voice_test(ws: WebSocket):
                                 await session.send_realtime_input(audio=types.Blob(
                                     data=pcm, mime_type="audio/pcm;rate=16000"))
                         await session.send_realtime_input(activity_end=types.ActivityEnd())
+                        video_bytes = 0
                         async with asyncio.timeout(30):
                             async for event in session.receive():
                                 content = event.server_content
@@ -90,10 +96,22 @@ async def live_voice_test(ws: WebSocket):
                                     continue
                                 for part in (content.model_turn.parts or []) if content.model_turn else []:
                                     data = part.inline_data
-                                    if data and data.data and (data.mime_type or "").startswith("audio/pcm"):
+                                    if not data or not data.data:
+                                        continue
+                                    mime = data.mime_type or ""
+                                    if video_mode and mime.startswith("video/"):
+                                        video_bytes += len(data.data)
+                                        if video_bytes > 16000000:
+                                            await ws.close(code=1009)
+                                            return
+                                        await ws.send_bytes(data.data)
+                                    elif not video_mode and mime.startswith("audio/pcm"):
                                         await ws.send_bytes(data.data)
                                 if content.turn_complete:
                                     break
+                        if video_mode and not video_bytes:
+                            await ws.close(code=1011)
+                            return
                         await ws.send_json({"type": "turn_complete"})
                     await ws.close(code=1000)
             finally:
