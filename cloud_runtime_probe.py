@@ -140,11 +140,27 @@ async def run_live_voice_probe():
     from google import genai
     client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="us-central1")
     results = []
+    audio_mode = os.getenv("ROBO_LIVE_AUDIO_INPUT") == "true"
+    samples = []
+    if audio_mode:
+        for question in ("What is two plus three?", "Now add four to that answer."):
+            pcm = b"".join(stream_cloud_speech(client, os.environ["GEMINI_STREAMING_TTS_MODEL"],
+                                               "Read exactly: " + question, "Kore"))
+            if len(pcm) % 2 or not pcm or len(pcm) > 480000:
+                raise ValueError("Invalid synthetic input PCM")
+            source = struct.unpack("<" + "h" * (len(pcm) // 2), pcm)
+            # Low-pass adjacent samples before 24-to-16 kHz conversion.
+            converted = []
+            for i in range(0, len(source)-2, 3):
+                converted.extend(((source[i]+source[i+1])//2, (source[i+1]+source[i+2])//2))
+            samples.append(struct.pack("<" + "h" * len(converted), *converted))
     try:
         async with asyncio.timeout(45):
             async with client.aio.live.connect(model=model, config=types.LiveConnectConfig(
                 response_modalities=["AUDIO"],
                 output_audio_transcription=types.AudioTranscriptionConfig(),
+                input_audio_transcription=types.AudioTranscriptionConfig() if audio_mode else None,
+                realtime_input_config=types.RealtimeInputConfig(automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)) if audio_mode else None,
                 system_instruction="You are an AI mathematics teacher. Answer only educational questions in one short sentence.",
                 speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
                     prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))),
@@ -170,13 +186,21 @@ async def run_live_voice_probe():
                                     size += len(audio.data)
                             if content.turn_complete:
                                 return
-                    await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(text=question)]), turn_complete=True)
+                    if audio_mode:
+                        await session.send_realtime_input(activity_start=types.ActivityStart())
+                        pcm = samples[len(results)]
+                        for offset in range(0, len(pcm), 1280):
+                            await session.send_realtime_input(audio=types.Blob(data=pcm[offset:offset+1280], mime_type="audio/pcm;rate=16000"))
+                        started = time.monotonic()
+                        await session.send_realtime_input(activity_end=types.ActivityEnd())
+                    else:
+                        await session.send_client_content(turns=types.Content(role="user", parts=[types.Part(text=question)]), turn_complete=True)
                     await collect()
                     expected = r"\b(?:5|five)\b" if not results else r"\b(?:9|nine)\b"
                     results.append({"audio_bytes": size, "first_audio_seconds": round(first, 3) if first is not None else None,
                                     "answer_correct": bool(re.search(expected, " ".join(transcript), re.I))})
         return {"status": "passed" if all(x["audio_bytes"] and x["answer_correct"] for x in results) and len(results)==2 else "partial",
-                "model": model, "turns": results}
+                "model": model, "input": "synthetic_audio" if audio_mode else "text", "turns": results}
     finally:
         await client.aio.aclose()
         client.close()
