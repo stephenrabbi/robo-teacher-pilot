@@ -287,7 +287,7 @@ def _commercial(level):
 def _inequalities_graphs(level):
     if level == "Easy":
         x,c=_int(1,12),_int(2,10); bound=x+c+1
-        return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nTherefore, the answer is {x}.")
+        return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nCheck: {x} + {c} = {x+c} < {bound}, but {x+1} + {c} = {bound}, which is excluded by the strict inequality.\nTherefore, the answer is {x}.")
     if level == "Medium":
         m,x,c=_int(2,6),_int(1,8),_int(-5,8); y=m*x+c
         return (f"For y = {m}x {'+' if c>=0 else '-'} {abs(c)}, find y when x = {x}.", "Substitute the value of x.", str(y), f"Step 1: Substitute x = {x}.\nStep 2: y = {m}({x}) {'+' if c>=0 else '-'} {abs(c)} = {y}.\nTherefore, y = {y}.")
@@ -299,7 +299,7 @@ def _linear_inequalities(level):
     x = _int(1, 12)
     if level == "Easy":
         c = _int(2, 10); bound = x + c + 1
-        return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nTherefore, the answer is {x}.")
+        return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nCheck: {x} + {c} = {x+c} < {bound}, but {x+1} + {c} = {bound}, which is excluded by the strict inequality.\nTherefore, the answer is {x}.")
     if level == "Medium":
         coefficient = _int(2, 6); c = _int(1, 10); bound = coefficient * (x + 1) + c
         return (f"Solve {coefficient}x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x < {bound-c}.\nStep 2: x < {x+1}.\nThe greatest whole-number value is {x}.")
