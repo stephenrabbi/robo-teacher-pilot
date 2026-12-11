@@ -323,7 +323,7 @@ async def run_avatar_probe():
                             chunks += 1
                             if video_bytes > 8000000: raise ValueError("video exceeds probe limit")
                     if content.turn_complete: break
-        if video_parts and not custom:
+        if video_parts:
             global _avatar_demo
             _avatar_demo = b"".join(video_parts)
         return {"status":"passed" if video_bytes else "no_video","test":"custom_avatar" if custom else "built_in_avatar","video_bytes":video_bytes,"video_chunks":chunks,"first_video_seconds":round(first,3) if first is not None else None}
