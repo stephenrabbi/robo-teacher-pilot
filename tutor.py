@@ -281,7 +281,10 @@ def stream_tutor_speech(text: str, language: str = "English", voice_gender: str 
         "Use simple modern Lagos classroom Yorùbá. Speak like a friendly young teacher, not a formal broadcaster. "
         "Avoid deep vocabulary, proverbs and old-fashioned expressions. It is acceptable to use familiar English Maths words such as plus, minus, times, divide, point and percent, but every number must remain in Yorùbá. "
         if language == "Yoruba" else
-        "Sound warm, patient and conversational, with a gentle Nigerian classroom tone and a friendly vocal smile. "
+        ("Speak in clear, formal Nigerian English as an experienced secondary-school teacher in Lagos. "
+         "Use natural Nigerian English rhythm, vowel sounds and word stress; avoid an American accent, exaggerated accent imitation or Pidgin. "
+         "Keep the delivery warm, patient and conversational. " if language == "English" else
+         "Sound warm, patient and conversational, with a gentle Nigerian classroom tone and a friendly vocal smile. ")
     )
     prompt = (
         "Synthesize speech for the transcript below. Do not read these directions aloud. "
@@ -333,7 +336,10 @@ def stream_stable_tutor_speech(text: str, language: str = "English", voice_gende
         "Use simple modern Lagos classroom Yorùbá. Speak like a friendly young teacher, not a formal broadcaster. "
         "Avoid deep vocabulary, proverbs and old-fashioned expressions. "
         if language == "Yoruba" else
-        "Sound warm, patient and conversational, with a gentle Nigerian classroom tone and a friendly vocal smile. "
+        ("Speak in clear, formal Nigerian English as an experienced secondary-school teacher in Lagos. "
+         "Use natural Nigerian English rhythm, vowel sounds and word stress; avoid an American accent, exaggerated accent imitation or Pidgin. "
+         "Keep the delivery warm, patient and conversational. " if language == "English" else
+         "Sound warm, patient and conversational, with a gentle Nigerian classroom tone and a friendly vocal smile. ")
     )
     for chunk in _speech_chunks(spoken_text, max_chars=220):
         prompt = (
