@@ -1,0 +1,23 @@
+name: Neural Preview QA
+on:
+  push:
+    branches: [feature/google-cloud-provider-2026-10-31]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check neural preview syntax
+        run: |
+          node --check live_preview/neural-preview.mjs
+          node --check live_preview/live_voice_transport.js
+          node --check live_preview/live_mic_capture.js
+      - name: Verify final turn resumption
+        run: node --test tests/neural_final_turn.test.mjs
