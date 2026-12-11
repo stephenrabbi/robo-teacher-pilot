@@ -46,7 +46,7 @@
       phase="starting";
       try{
         capture=await root.RoboLiveMicCapture.startCapture(pcm=>{
-          if(phase==="recording" && ws.readyState===WebSocket.OPEN){
+          if((phase==="recording"||phase==="flushing") && ws.readyState===WebSocket.OPEN){
             if(ws.bufferedAmount>65536){close();return;}
             ws.send(pcm);
           }
@@ -58,9 +58,9 @@
     }
     async function end(){
       if(phase!=="recording")return;
-      clearTimeout(timer);phase="thinking";
-      await capture.stop();capture=null;
-      if(!stopped){ws.send("end");onStatus(phase);}
+      clearTimeout(timer);phase="flushing";
+      await capture.finish();capture=null;
+      if(!stopped&&ws.readyState===WebSocket.OPEN){phase="thinking";ws.send("end");onStatus(phase);}
     }
     return {start,end,close};
   }
