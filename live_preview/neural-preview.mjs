@@ -1,11 +1,14 @@
 import {NeuralLessonVoiceBridge} from './neural_lesson_voice_bridge.mjs';
 const $=id=>document.getElementById(id);
 let bridge=null, transport=null, connecting=false, phaseNow='closed';
-const lesson=$('lesson');
-lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking'].includes(phaseNow))lesson.pause();});
+const lesson=$('lesson'), answer=$('answer-video'), mode=$('response-mode');
+lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking','Press play on the video'].includes(phaseNow))lesson.pause();});
 function update(phase){
   phaseNow=phase;
-  lesson.controls=!['starting','recording','thinking','speaking'].includes(phase);
+  mode.disabled=!['closed','completed'].includes(phase);
+  $('answer-panel').hidden=mode.value!=='video'||!['thinking','speaking','Press play on the video'].includes(phase);
+
+  lesson.controls=!['starting','recording','thinking','speaking','Press play on the video'].includes(phase);
   $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected',completed:'Session complete — lesson resumed'})[phase]||phase;
   $('ask').disabled=phase!=='ready'||!bridge;
   $('finish').disabled=phase!=='recording';
@@ -15,7 +18,7 @@ function update(phase){
 $('connect').onclick=async()=>{
  if(connecting||transport||!$('key').value)return;
  connecting=true; const secret=$('key').value; $('key').value=''; update('Connecting…');
- try{transport=await RoboLiveVoiceTransport.connect(secret,p=>{if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}});
+ try{const video=mode.value==='video'?answer:null;transport=await RoboLiveVoiceTransport.connect(secret,p=>{if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video);
  bridge=new NeuralLessonVoiceBridge($('lesson'),transport,update);update('ready');}
  catch{update('closed');$('status').textContent='Connection failed';}
  finally{connecting=false;}
