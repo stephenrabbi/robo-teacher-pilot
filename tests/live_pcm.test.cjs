@@ -17,3 +17,46 @@ test("packetizer emits complete 40ms frames and a bounded final frame",()=>{
  assert.deepEqual(chunks.map(x=>x.length),[1280,1280,640]);
  p.push(new Uint8Array(10));p.reset();p.flush();assert.equal(chunks.length,3);
 });
+
+const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+test("transport sends final partial PCM before end-of-question marker",async()=>{
+ const sent=[];let socket,emit;
+ class Socket {
+  static OPEN=1;
+  constructor(){socket=this;this.readyState=1;this.bufferedAmount=0;queueMicrotask(()=>{this.onopen();this.onmessage({data:JSON.stringify({type:"ready"})});});}
+  send(data){sent.push(data);}
+  close(){this.readyState=3;}
+ }
+ class AudioContext {
+  async resume(){}
+  async close(){}
+ }
+ const window={AudioContext,RoboLiveMicCapture:{async startCapture(cb){
+  emit=cb;
+  return {async stop(){},async finish(){emit(new Uint8Array([3,4]));}};
+ }}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../classroom/live_voice_transport.js"),"utf8"),{window,location:{protocol:"https:",host:"example.test"},WebSocket:Socket,setTimeout,clearTimeout,Uint8Array});
+ const transport=await window.RoboLiveVoiceTransport.connect("synthetic-test-secret");
+ try {
+  await transport.start();
+  emit(new Uint8Array([1,2]));
+  await transport.end();
+  assert.deepEqual(sent,["synthetic-test-secret","start",new Uint8Array([1,2]),new Uint8Array([3,4]),"end"]);
+  assert.equal(socket.readyState,1);
+ }finally{await transport.close();}
+});
+test("worklet flush emits pending PCM and rejects post-finish microphone samples",()=>{
+ let Processor;const messages=[];
+ const sandbox={sampleRate:16000,AudioWorkletProcessor:class{constructor(){this.port={postMessage(data){messages.push(data);}};}},registerProcessor(name,cls){Processor=cls;}};
+ vm.createContext(sandbox);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../classroom/live_pcm.js"),"utf8"),sandbox);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../classroom/live_mic_worklet.js"),"utf8").replace(/^import .*;\s*/,""),sandbox);
+ const worklet=new Processor();
+ worklet.process([[new Float32Array(100).fill(0.5)]]);
+ assert.equal(messages.length,0);
+ worklet.port.onmessage({data:"flush"});
+ assert.equal(messages[0].byteLength,200);
+ assert.equal(messages[1],"flushed");
+ worklet.process([[new Float32Array(640).fill(0.5)]]);
+ assert.equal(messages.length,2);
+});
