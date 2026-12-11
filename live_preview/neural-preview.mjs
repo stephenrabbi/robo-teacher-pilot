@@ -6,16 +6,16 @@ lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speak
 function update(phase){
   phaseNow=phase;
   lesson.controls=!['starting','recording','thinking','speaking'].includes(phase);
-  $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected'})[phase]||phase;
+  $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected',completed:'Session complete — lesson resumed'})[phase]||phase;
   $('ask').disabled=phase!=='ready'||!bridge;
   $('finish').disabled=phase!=='recording';
-  $('connect').disabled=phase!=='closed';
-  $('disconnect').disabled=phase==='closed';
+  $('connect').disabled=!['closed','completed'].includes(phase);
+  $('disconnect').disabled=['closed','completed'].includes(phase);
 }
 $('connect').onclick=async()=>{
  if(connecting||transport||!$('key').value)return;
  connecting=true; const secret=$('key').value; $('key').value=''; update('Connecting…');
- try{transport=await RoboLiveVoiceTransport.connect(secret,p=>{if(bridge)bridge.status(p);else update(p);if(p==='closed'){transport=null;bridge=null;}});
+ try{transport=await RoboLiveVoiceTransport.connect(secret,p=>{if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}});
  bridge=new NeuralLessonVoiceBridge($('lesson'),transport,update);update('ready');}
  catch{update('closed');$('status').textContent='Connection failed';}
  finally{connecting=false;}
