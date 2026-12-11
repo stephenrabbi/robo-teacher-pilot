@@ -31,7 +31,7 @@
       timer=setTimeout(()=>{reject(new Error("Connection timed out"));close();},10000);
       ws.onopen=()=>ws.send(secret);
       ws.onerror=()=>{reject(new Error("Connection failed"));close();};
-      ws.onclose=event=>{if(video && event.code===1000 && complete){remoteClosed=true;return;}reject(new Error("Connection closed"));onStatus("closed");if(event.code===1000 && sources.size){phase="closed";timer=setTimeout(close, Math.max(0,(next-context.currentTime)*1000)+100);}else close();};
+      ws.onclose=event=>{if(video && event.code===1000 && complete){remoteClosed=true;return;}reject(new Error("Connection closed"));if(event.code===1000 && sources.size){phase="draining";const finish=()=>{if(stopped)return;if(sources.size){timer=setTimeout(finish,80);return;}onStatus("completed");close();};finish();}else{onStatus("closed");close();}};
       ws.onmessage=event=>{
         if(typeof event.data==="string"){
           const message=JSON.parse(event.data);
