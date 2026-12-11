@@ -7,7 +7,7 @@
     await context.resume();
     const ws=new WebSocket((location.protocol==="https:"?"wss:":"ws:")+"//"+location.host+"/api/live-voice-test"+(video?"?mode=video":""));
     ws.binaryType="arraybuffer";
-    let phase="connecting", capture=null, next=0, timer, stopped=false;
+    let phase="connecting", capture=null, next=0, timer, stopped=false, finalTurn=false, completedTurns=0;
     const sources=new Set();
     let parts=[], bytes=0, url=null, remoteClosed=false;
     let media=null, buffer=null, queue=[], complete=false, fallback=false, started=false;
@@ -18,7 +18,7 @@
     function failStream(){fallback=true;releaseVideo();if(complete)fullVideo();}
     function pump(){if(fallback||!buffer||buffer.updating)return;try{if(queue.length){buffer.appendBuffer(queue.shift());return;}if(complete && media.readyState==="open")media.endOfStream();if(buffer.buffered.length)play();}catch{failStream();}}
     function initStream(){if(!root.MediaSource||!MediaSource.isTypeSupported(mime)){fallback=true;return;}const current=new MediaSource();media=current;url=URL.createObjectURL(media);video.src=url;current.addEventListener("sourceopen",()=>{if(media!==current||fallback)return;try{buffer=current.addSourceBuffer(mime);buffer.addEventListener("updateend",()=>{if(media!==current)return;if(buffer.buffered.length)play();pump();});buffer.addEventListener("error",()=>{if(media===current)failStream();});pump();}catch{failStream();}},{once:true});}
-    if(video){video.onended=()=>{if(!complete)return;if(remoteClosed){onStatus("closed");return;}phase="ready";onStatus(phase);};video.onerror=()=>{if(!fallback)failStream();else if(complete){onStatus("Video playback failed");close();}};}
+    if(video){video.onended=()=>{if(!complete)return;if(remoteClosed||finalTurn){onStatus("completed");close();return;}phase="ready";onStatus(phase);};video.onerror=()=>{if(!fallback)failStream();else if(complete){onStatus("Video playback failed");close();}};}
     function clearVideo(){if(video){video.pause();video.removeAttribute("src");video.load();}releaseVideo();parts=[];bytes=0;complete=false;fallback=false;started=false;}
     const close=async()=>{
       if(stopped)return;
@@ -31,13 +31,14 @@
       timer=setTimeout(()=>{reject(new Error("Connection timed out"));close();},10000);
       ws.onopen=()=>ws.send(secret);
       ws.onerror=()=>{reject(new Error("Connection failed"));close();};
-      ws.onclose=event=>{if(video && event.code===1000 && complete){remoteClosed=true;return;}reject(new Error("Connection closed"));if(event.code===1000 && sources.size){phase="draining";const finish=()=>{if(stopped)return;if(sources.size){timer=setTimeout(finish,80);return;}onStatus("completed");close();};finish();}else{onStatus("closed");close();}};
+      ws.onclose=event=>{if(video && event.code===1000 && complete){remoteClosed=true;return;}reject(new Error("Connection closed"));if(event.code===1000 && (sources.size||finalTurn)){phase="draining";const finish=()=>{if(stopped)return;if(sources.size){timer=setTimeout(finish,80);return;}onStatus("completed");close();};finish();}else{onStatus("closed");close();}};
       ws.onmessage=event=>{
         if(typeof event.data==="string"){
           const message=JSON.parse(event.data);
           if(message.type==="ready"){clearTimeout(timer);phase="ready";resolve();onStatus(phase);}
+          if(message.type==="turn_complete"){completedTurns++;finalTurn=completedTurns>=3;}
           if(message.type==="turn_complete" && video){if(!bytes){onStatus("No video received");close();return;}complete=true;if(fallback)fullVideo();else pump();return;}
-          if(message.type==="turn_complete"){phase="draining"; const wait=()=>{if(stopped||phase!=="draining")return;if(sources.size){setTimeout(wait,80);return;}phase="ready";onStatus(phase);};wait();}
+          if(message.type==="turn_complete"){phase="draining"; const wait=()=>{if(stopped||phase!=="draining")return;if(sources.size){setTimeout(wait,80);return;}if(finalTurn){onStatus("completed");close();return;}phase="ready";onStatus(phase);};wait();}
           return;
         }
         if(video){bytes+=event.data.byteLength;if(bytes>16000000){close();return;}parts.push(event.data);if(!fallback){queue.push(event.data);pump();}return;}
