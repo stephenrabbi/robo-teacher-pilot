@@ -9,7 +9,7 @@ function update(phase){
   $('answer-panel').hidden=mode.value!=='video'||!['thinking','speaking','Press play on the video'].includes(phase);
 
   lesson.controls=!['starting','recording','thinking','speaking','Press play on the video'].includes(phase);
-  $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected',completed:'Session complete — lesson resumed'})[phase]||phase;
+  $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected',completed:'Session complete — continue lesson'})[phase]||phase;
   $('ask').disabled=phase!=='ready'||!bridge;
   $('finish').disabled=phase!=='recording';
   $('connect').disabled=!['closed','completed'].includes(phase);
