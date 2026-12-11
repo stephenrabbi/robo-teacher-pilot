@@ -41,7 +41,8 @@ async def live_voice_test(ws: WebSocket):
                     realtime_input_config=types.RealtimeInputConfig(
                         automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
                     system_instruction="You are Robo Teacher, an AI mathematics tutor. "
-                    \"Use clear formal Nigerian English, natural classroom rhythm and concise explanations. \"\n                    \"Respond only to educational mathematics questions in short, age-appropriate explanations. \"
+                    "Use clear formal Nigerian English, natural classroom rhythm and concise explanations. "
+                    "Respond only to educational mathematics questions in short, age-appropriate explanations. "
                     "Never request personal details. Decline unrelated or unsafe requests.",
                     speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
                         prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))))
