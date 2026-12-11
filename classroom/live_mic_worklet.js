@@ -4,11 +4,12 @@ class RoboLiveMic extends AudioWorkletProcessor {
     super();
     this.convert=globalThis.RoboLivePcm.createResampler(sampleRate);
     this.frames=globalThis.RoboLivePcm.createPacketizer(bytes=>this.port.postMessage(bytes,[bytes.buffer]));
-    this.port.onmessage=event=>{if(event.data==="flush"){this.frames.flush();this.port.postMessage("flushed");}};
+    this.finished=false;
+    this.port.onmessage=event=>{if(event.data==="flush"){this.finished=true;this.frames.flush();this.port.postMessage("flushed");}};
   }
   process(inputs){
     const mono=inputs[0]?.[0];
-    if(mono?.length)this.frames.push(this.convert(mono));
+    if(!this.finished&&mono?.length)this.frames.push(this.convert(mono));
     return true;
   }
 }
