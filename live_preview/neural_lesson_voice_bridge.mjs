@@ -27,7 +27,7 @@ export class NeuralLessonVoiceBridge {
     this.phase = phase;
     this.onState(phase);
     // Transport emits ready only after its audio queue drains.
-    if (phase === 'ready' && this.token) {
+    if ((phase === 'ready' || phase === 'completed') && this.token) {
       const token = this.token; this.token = null;
       return this.playback.resume(token);
     }
