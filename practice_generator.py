@@ -202,7 +202,7 @@ def _ratio_percentage(level):
         a,b=_int(2,6),_int(3,8); unit=_int(5,20); total=(a+b)*unit; larger=max(a,b)*unit
         return (f"Share {total} in the ratio {a}:{b}. What is the larger share?", f"There are {a+b} parts altogether.", str(larger), f"Step 1: Total parts = {a} + {b} = {a+b}.\nStep 2: One part = {total} ÷ {a+b} = {unit}.\nStep 3: The larger share is {max(a,b)} × {unit} = {larger}.")
     old=_pick((120,160,200,240,300,400)); percent=_pick((10,15,20,25)); increase=old*percent//100; new=old+increase
-    return (f"A quantity rises from {old} to {new}. What is the percentage increase?", "Find the increase, divide by the original, then multiply by 100.", str(percent), f"Step 1: Increase = {new} - {old} = {increase}.\nStep 2: {increase} ÷ {old} × 100 = {percent}%.\nTherefore, the increase is {percent}%. ")
+    return (f"A quantity rises from {old} to {new}. What is the percentage increase?", "Find the increase, divide by the original, then multiply by 100.", str(percent), f"Step 1: Increase = {new} - {old} = {increase}.\nStep 2: Use the original quantity, {old}, as the denominator because the increase is measured relative to the starting value.\nStep 3: {increase} ÷ {old} × 100 = {percent}%.\nTherefore, the increase is {percent}%. ")
 
 
 def _factors_roots(level):
