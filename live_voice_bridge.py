@@ -19,7 +19,8 @@ async def live_voice_test(ws: WebSocket):
     secret = os.getenv("ROBO_LIVE_TEST_SECRET", "")
     origin = os.getenv("ROBO_LIVE_TEST_ORIGIN", "")
     if (os.getenv("ROBO_LIVE_TEST_ENABLED") != "true" or len(secret) < 32
-            or not origin or ws.headers.get("origin") != origin):
+            or not origin or ws.headers.get("origin") != origin
+            or not os.getenv("ROBO_LIVE_MODEL") or not os.getenv("GOOGLE_CLOUD_PROJECT")):
         await ws.close(code=1008)
         return
     await ws.accept()
@@ -33,19 +34,19 @@ async def live_voice_test(ws: WebSocket):
             from google.genai import types
             client = genai.Client(vertexai=True,
                                   project=os.environ["GOOGLE_CLOUD_PROJECT"],
-                                  location="us-central1")
+                                  location=os.getenv("ROBO_LIVE_LOCATION", "us-central1"))
             try:
                 config = types.LiveConnectConfig(
                     response_modalities=["AUDIO"],
                     realtime_input_config=types.RealtimeInputConfig(
                         automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
                     system_instruction="You are Robo Teacher, an AI mathematics tutor. "
-                    "Respond only to educational mathematics questions in short, age-appropriate explanations. "
+                    \"Use clear formal Nigerian English, natural classroom rhythm and concise explanations. \"\n                    \"Respond only to educational mathematics questions in short, age-appropriate explanations. \"
                     "Never request personal details. Decline unrelated or unsafe requests.",
                     speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
                         prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))))
                 async with client.aio.live.connect(
-                        model=os.getenv("ROBO_LIVE_MODEL", "gemini-3.8-live"), config=config) as session:
+                        model=os.environ["ROBO_LIVE_MODEL"], config=config) as session:
                     await ws.send_json({"type": "ready", "input_rate": 16000, "output_rate": 24000})
                     for _ in range(MAX_TURNS):
                         if await ws.receive_text() != "start":
