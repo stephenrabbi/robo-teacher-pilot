@@ -1,6 +1,6 @@
 import {NeuralLessonVoiceBridge} from './neural_lesson_voice_bridge.mjs';
 const $=id=>document.getElementById(id);
-let bridge=null, transport=null, connecting=false, phaseNow='closed';
+let bridge=null, transport=null, connecting=false, phaseNow='closed', generation=0;
 const lesson=$('lesson'), answer=$('answer-video'), mode=$('response-mode');
 lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking','Press play on the video'].includes(phaseNow))lesson.pause();});
 function update(phase){
@@ -17,13 +17,14 @@ function update(phase){
 }
 $('connect').onclick=async()=>{
  if(connecting||transport||!$('key').value)return;
- connecting=true; const secret=$('key').value; $('key').value=''; update('Connecting…');
- try{const video=mode.value==='video'?answer:null;transport=await RoboLiveVoiceTransport.connect(secret,p=>{if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video);
+ connecting=true; const attempt=++generation; const secret=$('key').value; $('key').value=''; update('Connecting…');
+ try{const video=mode.value==='video'?answer:null;const session=await RoboLiveVoiceTransport.connect(secret,p=>{if(attempt!==generation)return;if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video);
+ if(attempt!==generation){await session.close();return;}transport=session;
  bridge=new NeuralLessonVoiceBridge($('lesson'),transport,update);update('ready');}
- catch{update('closed');$('status').textContent='Connection failed';}
- finally{connecting=false;}
+ catch{if(attempt===generation){update('closed');$('status').textContent='Connection failed';}}
+ finally{if(attempt===generation)connecting=false;}
 };
 $('ask').onclick=async()=>{if(bridge){update('starting');const active=bridge;const ok=await active.ask();if(!ok && bridge===active){await transport?.close();transport=null;bridge=null;update('closed');}}};
 $('finish').onclick=async()=>{if(bridge){const active=bridge;const ok=await active.finish();if(!ok && bridge===active){await transport?.close();transport=null;bridge=null;update('closed');}}};
-$('disconnect').onclick=async()=>{bridge?.status('closed');await transport?.close();transport=null;bridge=null;update('closed');};
-window.addEventListener('pagehide',()=>transport?.close());
+$('disconnect').onclick=async()=>{generation++;connecting=false;bridge?.status('closed');await transport?.close();transport=null;bridge=null;update('closed');};
+window.addEventListener('pagehide',()=>{generation++;transport?.close();});
