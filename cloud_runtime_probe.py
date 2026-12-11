@@ -230,7 +230,10 @@ def run_bridge_probe():
     finally:
         client.close()
     secret = secrets.token_hex(32)
-    settings = {"ROBO_LIVE_TEST_ENABLED":"true","ROBO_LIVE_TEST_SECRET":secret,"ROBO_LIVE_TEST_ORIGIN":"https://synthetic.invalid"}
+    settings = {"ROBO_LIVE_TEST_ENABLED":"true","ROBO_LIVE_TEST_SECRET":secret,
+                "ROBO_LIVE_TEST_ORIGIN":"https://synthetic.invalid",
+                "ROBO_LIVE_TEST_SINGLE_USE":"false", "ROBO_LIVE_TEST_EXPIRES":"0",
+                "ROBO_LIVE_VIDEO_ENABLED":"false"}
     previous = {key:os.environ.get(key) for key in settings}
     os.environ.update(settings)
     isolated = FastAPI()
