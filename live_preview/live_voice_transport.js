@@ -30,11 +30,11 @@
     const ready=new Promise((resolve,reject)=>{
       timer=setTimeout(()=>{reject(new Error("Connection timed out"));close();},10000);
       ws.onopen=()=>ws.send(secret);
-      ws.onerror=()=>{reject(new Error("Connection failed"));close();};
+      ws.onerror=()=>{if(stopped)return;reject(new Error("Connection failed"));onStatus("closed");close();};
       ws.onclose=event=>{if(stopped)return;if(video && event.code===1000 && complete){remoteClosed=true;if(video.ended){onStatus("completed");close();}return;}reject(new Error("Connection closed"));if(event.code===1000 && (sources.size||finalTurn)){phase="draining";const finish=()=>{if(stopped)return;if(sources.size){timer=setTimeout(finish,80);return;}onStatus("completed");close();};finish();}else{onStatus("closed");close();}};
       ws.onmessage=event=>{
         if(typeof event.data==="string"){
-          const message=JSON.parse(event.data);
+          let message;try{message=JSON.parse(event.data);}catch{onStatus("closed");close();return;}
           if(message.type==="ready"){clearTimeout(timer);phase="ready";resolve();onStatus(phase);}
           if(message.type==="turn_complete"){completedTurns++;finalTurn=completedTurns>=3;}
           if(message.type==="turn_complete" && video){if(!bytes){onStatus("closed");close();return;}complete=true;if(fallback)fullVideo();else pump();return;}
@@ -44,7 +44,7 @@
         if(video){bytes+=event.data.byteLength;if(bytes>16000000){onStatus("closed");close();return;}parts.push(event.data);if(!fallback){queue.push(event.data);pump();}return;}
         if(phase==="thinking"){phase="speaking";onStatus(phase);}
         const view=new DataView(event.data);
-        if(view.byteLength%2)return;
+        if(!view.byteLength||view.byteLength%2)return;
         const buffer=context.createBuffer(1,view.byteLength/2,24000);
         const floats=buffer.getChannelData(0);
         for(let i=0;i<floats.length;i++)floats[i]=view.getInt16(i*2,true)/32768;
@@ -62,7 +62,7 @@
       try{
         capture=await root.RoboLiveMicCapture.startCapture(pcm=>{
           if((phase==="recording"||phase==="flushing") && ws.readyState===WebSocket.OPEN){
-            if(ws.bufferedAmount>65536){close();return;}
+            if(ws.bufferedAmount>65536){onStatus("closed");close();return;}
             ws.send(pcm);
           }
         });
