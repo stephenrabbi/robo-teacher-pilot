@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robo-Teacher Voice Lab</title>
+<style>body{font:16px system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:1rem;color:#183245;background:#f6f9fb}main{background:white;padding:1.5rem;border:1px solid #cbd5e1;border-radius:16px}label,input,button{display:block;margin:.7rem 0}input,button{box-sizing:border-box;width:100%;min-height:48px;padding:.6rem;font:inherit}button{background:#075985;color:white;border:0;border-radius:8px}button:disabled{opacity:.5}p{line-height:1.5}</style></head>
+<body><main><h1>Robo-Teacher Voice Lab</h1><p>Authorised adult testers only. Ask a synthetic mathematics question. Do not share names, student information or recordings of children. Audio is sent to the configured Google Cloud model when you record.</p>
+<label for="secret">Temporary test access key</label><input id="secret" type="password" autocomplete="off" spellcheck="false">
+<button id="connect">Connect</button><button id="start" disabled>Start speaking</button><button id="end" disabled>Finish question</button><button id="disconnect" disabled>Disconnect</button><p id="status" role="status" aria-live="polite">Disconnected</p>
+</main><script src="/classroom/live_mic_capture.js"></script><script src="/classroom/live_voice_transport.js"></script><script src="/classroom/live_voice_test_ui.js"></script></body></html>
