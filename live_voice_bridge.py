@@ -6,6 +6,7 @@ import asyncio
 import hmac
 import os
 import time
+from fraction_board_commands import fraction_board_command
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -48,6 +49,7 @@ async def live_voice_test(ws: WebSocket):
                                   location="us-central1")
             try:
                 config = types.LiveConnectConfig(
+                    input_audio_transcription=types.AudioTranscriptionConfig() if os.getenv("ROBO_FRACTION_BOARD_ENABLED") == "true" else None,
                     response_modalities=["VIDEO"] if video_mode else ["AUDIO"],
                     avatar_config=types.AvatarConfig(avatar_name="Ben") if video_mode else None,
                     realtime_input_config=types.RealtimeInputConfig(
@@ -89,11 +91,25 @@ async def live_voice_test(ws: WebSocket):
                                     data=pcm, mime_type="audio/pcm;rate=16000"))
                         await session.send_realtime_input(activity_end=types.ActivityEnd())
                         video_bytes = 0
+                        transcript = ''
+                        board_sent = False
                         async with asyncio.timeout(30):
                             async for event in session.receive():
                                 content = event.server_content
                                 if not content:
                                     continue
+                                transcription = getattr(content, "input_transcription", None)
+                                if transcription and not board_sent:
+                                    fragment = getattr(transcription, "text", "") or ""
+                                    if len(transcript) + len(fragment) <= 2000:
+                                        transcript += fragment
+                                    else:
+                                        transcript = " " * 2000
+                                    if getattr(transcription, "finished", False):
+                                        command = fraction_board_command(transcript)
+                                        if command:
+                                            await ws.send_json(command)
+                                        board_sent = True
                                 for part in (content.model_turn.parts or []) if content.model_turn else []:
                                     data = part.inline_data
                                     if not data or not data.data:
@@ -108,6 +124,10 @@ async def live_voice_test(ws: WebSocket):
                                     elif not video_mode and mime.startswith("audio/pcm"):
                                         await ws.send_bytes(data.data)
                                 if content.turn_complete:
+                                    if not board_sent:
+                                        command = fraction_board_command(transcript)
+                                        if command:
+                                            await ws.send_json(command)
                                     break
                         if video_mode and not video_bytes:
                             await ws.close(code=1011)
