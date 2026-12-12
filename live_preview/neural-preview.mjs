@@ -4,7 +4,7 @@ import {createWakeListener} from './wake-phrase.mjs';
 const $=id=>document.getElementById(id);
 const board=mountFractionBoard({numerator:$('board-numerator'),denominator:$('board-denominator'),diagram:$('board-diagram'),equation:$('board-equation')});
 $('board-reset').onclick=()=>{$('board-numerator').value='1';$('board-denominator').value='2';$('board-denominator').dispatchEvent(new Event('change'));};
-let bridge=null, transport=null, connecting=false, phaseNow='closed', generation=0;
+let bridge=null, transport=null, connecting=false, phaseNow='closed', generation=0, boardCheckpoint=null;
 const lesson=$('lesson'), answer=$('answer-video'), mode=$('response-mode');
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const wake=Recognition?createWakeListener({Recognition,canListen:()=>phaseNow==='ready'&&!!bridge,onWake:()=>{$('wake-state').textContent='Wake phrase detected. Ask your question now.';$('ask').click();},onState:message=>{$('wake-state').textContent=message;}}):null;
@@ -14,6 +14,9 @@ $('wake-disable').onclick=()=>{wake?.disable();$('wake-state').textContent='Voic
 lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking','Press play on the video'].includes(phaseNow))lesson.pause();});
 function update(phase){
   phaseNow=phase;
+  if(phase==='starting'&&!boardCheckpoint)boardCheckpoint=board.snapshot();
+  if(['ready','completed','closed'].includes(phase)&&boardCheckpoint){board.apply(boardCheckpoint);boardCheckpoint=null;}
+  for(const id of ['board-numerator','board-denominator','board-reset'])$(id).disabled=!!boardCheckpoint;
   if(['closed','completed'].includes(phase))wake?.disable();else wake?.sync();
   $('wake-enable').disabled=!wake||phase!=='ready';
   $('wake-disable').disabled=!wake||['closed','completed'].includes(phase);
@@ -35,7 +38,7 @@ function update(phase){
 $('connect').onclick=async()=>{
  if(connecting||transport||!$('key').value)return;
  connecting=true; const attempt=++generation; const secret=$('key').value; $('key').value=''; update('Connecting…');
- try{const video=mode.value==='video'?answer:null;const session=await RoboLiveVoiceTransport.connect(secret,p=>{if(attempt!==generation)return;if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video,command=>{if(attempt===generation&&board.apply(command))$('board-state').textContent='Whiteboard updated from your spoken question';},()=>$('auto-end').checked);
+ try{const video=mode.value==='video'?answer:null;const session=await RoboLiveVoiceTransport.connect(secret,p=>{if(attempt!==generation)return;if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video,command=>{if(attempt===generation&&boardCheckpoint&&board.apply(command))$('board-state').textContent='Whiteboard updated from your spoken question';},()=>$('auto-end').checked);
  if(attempt!==generation){await session.close();return;}transport=session;
  bridge=new NeuralLessonVoiceBridge($('lesson'),transport,update);update('ready');}
  catch{if(attempt===generation){update('closed');$('status').textContent='Connection failed';}}
