@@ -4,6 +4,8 @@ Not a classroom learner endpoint. No audio or transcripts are persisted.
 """
 import asyncio
 import hmac
+import logging
+import struct
 import os
 import time
 from fraction_board_commands import fraction_board_command
@@ -12,6 +14,7 @@ from neural_teacher_prompt import NEURAL_TEACHER_PROMPT
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 router = APIRouter()
+logger = logging.getLogger('uvicorn.error')
 MAX_TURN_BYTES = 32000 * 15
 MAX_TURNS = 3
 _active = asyncio.Lock()
@@ -67,6 +70,8 @@ async def live_voice_test(ws: WebSocket):
                             return
                         await session.send_realtime_input(activity_start=types.ActivityStart())
                         total = 0
+                        peak = 0
+                        energy = 0
                         async with asyncio.timeout(20):
                             while True:
                                 packet = await ws.receive()
@@ -79,11 +84,15 @@ async def live_voice_test(ws: WebSocket):
                                     await ws.close(code=1008)
                                     return
                                 total += len(pcm)
+                                for (sample,) in struct.iter_unpack('<h', pcm):
+                                    peak = max(peak, abs(sample))
+                                    energy += sample * sample
                                 if total > MAX_TURN_BYTES:
                                     await ws.close(code=1008)
                                     return
                                 await session.send_realtime_input(audio=types.Blob(
                                     data=pcm, mime_type="audio/pcm;rate=16000"))
+                        logger.info('ROBO_VOICE_INPUT bytes=%d duration_ms=%d peak=%d rms=%d', total, total//32, peak, int((energy/(total//2))**0.5))
                         await session.send_realtime_input(activity_end=types.ActivityEnd())
                         video_bytes = 0
                         transcript = ''
@@ -124,6 +133,7 @@ async def live_voice_test(ws: WebSocket):
                                         if command:
                                             await ws.send_json(command)
                                     break
+                        logger.info('ROBO_VOICE_RESULT transcript_chars=%d board_match=%s video_bytes=%d', len(transcript), bool(fraction_board_command(transcript)), video_bytes)
                         if video_mode and not video_bytes:
                             await ws.close(code=1011)
                             return
@@ -134,7 +144,8 @@ async def live_voice_test(ws: WebSocket):
                 client.close()
     except WebSocketDisconnect:
         return
-    except Exception:
+    except Exception as exc:
+        logger.warning('ROBO_VOICE_FAILURE type=%s', type(exc).__name__)
         # Never log audio, credentials or provider exception content.
         try:
             await ws.close(code=1011)
