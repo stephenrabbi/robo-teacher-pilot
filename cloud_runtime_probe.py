@@ -395,11 +395,68 @@ def run_fraction_narration_probe():
         client.close()
 
 
+async def run_board_video_probe():
+    """Single synthetic adult-test question; no public endpoint or stored transcript."""
+    import asyncio
+    import time
+    from fraction_board_commands import fraction_board_command
+    from google import genai
+    client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="us-central1")
+    try:
+        def synthesize():
+            raw = b"".join(stream_cloud_speech(client, os.environ["GEMINI_STREAMING_TTS_MODEL"],
+                "Read exactly: Show me why two thirds is equivalent to four sixths.", "Kore"))
+            if not raw or len(raw)%2 or len(raw)>720000: raise ValueError("Invalid synthetic input")
+            src=struct.unpack("<"+"h"*(len(raw)//2),raw)
+            out=[]
+            for i in range(0,len(src)-2,3):
+                out.extend(((src[i]+src[i+1])//2,(src[i+1]+src[i+2])//2))
+            return struct.pack("<"+"h"*len(out),*out)
+        pcm=await asyncio.wait_for(asyncio.to_thread(synthesize),30)
+        if not pcm or len(pcm)>480000: raise ValueError("Invalid input duration")
+        transcript=""
+        size=0
+        first=None
+        async with asyncio.timeout(40):
+            async with client.aio.live.connect(model=os.getenv("ROBO_LIVE_MODEL","gemini-3.8-live"), config=types.LiveConnectConfig(
+                response_modalities=["VIDEO"], avatar_config=types.AvatarConfig(avatar_name="Ben"),
+                input_audio_transcription=types.AudioTranscriptionConfig(),
+                realtime_input_config=types.RealtimeInputConfig(automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
+                speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))),
+                system_instruction="You are a mathematics teacher. Speak formal Nigerian English. Explain in one short sentence."
+            )) as session:
+                await session.send_realtime_input(activity_start=types.ActivityStart())
+                for offset in range(0,len(pcm),1280):
+                    await session.send_realtime_input(audio=types.Blob(data=pcm[offset:offset+1280],mime_type="audio/pcm;rate=16000"))
+                started=time.monotonic()
+                await session.send_realtime_input(activity_end=types.ActivityEnd())
+                async for event in session.receive():
+                    content=event.server_content
+                    if not content: continue
+                    t=getattr(content,"input_transcription",None)
+                    if t and t.text:
+                        transcript+=t.text
+                        if len(transcript)>2000: raise ValueError("Transcript limit")
+                    for part in (content.model_turn.parts or []) if content.model_turn else []:
+                        data=part.inline_data
+                        if data and data.data and (data.mime_type or "").startswith("video/"):
+                            if first is None: first=time.monotonic()-started
+                            size+=len(data.data)
+                            if size>16000000: raise ValueError("Video limit")
+                    if content.turn_complete: break
+        command=fraction_board_command(transcript)
+        correct=command=={"type":"fraction_board","numerator":2,"denominator":3}
+        return {"status":"passed" if correct and size else "partial","test":"board_video","transcription_received":bool(transcript),"command_correct":correct,"video_bytes":size,"first_video_seconds":round(first,3) if first is not None else None}
+    finally:
+        await client.aio.aclose()
+        client.close()
+
+
 @asynccontextmanager
 async def lifespan(app):
     # Once per process start. GET requests can never consume AI credits.
     try:
-        app.state.probe = (await __import__('asyncio').to_thread(run_fraction_narration_probe)) if os.getenv('ROBO_FRACTION_NARRATION_PROBE') == 'true' else (await run_avatar_probe()) if os.getenv('ROBO_AVATAR_PROBE_ENABLED') == 'true' or os.getenv('ROBO_CUSTOM_AVATAR_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
+        app.state.probe = (await run_board_video_probe()) if os.getenv('ROBO_BOARD_VIDEO_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_fraction_narration_probe)) if os.getenv('ROBO_FRACTION_NARRATION_PROBE') == 'true' else (await run_avatar_probe()) if os.getenv('ROBO_AVATAR_PROBE_ENABLED') == 'true' or os.getenv('ROBO_CUSTOM_AVATAR_PROBE_ENABLED') == 'true' else (await __import__('asyncio').to_thread(run_bridge_probe)) if os.getenv('ROBO_BRIDGE_PROBE_ENABLED') == 'true' else (await run_live_voice_probe() if os.getenv('ROBO_LIVE_PROBE_ENABLED') == 'true' else run_probe())
     except Exception as exc:
         # Exception strings and API responses can contain sensitive details.
         app.state.probe = {'status': 'failed', 'error_type': type(exc).__name__}
