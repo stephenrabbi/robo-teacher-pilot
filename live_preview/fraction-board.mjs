@@ -21,7 +21,7 @@ export function mountFractionBoard({numerator,denominator,diagram,equation}) {
  denominator.addEventListener('change',adjust);
  numerator.addEventListener('change',draw);
  adjust();
- return {apply(command){
+ return {snapshot(){return {type:'fraction_board',numerator:Number(numerator.value),denominator:Number(denominator.value)};},apply(command){
   if(command?.type!=='fraction_board')return false;
   try{fractionRows(command.numerator,command.denominator);}catch{return false;}
   denominator.value=String(command.denominator);adjust();numerator.value=String(command.numerator);draw();return true;
