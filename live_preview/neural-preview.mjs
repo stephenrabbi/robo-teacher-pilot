@@ -1,5 +1,8 @@
 import {NeuralLessonVoiceBridge} from './neural_lesson_voice_bridge.mjs';
+import {mountFractionBoard} from './fraction-board.mjs';
 const $=id=>document.getElementById(id);
+mountFractionBoard({numerator:$('board-numerator'),denominator:$('board-denominator'),diagram:$('board-diagram'),equation:$('board-equation')});
+$('board-reset').onclick=()=>{$('board-numerator').value='1';$('board-denominator').value='2';$('board-denominator').dispatchEvent(new Event('change'));};
 let bridge=null, transport=null, connecting=false, phaseNow='closed', generation=0;
 const lesson=$('lesson'), answer=$('answer-video'), mode=$('response-mode');
 lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking','Press play on the video'].includes(phaseNow))lesson.pause();});
