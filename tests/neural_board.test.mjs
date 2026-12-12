@@ -14,3 +14,45 @@ test('board is persistent and describes live question phases',()=>{
  for(const phase of ['starting','recording','thinking','speaking','ready','completed','closed']) assert.ok(js.includes(phase+':'));
  assert.doesNotMatch(js,/fraction-board.*hidden/);
 });
+
+import {fractionRows,mountFractionBoard} from '../live_preview/fraction-board.mjs';
+test('every supported proper fraction generates equivalent integer rows',()=>{
+ for(let d=2;d<=4;d++)for(let n=1;n<d;n++){
+  const rows=fractionRows(n,d);
+  assert.equal(rows.length,3);
+  rows.forEach((row,i)=>{
+   assert.equal(row.numerator,n*(i+1));
+   assert.equal(row.denominator,d*(i+1));
+   assert.equal(row.numerator*d,row.denominator*n);
+  });
+ }
+});
+test('invalid fractions are rejected',()=>{
+ for(const [n,d] of [[0,2],[2,2],[1,0],[1,5],[1.5,3],[NaN,2]])assert.throws(()=>fractionRows(n,d),RangeError);
+});
+test('interactive controls mount, update and reset without replacing lesson media',()=>{
+ for(const id of ['board-numerator','board-denominator','board-diagram','board-equation','board-reset'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(js,/mountFractionBoard\(/);
+ assert.match(js,/board-reset.*dispatchEvent/);
+ class Element{
+  constructor(value=''){this.value=value;this.children=[];this.listeners={};this.attrs={};this.textContent='';}
+  replaceChildren(){this.children=[];}
+  append(child){this.children.push(child);}
+  setAttribute(key,value){this.attrs[key]=value;}
+  addEventListener(key,fn){this.listeners[key]=fn;}
+ }
+ const old=globalThis.document;
+ globalThis.document={createElement:()=>new Element(),createElementNS:()=>new Element()};
+ try{
+  const numerator=new Element('1'),denominator=new Element('2'),diagram=new Element(),equation=new Element();
+  mountFractionBoard({numerator,denominator,diagram,equation});
+  assert.equal(equation.textContent,'1/2 = 2/4 = 3/6');
+  denominator.value='4';denominator.listeners.change();
+  numerator.value='3';numerator.listeners.change();
+  assert.equal(equation.textContent,'3/4 = 6/8 = 9/12');
+  assert.equal(diagram.children.filter(x=>x.attrs.fill==='#64c9b6').length,18);
+  denominator.value='2';denominator.listeners.change();
+  assert.equal(numerator.value,'1');
+  assert.equal(equation.textContent,'1/2 = 2/4 = 3/6');
+ }finally{globalThis.document=old;}
+});
