@@ -20,7 +20,10 @@ function update(phase){
   $('board-state').textContent=({starting:'Lesson paused · preparing microphone',recording:'Lesson paused · listening to your question',thinking:'Lesson paused · preparing answer',speaking:'Lesson paused · teacher answering', 'Press play on the video':'Lesson paused · play the teacher response',ready:'Lesson reference · ready for questions',completed:'Lesson reference · question session complete',closed:'Lesson reference · continue lesson manually if needed'})[phase]||'Lesson reference · connecting';
   $('auto-end').disabled=!['closed','completed','ready'].includes(phase);
   mode.disabled=!['closed','completed'].includes(phase);
-  $('answer-panel').hidden=mode.value!=='video'||!['thinking','speaking','Press play on the video'].includes(phase);
+  const showAnswer=mode.value==='video'&&['thinking','speaking','Press play on the video'].includes(phase);
+  $('answer-panel').hidden=!showAnswer;
+  lesson.hidden=showAnswer;
+  $('stage-mode').textContent=showAnswer?'Live answer':phase==='recording'?'Listening':'Lesson';
 
   lesson.controls=!['starting','recording','thinking','speaking','Press play on the video'].includes(phase);
   $('status').textContent=({ready:'Ready to ask',recording:'Listening…',thinking:'Thinking…',speaking:'Teacher answering…',closed:'Disconnected',completed:'Session complete — continue lesson'})[phase]||phase;
