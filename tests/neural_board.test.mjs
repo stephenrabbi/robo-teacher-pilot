@@ -61,3 +61,14 @@ test('interactive controls mount, update and reset without replacing lesson medi
   assert.equal(equation.textContent,'1/2 = 2/4 = 3/6');
  }finally{globalThis.document=old;}
 });
+
+test('unified stage retains both media elements and the board',()=>{
+ const stage=html.slice(html.indexOf('class="teacher-stage"'),html.indexOf('id="fraction-board"'));
+ assert.match(stage,/id="lesson"/);
+ assert.match(stage,/id="answer-panel" hidden/);
+ assert.match(stage,/id="answer-video"/);
+ assert.match(js,/lesson\.hidden=showAnswer/);
+ assert.match(js,/\$\('answer-panel'\)\.hidden=!showAnswer/);
+ assert.match(js,/\$\('stage-mode'\)\.textContent=showAnswer\?'Live answer'/);
+ assert.match(html,/video\[hidden\],section\[hidden\]\{display:none!important\}/);
+});
