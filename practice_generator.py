@@ -428,7 +428,7 @@ def _algebraic_expressions(level):
         return (f"Find the value of {a}x + {b} when x = {x}.", "Substitute the given value for x.", str(answer), f"Step 1: Substitute x = {x}: {a}({x}) + {b}.\nStep 2: Multiply, then add: {a*x} + {b} = {answer}.\nTherefore, the answer is {answer}.")
     c = _int(2, 7); coefficient = a+c
     if level == "Medium":
-        return (f"Simplify {a}x + {c}x + {b}.", "Combine the like terms containing x.", f"{coefficient}x+{b}", f"Step 1: {a}x and {c}x are like terms.\nStep 2: Add their coefficients: {a} + {c} = {coefficient}.\nTherefore, the expression is {coefficient}x + {b}.")
+        return (f"Simplify {a}x + {c}x + {b}.", "Combine the like terms containing x.", f"{coefficient}x+{b}", f"Step 1: {a}x and {c}x are like terms.\nStep 2: Add their coefficients: {a} + {c} = {coefficient}.\nStep 3: Keep the constant {b} separate because it has no x.\nTherefore, the expression is {coefficient}x + {b}.")
     d = _int(2, 7); constant = a*d
     return (f"Expand {a}(x + {d}).", "Multiply every term inside the bracket by the number outside.", f"{a}x+{constant}", f"Step 1: {a} × x = {a}x.\nStep 2: {a} × {d} = {constant}.\nTherefore, the expansion is {a}x + {constant}.")
 
