@@ -20,7 +20,7 @@ jobs:
           node --check live_preview/live_voice_transport.js
           node --check live_preview/live_mic_capture.js
       - name: Verify final turn resumption
-        run: node --test tests/neural_final_turn.test.mjs tests/neural_board.test.mjs tests/speech_end.test.cjs
+        run: node --test tests/neural_final_turn.test.mjs tests/neural_board.test.mjs tests/speech_end.test.cjs tests/wake_phrase.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
