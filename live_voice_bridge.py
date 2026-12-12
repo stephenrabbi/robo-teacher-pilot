@@ -7,6 +7,7 @@ import hmac
 import os
 import time
 from fraction_board_commands import fraction_board_command
+from neural_teacher_prompt import NEURAL_TEACHER_PROMPT
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -54,15 +55,7 @@ async def live_voice_test(ws: WebSocket):
                     avatar_config=types.AvatarConfig(avatar_name="Ben") if video_mode else None,
                     realtime_input_config=types.RealtimeInputConfig(
                         automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
-                    system_instruction="You are Robo Teacher, an AI mathematics tutor. "
-                    "Respond only to educational mathematics questions in short, age-appropriate explanations. "
-                    "For a simple question, use two or three concise sentences, ideally 25 to 45 words; explain the reasoning rather than repeating the question. "
-                    "Avoid long introductions and unnecessary repetition. "
-                    "Speak formal, natural Nigerian English, as a professional Nigerian secondary-school mathematics teacher. "
-                    "Use a clear educated Nigerian English accent, Nigerian pronunciation, rhythm and intonation, not an American accent. "
-                    "Use British English spelling and familiar Nigerian classroom terminology: mathematics, tonnes, metres, litres, naira and kobo. "
-                    "Avoid American slang, exaggerated accents, caricature, and Nigerian Pidgin. Speak clearly and warmly. "
-                    "Never request personal details. Decline unrelated or unsafe requests.",
+                    system_instruction=NEURAL_TEACHER_PROMPT,
                     speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
                         prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))))
                 async with client.aio.live.connect(
