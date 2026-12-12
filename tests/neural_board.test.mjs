@@ -45,7 +45,12 @@ test('interactive controls mount, update and reset without replacing lesson medi
  globalThis.document={createElement:()=>new Element(),createElementNS:()=>new Element()};
  try{
   const numerator=new Element('1'),denominator=new Element('2'),diagram=new Element(),equation=new Element();
-  mountFractionBoard({numerator,denominator,diagram,equation});
+  const board=mountFractionBoard({numerator,denominator,diagram,equation});
+  assert.equal(board.apply({type:'fraction_board',numerator:2,denominator:3}),true);
+  assert.equal(equation.textContent,'2/3 = 4/6 = 6/9');
+  for(const invalid of [null,{type:'script',numerator:1,denominator:2},{type:'fraction_board',numerator:'1',denominator:2},{type:'fraction_board',numerator:4,denominator:3}])assert.equal(board.apply(invalid),false);
+  assert.equal(equation.textContent,'2/3 = 4/6 = 6/9');
+  board.apply({type:'fraction_board',numerator:1,denominator:2});
   assert.equal(equation.textContent,'1/2 = 2/4 = 3/6');
   denominator.value='4';denominator.listeners.change();
   numerator.value='3';numerator.listeners.change();
