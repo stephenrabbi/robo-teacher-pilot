@@ -20,4 +20,4 @@ jobs:
           node --check live_preview/live_voice_transport.js
           node --check live_preview/live_mic_capture.js
       - name: Verify final turn resumption
-        run: node --test tests/neural_final_turn.test.mjs
+        run: node --test tests/neural_final_turn.test.mjs tests/neural_board.test.mjs
