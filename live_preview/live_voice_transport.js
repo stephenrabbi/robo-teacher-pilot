@@ -1,7 +1,7 @@
 /* Adult-only test transport; credentials are never stored or put in URLs. */
 (function(root){
   "use strict";
-  async function connect(secret, onStatus=()=>{}, video=null){
+  async function connect(secret, onStatus=()=>{}, video=null, onBoard=()=>{}){
     const Context=root.AudioContext||root.webkitAudioContext;
     const context=new Context({sampleRate:24000});
     await context.resume();
@@ -35,6 +35,7 @@
       ws.onmessage=event=>{
         if(typeof event.data==="string"){
           let message;try{message=JSON.parse(event.data);}catch{onStatus("closed");close();return;}
+          if(message.type==="fraction_board"){if(["thinking","speaking","flushing"].includes(phase))onBoard(message);return;}
           if(message.type==="ready"){clearTimeout(timer);phase="ready";resolve();onStatus(phase);}
           if(message.type==="turn_complete"){completedTurns++;finalTurn=completedTurns>=3;}
           if(message.type==="turn_complete" && video){if(!bytes){onStatus("closed");close();return;}complete=true;if(fallback)fullVideo();else pump();return;}
