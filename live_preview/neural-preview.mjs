@@ -5,6 +5,7 @@ const lesson=$('lesson'), answer=$('answer-video'), mode=$('response-mode');
 lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking','Press play on the video'].includes(phaseNow))lesson.pause();});
 function update(phase){
   phaseNow=phase;
+  $('board-state').textContent=({starting:'Lesson paused · preparing microphone',recording:'Lesson paused · listening to your question',thinking:'Lesson paused · preparing answer',speaking:'Lesson paused · teacher answering', 'Press play on the video':'Lesson paused · play the teacher response',ready:'Lesson reference · ready for questions',completed:'Lesson reference · question session complete',closed:'Lesson reference · continue lesson manually if needed'})[phase]||'Lesson reference · connecting';
   mode.disabled=!['closed','completed'].includes(phase);
   $('answer-panel').hidden=mode.value!=='video'||!['thinking','speaking','Press play on the video'].includes(phase);
 
