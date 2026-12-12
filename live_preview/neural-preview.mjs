@@ -1,13 +1,22 @@
 import {NeuralLessonVoiceBridge} from './neural_lesson_voice_bridge.mjs';
 import {mountFractionBoard} from './fraction-board.mjs';
+import {createWakeListener} from './wake-phrase.mjs';
 const $=id=>document.getElementById(id);
 const board=mountFractionBoard({numerator:$('board-numerator'),denominator:$('board-denominator'),diagram:$('board-diagram'),equation:$('board-equation')});
 $('board-reset').onclick=()=>{$('board-numerator').value='1';$('board-denominator').value='2';$('board-denominator').dispatchEvent(new Event('change'));};
 let bridge=null, transport=null, connecting=false, phaseNow='closed', generation=0;
 const lesson=$('lesson'), answer=$('answer-video'), mode=$('response-mode');
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const wake=Recognition?createWakeListener({Recognition,canListen:()=>phaseNow==='ready'&&!!bridge,onWake:()=>{$('wake-state').textContent='Wake phrase detected. Ask your question now.';$('ask').click();},onState:message=>{$('wake-state').textContent=message;}}):null;
+if(!wake)$('wake-state').textContent='Voice interruption not supported in this browser. Use Ask a question.';
+$('wake-enable').onclick=()=>{if(wake&&phaseNow==='ready'){ $('auto-end').checked=true;wake.enable(); }};
+$('wake-disable').onclick=()=>{wake?.disable();$('wake-state').textContent='Voice interruption off.';};
 lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speaking','Press play on the video'].includes(phaseNow))lesson.pause();});
 function update(phase){
   phaseNow=phase;
+  if(['closed','completed'].includes(phase))wake?.disable();else wake?.sync();
+  $('wake-enable').disabled=!wake||phase!=='ready';
+  $('wake-disable').disabled=!wake||['closed','completed'].includes(phase);
   $('board-state').textContent=({starting:'Lesson paused · preparing microphone',recording:'Lesson paused · listening to your question',thinking:'Lesson paused · preparing answer',speaking:'Lesson paused · teacher answering', 'Press play on the video':'Lesson paused · play the teacher response',ready:'Lesson reference · ready for questions',completed:'Lesson reference · question session complete',closed:'Lesson reference · continue lesson manually if needed'})[phase]||'Lesson reference · connecting';
   $('auto-end').disabled=!['closed','completed','ready'].includes(phase);
   mode.disabled=!['closed','completed'].includes(phase);
@@ -32,4 +41,4 @@ $('connect').onclick=async()=>{
 $('ask').onclick=async()=>{if(bridge){update('starting');const active=bridge;const ok=await active.ask();if(!ok && bridge===active){await transport?.close();transport=null;bridge=null;update('closed');}}};
 $('finish').onclick=async()=>{if(bridge){const active=bridge;const ok=await active.finish();if(!ok && bridge===active){await transport?.close();transport=null;bridge=null;update('closed');}}};
 $('disconnect').onclick=async()=>{generation++;connecting=false;bridge?.status('closed');await transport?.close();transport=null;bridge=null;update('closed');};
-window.addEventListener('pagehide',()=>{generation++;transport?.close();});
+window.addEventListener('pagehide',()=>{wake?.disable();generation++;transport?.close();});
