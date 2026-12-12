@@ -21,3 +21,10 @@ jobs:
           node --check live_preview/live_mic_capture.js
       - name: Verify final turn resumption
         run: node --test tests/neural_final_turn.test.mjs tests/neural_board.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate fraction command recognition
+        run: |
+          python -m py_compile live_voice_bridge.py fraction_board_commands.py
+          python -m unittest discover -s tests -p 'test_fraction_board_commands.py'
