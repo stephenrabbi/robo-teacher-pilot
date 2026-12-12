@@ -407,14 +407,18 @@ async def run_board_video_probe():
         def synthesize():
             raw = b"".join(stream_cloud_speech(client, os.environ["GEMINI_STREAMING_TTS_MODEL"],
                 "Read exactly: Show me why two thirds is equivalent to four sixths.", "Kore"))
-            if not raw or len(raw)%2 or len(raw)>720000: raise ValueError("Invalid synthetic input")
+            if not raw or len(raw)%2 or len(raw)>720000: raise RuntimeError("synthetic_input_invalid")
             src=struct.unpack("<"+"h"*(len(raw)//2),raw)
             out=[]
             for i in range(0,len(src)-2,3):
                 out.extend(((src[i]+src[i+1])//2,(src[i+1]+src[i+2])//2))
             return struct.pack("<"+"h"*len(out),*out)
-        pcm=await asyncio.wait_for(asyncio.to_thread(synthesize),30)
-        if not pcm or len(pcm)>480000: raise ValueError("Invalid input duration")
+        try:
+            pcm=await asyncio.wait_for(asyncio.to_thread(synthesize),30)
+        except RuntimeError as exc:
+            if str(exc)=="synthetic_input_invalid": return {"status":"failed","test":"board_video","reason":"synthetic_input_invalid"}
+            raise
+        if not pcm or len(pcm)>480000: return {"status":"failed","test":"board_video","reason":"input_duration_limit"}
         transcript=""
         size=0
         first=None
@@ -437,13 +441,13 @@ async def run_board_video_probe():
                     t=getattr(content,"input_transcription",None)
                     if t and t.text:
                         transcript+=t.text
-                        if len(transcript)>2000: raise ValueError("Transcript limit")
+                        if len(transcript)>2000: return {"status":"failed","test":"board_video","reason":"transcript_limit"}
                     for part in (content.model_turn.parts or []) if content.model_turn else []:
                         data=part.inline_data
                         if data and data.data and (data.mime_type or "").startswith("video/"):
                             if first is None: first=time.monotonic()-started
                             size+=len(data.data)
-                            if size>16000000: raise ValueError("Video limit")
+                            if size>16000000: return {"status":"failed","test":"board_video","reason":"video_limit","video_bytes":size,"first_video_seconds":round(first,3),"elapsed_seconds":round(time.monotonic()-started,3)}
                     if content.turn_complete: break
         elapsed=time.monotonic()-started
         command=fraction_board_command(transcript)
