@@ -46,11 +46,13 @@ test('interactive controls mount, update and reset without replacing lesson medi
  try{
   const numerator=new Element('1'),denominator=new Element('2'),diagram=new Element(),equation=new Element();
   const board=mountFractionBoard({numerator,denominator,diagram,equation});
+  const checkpoint=board.snapshot();
+  assert.deepEqual(checkpoint,{type:'fraction_board',numerator:1,denominator:2});
   assert.equal(board.apply({type:'fraction_board',numerator:2,denominator:3}),true);
   assert.equal(equation.textContent,'2/3 = 4/6 = 6/9');
   for(const invalid of [null,{type:'script',numerator:1,denominator:2},{type:'fraction_board',numerator:'1',denominator:2},{type:'fraction_board',numerator:4,denominator:3}])assert.equal(board.apply(invalid),false);
   assert.equal(equation.textContent,'2/3 = 4/6 = 6/9');
-  board.apply({type:'fraction_board',numerator:1,denominator:2});
+  board.apply(checkpoint);
   assert.equal(equation.textContent,'1/2 = 2/4 = 3/6');
   denominator.value='4';denominator.listeners.change();
   numerator.value='3';numerator.listeners.change();
@@ -71,4 +73,9 @@ test('unified stage retains both media elements and the board',()=>{
  assert.match(js,/\$\('answer-panel'\)\.hidden=!showAnswer/);
  assert.match(js,/\$\('stage-mode'\)\.textContent=showAnswer\?'Live answer'/);
  assert.match(html,/video\[hidden\],section\[hidden\]\{display:none!important\}/);
+});
+
+test('lesson captures board before a question and restores it on every terminal phase',()=>{
+ assert.match(js,/phase==='starting'&&!boardCheckpoint\)boardCheckpoint=board\.snapshot\(\)/);
+ assert.match(js,/\['ready','completed','closed'\]\.includes\(phase\)&&boardCheckpoint\)\{board\.apply\(boardCheckpoint\);boardCheckpoint=null/);
 });
