@@ -9,6 +9,7 @@ lesson.addEventListener('play',()=>{if(['starting','recording','thinking','speak
 function update(phase){
   phaseNow=phase;
   $('board-state').textContent=({starting:'Lesson paused · preparing microphone',recording:'Lesson paused · listening to your question',thinking:'Lesson paused · preparing answer',speaking:'Lesson paused · teacher answering', 'Press play on the video':'Lesson paused · play the teacher response',ready:'Lesson reference · ready for questions',completed:'Lesson reference · question session complete',closed:'Lesson reference · continue lesson manually if needed'})[phase]||'Lesson reference · connecting';
+  $('auto-end').disabled=!['closed','completed','ready'].includes(phase);
   mode.disabled=!['closed','completed'].includes(phase);
   $('answer-panel').hidden=mode.value!=='video'||!['thinking','speaking','Press play on the video'].includes(phase);
 
@@ -22,7 +23,7 @@ function update(phase){
 $('connect').onclick=async()=>{
  if(connecting||transport||!$('key').value)return;
  connecting=true; const attempt=++generation; const secret=$('key').value; $('key').value=''; update('Connecting…');
- try{const video=mode.value==='video'?answer:null;const session=await RoboLiveVoiceTransport.connect(secret,p=>{if(attempt!==generation)return;if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video,command=>{if(attempt===generation&&board.apply(command))$('board-state').textContent='Whiteboard updated from your spoken question';});
+ try{const video=mode.value==='video'?answer:null;const session=await RoboLiveVoiceTransport.connect(secret,p=>{if(attempt!==generation)return;if(bridge)bridge.status(p);else update(p);if(p==='closed'||p==='completed'){transport=null;bridge=null;}},video,command=>{if(attempt===generation&&board.apply(command))$('board-state').textContent='Whiteboard updated from your spoken question';},()=>$('auto-end').checked);
  if(attempt!==generation){await session.close();return;}transport=session;
  bridge=new NeuralLessonVoiceBridge($('lesson'),transport,update);update('ready');}
  catch{if(attempt===generation){update('closed');$('status').textContent='Connection failed';}}
