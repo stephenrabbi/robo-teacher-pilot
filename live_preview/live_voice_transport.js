@@ -1,7 +1,7 @@
 /* Adult-only test transport; credentials are never stored or put in URLs. */
 (function(root){
   "use strict";
-  async function connect(secret, onStatus=()=>{}, video=null, onBoard=()=>{}){
+  async function connect(secret, onStatus=()=>{}, video=null, onBoard=()=>{},autoEnd=()=>false){
     const Context=root.AudioContext||root.webkitAudioContext;
     const context=new Context({sampleRate:24000});
     await context.resume();
@@ -59,12 +59,13 @@
     await ready;
     async function start(){
       if(phase!=="ready"||sources.size)throw new Error("Wait for the teacher to finish");
-      phase="starting";if(video){clearVideo();initStream();}
+      phase="starting";const detector=autoEnd()&&root.RoboSpeechEnd?root.RoboSpeechEnd.createSpeechEnd():null;if(video){clearVideo();initStream();}
       try{
         capture=await root.RoboLiveMicCapture.startCapture(pcm=>{
           if((phase==="recording"||phase==="flushing") && ws.readyState===WebSocket.OPEN){
             if(ws.bufferedAmount>65536){onStatus("closed");close();return;}
             ws.send(pcm);
+            if(phase==='recording'&&detector?.push(pcm))end().catch(()=>{onStatus('closed');close();});
           }
         });
         if(stopped){await capture.stop();return;}
