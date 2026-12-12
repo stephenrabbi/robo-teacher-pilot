@@ -507,7 +507,7 @@ def _standard_form(level):
 
 def _elevation(level):
     height = _int(3, 30)
-    return (f"From a point {height} m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.", "At 45°, tan 45° = opposite/adjacent = 1.", str(height), f"Step 1: tan 45° = height ÷ {height}.\nStep 2: 1 = height ÷ {height}.\nTherefore, the pole is {height} m high.")
+    return (f"From a point {height} m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.", "At 45°, tan 45° = opposite/adjacent = 1.", str(height), f"Step 1: tan 45° = height ÷ {height}.\nStep 2: 1 = height ÷ {height}.\nStep 3: Multiply both sides by {height}: height = 1 × {height} = {height} m.\nTherefore, the pole is {height} m high.")
 
 
 def _bearings(level):
