@@ -525,7 +525,7 @@ def _number_types(level):
         root = _int(2, 99)
         if math.isqrt(root) ** 2 != root:
             break
-    return (f"Is √{root} rational or irrational?", "A square root of a whole number is rational only when the number is a perfect square.", "irrational", f"Step 1: {root} is not a perfect square.\nStep 2: Its square root cannot be written as a terminating or recurring fraction.\nTherefore, √{root} is irrational.")
+    return (f"Is √{root} rational or irrational?", "A square root of a whole number is rational only when the number is a perfect square.", "irrational", f"Step 1: {root} is not a perfect square.\nStep 2: Its square root cannot be written as a ratio of two integers. Its decimal expansion neither terminates nor repeats.\nTherefore, √{root} is irrational.")
 
 
 def _variation(level):
