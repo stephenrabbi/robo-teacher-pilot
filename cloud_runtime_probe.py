@@ -397,6 +397,7 @@ def run_fraction_narration_probe():
 
 async def run_board_video_probe():
     """Single synthetic adult-test question; no public endpoint or stored transcript."""
+    from neural_teacher_prompt import NEURAL_TEACHER_PROMPT
     import asyncio
     import time
     from fraction_board_commands import fraction_board_command
@@ -423,7 +424,7 @@ async def run_board_video_probe():
                 input_audio_transcription=types.AudioTranscriptionConfig(),
                 realtime_input_config=types.RealtimeInputConfig(automatic_activity_detection=types.AutomaticActivityDetection(disabled=True)),
                 speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore"))),
-                system_instruction="You are a mathematics teacher. Speak formal Nigerian English. Explain in one short sentence."
+                system_instruction=NEURAL_TEACHER_PROMPT
             )) as session:
                 await session.send_realtime_input(activity_start=types.ActivityStart())
                 for offset in range(0,len(pcm),1280):
@@ -444,9 +445,10 @@ async def run_board_video_probe():
                             size+=len(data.data)
                             if size>16000000: raise ValueError("Video limit")
                     if content.turn_complete: break
+        elapsed=time.monotonic()-started
         command=fraction_board_command(transcript)
         correct=command=={"type":"fraction_board","numerator":2,"denominator":3}
-        return {"status":"passed" if correct and size else "partial","test":"board_video","transcription_received":bool(transcript),"command_correct":correct,"video_bytes":size,"first_video_seconds":round(first,3) if first is not None else None}
+        return {"status":"passed" if correct and size else "partial","test":"board_video_classroom_prompt","total_seconds":round(elapsed,3),"transcription_received":bool(transcript),"command_correct":correct,"video_bytes":size,"first_video_seconds":round(first,3) if first is not None else None}
     finally:
         await client.aio.aclose()
         client.close()
