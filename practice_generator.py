@@ -86,7 +86,7 @@ def _whole_numbers(level):
             divisor, answer = _int(4, 15), _int(5, 20); dividend = divisor * answer
             return (f"What is {dividend} ÷ {divisor}?", f"Which number multiplied by {divisor} gives {dividend}?", str(answer), f"Step 1: Use the inverse operation.\nStep 2: {divisor} × {answer} = {dividend}.\nTherefore, {dividend} ÷ {divisor} = {answer}.")
         a, b = _int(200, 900), _int(50, 199); answer = a - b
-        return (f"Calculate {a} - {b}.", "Subtract by place value and borrow when necessary.", str(answer), f"Step 1: Align the hundreds, tens and ones.\nStep 2: Subtract each column carefully.\nTherefore, {a} - {b} = {answer}.")
+        return (f"Calculate {a} - {b}.", "Subtract by place value and borrow when necessary.", str(answer), f"Step 1: Align the hundreds, tens and ones.\nStep 2: Subtract each column carefully.\nStep 3: Check by adding the answer to the subtracted number: {answer} + {b} = {a}.\nTherefore, {a} - {b} = {answer}.")
     a, b, c = _int(12, 30), _int(3, 9), _int(10, 60); answer = a * b - c
     return (f"Calculate ({a} × {b}) - {c}.", "Complete the multiplication first.", str(answer), f"Step 1: {a} × {b} = {a*b}.\nStep 2: {a*b} - {c} = {answer}.\nTherefore, the answer is {answer}.")
 
