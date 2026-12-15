@@ -109,7 +109,7 @@ def test_ui_refinement_exposes_clear_modes_and_activity_status():
     assert 'teacherAudioContext.suspend()' in script
     assert 'teacherAudioContext.resume()' in script
     assert "teacherSpeechPaused){await resumeTeacherAudio()" in script
-    assert 'async function playPcmStream(response,requestId,narration=null)' in script
+    assert 'async function playPcmStream(response,requestId,narration=null,onAudioScheduled=null)' in script
     assert "const reader=response.body.getReader()" in script
     assert "teacherPanel.classList.add('paused')" in script
     assert "teacherPanel.classList.remove('paused')" in script
@@ -1451,7 +1451,7 @@ def test_hands_free_teaching_pauses_questions_and_resumes_bookmarked_step():
     assert 'const lesson=lessonHistory.pop()' in script
     assert 'void speakText(step,true,true)' in script
     assert 'const spokenFollowUp=handsFree.processing&&Boolean(interruptedLesson)' in script
-    assert 'speakText(data.reply,true,true,false,spokenFollowUp)' in script
+    assert 'speakText(data.reply,true,true,false,spokenFollowUp,logTiming)' in script
     assert '.hands-free-toggle[aria-pressed="true"]' in styles
 
 
@@ -1512,7 +1512,7 @@ def test_child_speech_selects_richer_alternatives_and_handles_command_sound_alik
     assert 'square root|square route|squared root|fraction|multiply|divide' in script
     assert 'function queueHandsFreePhrase(rawPhrase,confidence=0)' in script
     assert '},800)' in script
-    assert "replace(/^(?:pulse|pals|paws|pose|pores)$/,'pause')" in script
+    assert "replace(/^(?:pulse|pals|paws|pose|pores|i have a question)$/,'pause')" in script
     assert '· Interpreted: “${interpretedIntent}”' in script
 
 
