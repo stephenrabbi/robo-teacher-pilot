@@ -586,21 +586,21 @@ function queueHandsFreePhrase(rawPhrase,confidence=0){
 
 function startHandsFreeListening(){
   if(!handsFree.enabled||handsFree.processing||!handsFree.recognition)return;
-  clearTimeout(handsFree.restartTimer);handsFree.recognition.lang=handsFreeLanguage();
+  clearTimeout(handsFree.restartTimer);handsFree.restartTimer=null;handsFree.recognition.lang=handsFreeLanguage();
   try{handsFree.recognition.start()}catch(error){if(error?.name!=='InvalidStateError')scheduleHandsFreeRecovery('start')}
 }
 
-function stopHandsFreeListening(){handsFree.listening=false;clearTimeout(handsFree.restartTimer);try{handsFree.recognition?.stop()}catch(_error){/* Already stopped. */}}
+function stopHandsFreeListening(){handsFree.listening=false;clearTimeout(handsFree.restartTimer);handsFree.restartTimer=null;try{handsFree.recognition?.stop()}catch(_error){/* Already stopped. */}}
 
 function scheduleHandsFreeRecovery(reason=''){
   if(!handsFree.enabled||handsFree.processing)return;
-  clearTimeout(handsFree.restartTimer);
+  clearTimeout(handsFree.restartTimer);handsFree.restartTimer=null;
   if(document.visibilityState==='hidden'){handsFree.lastError='background';updateHandsFreeStatus('Paused in background…');return}
   if(!navigator.onLine){handsFree.lastError='offline';updateHandsFreeStatus('Waiting for network…');showHandsFreeHeard('Hands-free paused because this device is offline. It will reconnect automatically.');return}
   handsFree.lastError=reason;handsFree.restartAttempts=Math.min(handsFree.restartAttempts+1,6);
   const delay=Math.min(500*2**(handsFree.restartAttempts-1),8000);
   updateHandsFreeStatus(`Reconnecting… ${handsFree.restartAttempts}`);
-  handsFree.restartTimer=setTimeout(startHandsFreeListening,delay);
+  handsFree.restartTimer=setTimeout(()=>{handsFree.restartTimer=null;startHandsFreeListening()},delay);
 }
 
 window.addEventListener('online',()=>{if(handsFree.enabled&&!handsFree.processing){handsFree.restartAttempts=0;updateHandsFreeStatus('Reconnecting…');scheduleHandsFreeRecovery('online')}});
@@ -791,12 +791,23 @@ function enableHandsFree(){
   if(!Recognition){addMessage('Hands-free commands are not supported in this browser. You can still use the Voice button.','teacher');return;}
   handsFree.recognition=new Recognition();handsFree.recognition.continuous=true;handsFree.recognition.interimResults=true;handsFree.recognition.maxAlternatives=5;
   handsFree.recognition.addEventListener('result',event=>{if(!handsFree.enabled||handsFree.processing||event.target!==handsFree.recognition)return;handsFree.restartAttempts=0;for(let index=event.resultIndex;index<event.results.length;index++){const result=event.results[index];if(handsFreeBargeIn(result))continue;const alternative=chooseBestSpeechAlternative(result),transcript=(alternative?.transcript||'').trim();if(!transcript)continue;if(result.isFinal)queueHandsFreePhrase(transcript,alternative.confidence);else showHandsFreeHeard(`Hearing: “${transcript}…”`)}});
-  handsFree.recognition.addEventListener('start',()=>{handsFree.listening=true;handsFree.startedAt=Date.now();handsFree.hasStarted=true;handsFree.lastError='';updateHandsFreeStatus(lessonInterruption?'Ask your question…':'Listening…')});
-  handsFree.recognition.addEventListener('end',()=>{handsFree.listening=false;if(Date.now()-handsFree.startedAt>5000)handsFree.restartAttempts=0;scheduleHandsFreeRecovery('ended')});
+  handsFree.recognition.addEventListener('start',event=>{
+    if(!handsFree.enabled||handsFree.processing||event.target!==handsFree.recognition)return;
+    handsFree.listening=true;handsFree.startedAt=Date.now();handsFree.hasStarted=true;handsFree.lastError='';
+    updateHandsFreeStatus(handsFree.pending?'Please confirm…':Date.now()<handsFree.armedUntil?'Ask your question…':'Listening…');
+  });
+  handsFree.recognition.addEventListener('end',event=>{
+    if(event.target!==handsFree.recognition)return;
+    handsFree.listening=false;
+    if(handsFree.restartTimer!==null)return;
+    if(Date.now()-handsFree.startedAt>5000)handsFree.restartAttempts=0;
+    scheduleHandsFreeRecovery('ended');
+  });
   handsFree.recognition.addEventListener('error',event=>{
+    if(event.target!==handsFree.recognition)return;
     handsFree.listening=false;handsFree.lastError=event.error;
     if(event.error==='not-allowed'&&!handsFree.hasStarted&&document.visibilityState==='visible'){
-      handsFree.enabled=false;clearTimeout(handsFree.restartTimer);updateHandsFreeStatus();addMessage('Microphone permission is needed for hands-free teaching.','teacher');setLearningStatus('Microphone access blocked','paused');return;
+      handsFree.enabled=false;clearTimeout(handsFree.restartTimer);handsFree.restartTimer=null;updateHandsFreeStatus();addMessage('Microphone permission is needed for hands-free teaching.','teacher');setLearningStatus('Microphone access blocked','paused');return;
     }
     if(event.error==='aborted'&&(!handsFree.enabled||handsFree.processing))return;
     scheduleHandsFreeRecovery(event.error);
