@@ -279,6 +279,7 @@ const lessonController=window.RoboTeacherLessonController.createLessonController
 const lessonChoreography={enabled:false,visited:new Set(),timer:null};
 let learnerMemoryId='';
 let adaptiveMemory={replays:0,simplifications:0,questions:0,correct:0,incorrect:0};
+const pitchVoiceDemo=new URLSearchParams(window.location.search).get('pitchVoice')==='1';
 const handsFree={enabled:false,recognition:null,processing:false,restartTimer:null,restartAttempts:0,lastError:'',startedAt:0,hasStarted:false,listening:false,phraseTimer:null,phraseBuffer:'',bufferConfidence:0,pending:'',lastPhrase:'',lastAt:0,armedUntil:0,bargeInAt:0,ignorePauseUntil:0,resumeOffer:null};
 let languageSwitchRequest=0;
 let teacherAudioKeepAlive=null;
@@ -553,13 +554,13 @@ function openHandsFreeFollowUpWindow(){
 }
 
 function handsFreeBargeIn(result){
-  const alternatives=Array.from(result).map(item=>(item.transcript||'').trim()).filter(Boolean);
+  const alternatives=Array.from(result).map(item=>(item.transcript||'').trim().replace(/[.!?]+$/,'')).filter(Boolean);
   const wakePattern=handsFreeWakePattern();
   const command=alternatives.find(transcript=>new RegExp(`^(?:(?:hey\\s+)?(?:robo|robot|robotic)[\\s-]*${wakePattern}[\\s,.:;-]*)?(?:please\\s+)?(?:pause|pulse|pals|paws|pose|pores|duro|dúró|kwusi|kwụsị|kwụsịtụ|dakata|dakatar)$`,'iu').test(transcript));
   if(command&&Date.now()<handsFree.ignorePauseUntil)return true;
   if(!teacherPanel.classList.contains('speaking')||Date.now()-handsFree.bargeInAt<1200)return false;
   const wake=alternatives.find(transcript=>new RegExp(`(?:^|\\s)(?:hey\\s+)?(?:robo|robot|robotic)[\\s-]*${wakePattern}(?=\\s|[,.:;-]|$)`,'iu').test(transcript));
-  if(!command&&!wake)return false;
+  if(!command&&!wake)return pitchVoiceDemo;
   handsFree.bargeInAt=Date.now();clearHandsFreePhraseBuffer();void pauseTeacherAudio();handsFree.armedUntil=Date.now()+7000;
   // Refresh after arming the microphone, not only when the audio pauses.
   syncTeacherPresence();
@@ -738,14 +739,17 @@ function executeHandsFreeIntent(phrase){
   if(stopListeningCommand){
     handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();showHandsFreeHeard('Wake-word listening is off.');setLearningStatus('Wake-word teaching off');return;
   }
+  if(sendButton.disabled){showHandsFreeHeard('Please wait for the current answer.');return;}
   if(currentLesson&&!lessonInterruption){
     if(teachingStage.mode==='example'&&mediaReplayPlayer?.getCheckpoint)askTopicVideo();
     else pauseLessonForQuestion('voice');
   }
-  handsFree.processing=true;stopHandsFreeListening();question.value=phrase;form.requestSubmit();
+  handsFree.processing=true;clearHandsFreePhraseBuffer();stopHandsFreeListening();
+  updateHandsFreeStatus('Answering your question…');question.value=phrase;form.requestSubmit();
 }
 
 function handleHandsFreePhrase(rawPhrase,confidence=0){
+  if(!handsFree.enabled||handsFree.processing)return;
   const phrase=rawPhrase.trim();if(!phrase)return;
   const now=Date.now();if(phrase===handsFree.lastPhrase&&now-handsFree.lastAt<1800)return;handsFree.lastPhrase=phrase;handsFree.lastAt=now;
   const normalized=phrase.toLowerCase().replace(/[^a-zà-ž0-9\s()+,.?=\-]/gu,'').trim();
@@ -783,7 +787,7 @@ function enableHandsFree(){
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){addMessage('Hands-free commands are not supported in this browser. You can still use the Voice button.','teacher');return;}
   handsFree.recognition=new Recognition();handsFree.recognition.continuous=true;handsFree.recognition.interimResults=true;handsFree.recognition.maxAlternatives=5;
-  handsFree.recognition.addEventListener('result',event=>{handsFree.restartAttempts=0;for(let index=event.resultIndex;index<event.results.length;index++){const result=event.results[index];if(handsFreeBargeIn(result))continue;const alternative=chooseBestSpeechAlternative(result),transcript=(alternative?.transcript||'').trim();if(!transcript)continue;if(result.isFinal)queueHandsFreePhrase(transcript,alternative.confidence);else showHandsFreeHeard(`Hearing: “${transcript}…”`)}});
+  handsFree.recognition.addEventListener('result',event=>{if(!handsFree.enabled||handsFree.processing||event.target!==handsFree.recognition)return;handsFree.restartAttempts=0;for(let index=event.resultIndex;index<event.results.length;index++){const result=event.results[index];if(handsFreeBargeIn(result))continue;const alternative=chooseBestSpeechAlternative(result),transcript=(alternative?.transcript||'').trim();if(!transcript)continue;if(result.isFinal)queueHandsFreePhrase(transcript,alternative.confidence);else showHandsFreeHeard(`Hearing: “${transcript}…”`)}});
   handsFree.recognition.addEventListener('start',()=>{handsFree.listening=true;handsFree.startedAt=Date.now();handsFree.hasStarted=true;handsFree.lastError='';updateHandsFreeStatus(lessonInterruption?'Ask your question…':'Listening…')});
   handsFree.recognition.addEventListener('end',()=>{handsFree.listening=false;if(Date.now()-handsFree.startedAt>5000)handsFree.restartAttempts=0;scheduleHandsFreeRecovery('ended')});
   handsFree.recognition.addEventListener('error',event=>{
@@ -2590,6 +2594,11 @@ form.addEventListener('submit',async(e)=>{
       void speakText(data.reply,true,true,false,spokenFollowUp).then(played=>{
         if(!spokenFollowUp||!played||!handsFree.enabled||handsFree.recognition!==recognition||currentLesson!==answer)return;
         if(subjectClassroom?.isOpen()||teachingStage.mode!=='lesson'||lessonHistory[lessonHistory.length-1]!==interruptedLesson)return;
+        if(pitchVoiceDemo&&!interruptedLesson.video&&!interruptedLesson.example){
+          showHandsFreeHeard('Returning to the lesson…');
+          resumeBookmarkedLessonByVoice();
+          return;
+        }
         handsFree.resumeOffer={answer,interruptedLesson,expiresAt:Date.now()+15000};
         showHandsFreeHeard('Say “Continue” within 15 seconds to return to your Maths lesson.');
       });
