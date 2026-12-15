@@ -2609,11 +2609,17 @@ form.addEventListener('submit',async(e)=>{
     if(handsFree.enabled){
       const answer=currentLesson;
       const recognition=handsFree.recognition;
-      const logTiming=replyReadyAt===null?null:audioAt=>console.info('Robo-Teacher voice timing (ms)',{
-        replyReady:Math.round(replyReadyAt-submittedAt),
-        voiceStartAfterReply:Math.round(audioAt-replyReadyAt),
-        totalToVoiceStart:Math.round(audioAt-submittedAt),
-      });
+      const logTiming=replyReadyAt===null?null:audioAt=>{
+        let timing=document.getElementById('handsFreeTiming');
+        if(!timing){
+          timing=document.createElement('p');
+          timing.id='handsFreeTiming';
+          timing.className='hands-free-heard';
+          handsFreeHeard.after(timing);
+        }
+        const seconds=duration=>(duration/1000).toFixed(2)+' s';
+        timing.textContent=`Voice start ${seconds(audioAt-submittedAt)} · Reply ${seconds(replyReadyAt-submittedAt)} · Audio ${seconds(audioAt-replyReadyAt)}`;
+      };
       void speakText(data.reply,true,true,false,spokenFollowUp,logTiming).then(played=>{
         if(!spokenFollowUp||!played||!handsFree.enabled||handsFree.recognition!==recognition||currentLesson!==answer)return;
         if(subjectClassroom?.isOpen()||teachingStage.mode!=='lesson'||lessonHistory[lessonHistory.length-1]!==interruptedLesson)return;
