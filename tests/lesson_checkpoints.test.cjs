@@ -194,3 +194,34 @@ test('pitch voice ignores narration without a wake phrase and pauses on a punctu
  assert.equal(c.handsFreeBargeIn([{transcript:'Robo-Teacher, I have a question.'}]),true);
  assert.deepEqual(calls,['paused','listening']);
 });
+
+test('microphone error and end schedule one retry and restore the question prompt',()=>{
+ const listeners={};
+ const delays=[];
+ const statuses=[];
+ let now=1000;
+ class Recognition{
+  addEventListener(type,listener){listeners[type]=listener;}
+ }
+ const c={
+  window:{SpeechRecognition:Recognition},handsFree:{restartTimer:null},
+  Date:{now:()=>now},document:{visibilityState:'visible'},navigator:{onLine:true},
+  clearTimeout(){},setTimeout(callback,delay){delays.push(delay);return delays.length;},
+  clearHandsFreePhraseBuffer(){},showHandsFreeHeard(){},setLearningStatus(){},
+  updateHandsFreeStatus(status){statuses.push(status);},
+ };
+ vm.createContext(c);
+ vm.runInContext(source.slice(source.indexOf('function scheduleHandsFreeRecovery('),source.indexOf("window.addEventListener('online'",source.indexOf('function scheduleHandsFreeRecovery('))),c);
+ vm.runInContext(source.slice(source.indexOf('function enableHandsFree('),source.indexOf("handsFreeToggle.addEventListener('click'")),c);
+ c.startHandsFreeListening=()=>{};
+ c.enableHandsFree();
+ const target=c.handsFree.recognition;
+ c.handsFree.armedUntil=now+15000;
+ listeners.start({target});
+ listeners.error({target,error:'no-speech'});
+ listeners.end({target});
+ assert.deepEqual(delays,[500]);
+ now+=500;
+ listeners.start({target});
+ assert.equal(statuses.at(-1),'Ask your question…');
+});
