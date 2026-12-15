@@ -579,8 +579,13 @@ function queueHandsFreePhrase(rawPhrase,confidence=0){
   clearTimeout(handsFree.phraseTimer);
   handsFree.phraseBuffer=[handsFree.phraseBuffer,phrase].filter(Boolean).join(' ').trim();
   handsFree.bufferConfidence=Math.max(handsFree.bufferConfidence,Number(confidence)||0);
+  const transcriptReadyAt=voiceTimingEnabled?performance.now():null;
   handsFree.phraseTimer=setTimeout(()=>{
-    const buffered=handsFree.phraseBuffer,bufferedConfidence=handsFree.bufferConfidence;clearHandsFreePhraseBuffer();handleHandsFreePhrase(buffered,bufferedConfidence);
+    const buffered=handsFree.phraseBuffer,bufferedConfidence=handsFree.bufferConfidence;clearHandsFreePhraseBuffer();
+    handsFree.transcriptReadyAt=transcriptReadyAt;
+    try{handleHandsFreePhrase(buffered,bufferedConfidence)}
+    finally{handsFree.transcriptReadyAt=null}
+
   },800);
 }
 
@@ -2586,6 +2591,7 @@ async function handleImage(file,source='upload'){
 form.addEventListener('submit',async(e)=>{
   e.preventDefault();const text=question.value.trim();if(!text||sendButton.disabled)return;
   const submittedAt=voiceTimingEnabled&&handsFree.processing?performance.now():null;
+  const transcriptReadyAt=handsFree.transcriptReadyAt;
   const recovery=pendingChatRecovery?.text===text?pendingChatRecovery:null;
   const interruptedLesson=recovery?.interruptedLesson||lessonInterruption||captureLessonCheckpoint(true);
   const interruptedStep=interruptedLesson?.step||currentLesson?.steps?.[interruptedLesson?.index]||interruptedLesson?.text||'';
@@ -2618,7 +2624,8 @@ form.addEventListener('submit',async(e)=>{
           handsFreeHeard.after(timing);
         }
         const seconds=duration=>(duration/1000).toFixed(2)+' s';
-        timing.textContent=`Voice start ${seconds(audioAt-submittedAt)} · Reply ${seconds(replyReadyAt-submittedAt)} · Audio ${seconds(audioAt-replyReadyAt)}`;
+        const queueTime=transcriptReadyAt==null?'':` · Before submit ${seconds(submittedAt-transcriptReadyAt)}`;
+        timing.textContent=`Voice start ${seconds(audioAt-submittedAt)} · Reply ${seconds(replyReadyAt-submittedAt)} · Audio ${seconds(audioAt-replyReadyAt)}${queueTime}`;
       };
       void speakText(data.reply,true,true,false,spokenFollowUp,logTiming).then(played=>{
         if(!spokenFollowUp||!played||!handsFree.enabled||handsFree.recognition!==recognition||currentLesson!==answer)return;
