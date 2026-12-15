@@ -280,6 +280,7 @@ const lessonChoreography={enabled:false,visited:new Set(),timer:null};
 let learnerMemoryId='';
 let adaptiveMemory={replays:0,simplifications:0,questions:0,correct:0,incorrect:0};
 const pitchVoiceDemo=new URLSearchParams(window.location.search).get('pitchVoice')==='1';
+const voiceTimingEnabled=new URLSearchParams(window.location.search).get('voiceTiming')==='1';
 const handsFree={enabled:false,recognition:null,processing:false,restartTimer:null,restartAttempts:0,lastError:'',startedAt:0,hasStarted:false,listening:false,phraseTimer:null,phraseBuffer:'',bufferConfidence:0,pending:'',lastPhrase:'',lastAt:0,armedUntil:0,bargeInAt:0,ignorePauseUntil:0,resumeOffer:null};
 let languageSwitchRequest=0;
 let teacherAudioKeepAlive=null;
@@ -1242,7 +1243,7 @@ async function resumeMathsNarration(checkpoint,step){
   }
 }
 
-async function playPcmStream(response,requestId,narration=null){
+async function playPcmStream(response,requestId,narration=null,onAudioScheduled=null){
   const context=await prepareTeacherAudio();if(requestId!==teacherSpeechRequest)return;const reader=response.body.getReader();let pending=new Uint8Array(0);let nextStart=context.currentTime+.06;let receivedAudio=false;let timeline=0;
   const finishIfDone=()=>{if(teacherStreamComplete&&!teacherAudioSources.size&&!teacherSpeechPaused&&requestId===teacherSpeechRequest){if(typeof teacherPlaybackCompletion!=='undefined'&&teacherPlaybackCompletion){teacherPlaybackCompletion.resolve(true);teacherPlaybackCompletion=null;}stopTeacherAudio()}};
   while(requestId===teacherSpeechRequest){
@@ -1263,6 +1264,8 @@ async function playPcmStream(response,requestId,narration=null){
     const source=context.createBufferSource();source.buffer=buffer;source.connect(ensureAvatarAnalyser(context));teacherAudioSources.add(source);
     source.addEventListener('ended',()=>{teacherAudioSources.delete(source);finishIfDone()},{once:true});
     const startAt=Math.max(nextStart,context.currentTime+.025);source.start(startAt);nextStart=startAt+buffer.duration;
+    onAudioScheduled?.(performance.now()+(startAt-context.currentTime)*1000);
+    onAudioScheduled=null;
     if(narration){
       narration.chunks.push({buffer,start:startAt,offset:0,timeline});
       timeline+=buffer.duration;
@@ -1289,7 +1292,7 @@ async function requestTeacherSpeech(payload,signal,requestId){
   return response;
 }
 
-async function speakText(text,preserveAudioUnlock=false,displayCanvasAvatar=true,keepExampleOpen=false,waitForPlayback=false){
+async function speakText(text,preserveAudioUnlock=false,displayCanvasAvatar=true,keepExampleOpen=false,waitForPlayback=false,onAudioScheduled=null){
   if(!text.trim())return;
   if(teachingStage.mode==='example'&&!keepExampleOpen){stopLessonMedia();restoreTeachingStage();}
   lessonController.begin('speech');
@@ -1327,7 +1330,7 @@ async function speakText(text,preserveAudioUnlock=false,displayCanvasAvatar=true
       if(narration.cues)prepareMathsMouthImages(narration.cues);
     }
     activeMathsNarration=narration;
-    await playPcmStream(response,requestId,narration);
+    await playPcmStream(response,requestId,narration,onAudioScheduled);
     if(playback)return await playback;
   }catch(error){
     if(error.name==='AbortError'||requestId!==teacherSpeechRequest)return;
@@ -2571,6 +2574,7 @@ async function handleImage(file,source='upload'){
 
 form.addEventListener('submit',async(e)=>{
   e.preventDefault();const text=question.value.trim();if(!text||sendButton.disabled)return;
+  const submittedAt=voiceTimingEnabled&&handsFree.processing?performance.now():null;
   const recovery=pendingChatRecovery?.text===text?pendingChatRecovery:null;
   const interruptedLesson=recovery?.interruptedLesson||lessonInterruption||captureLessonCheckpoint(true);
   const interruptedStep=interruptedLesson?.step||currentLesson?.steps?.[interruptedLesson?.index]||interruptedLesson?.text||'';
@@ -2589,11 +2593,17 @@ form.addEventListener('submit',async(e)=>{
     canvasWork.classList.add('text-only');problemPreview.hidden=true;
     backToWhiteboard.classList.add('hidden');
     const spokenFollowUp=handsFree.processing&&Boolean(interruptedLesson);
+    const replyReadyAt=submittedAt===null?null:performance.now();
     showCanvasAnswer(data.reply,'Worked solution',handsFree.enabled);
     if(handsFree.enabled){
       const answer=currentLesson;
       const recognition=handsFree.recognition;
-      void speakText(data.reply,true,true,false,spokenFollowUp).then(played=>{
+      const logTiming=replyReadyAt===null?null:audioAt=>console.info('Robo-Teacher voice timing (ms)',{
+        replyReady:Math.round(replyReadyAt-submittedAt),
+        voiceStartAfterReply:Math.round(audioAt-replyReadyAt),
+        totalToVoiceStart:Math.round(audioAt-submittedAt),
+      });
+      void speakText(data.reply,true,true,false,spokenFollowUp,logTiming).then(played=>{
         if(!spokenFollowUp||!played||!handsFree.enabled||handsFree.recognition!==recognition||currentLesson!==answer)return;
         if(subjectClassroom?.isOpen()||teachingStage.mode!=='lesson'||lessonHistory[lessonHistory.length-1]!==interruptedLesson)return;
         if(pitchVoiceDemo&&!interruptedLesson.video&&!interruptedLesson.example){
