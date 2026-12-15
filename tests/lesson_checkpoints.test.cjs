@@ -94,7 +94,8 @@ test('hands-free video questions capture the video before submitting chat',()=>{
  const c={
   teachingStage:{mode:'example'},mediaReplayPlayer:{getCheckpoint:()=>({id:'adding-directed-numbers',time:20})},
   teacherPanel:{classList:{contains:()=>false}},normalizeSpokenIntent:t=>t,currentLesson:{},
-  lessonInterruption:null,handsFree:{},question:{},
+  lessonInterruption:null,handsFree:{},question:{},sendButton:{disabled:false},
+  clearHandsFreePhraseBuffer(){},updateHandsFreeStatus(){},
   askTopicVideo(){calls.push('capture video');c.lessonInterruption={video:c.mediaReplayPlayer.getCheckpoint()};},
   pauseLessonForQuestion(){calls.push('pause lesson');},stopHandsFreeListening(){},
   form:{requestSubmit(){calls.push(['submit',c.question.value,c.lessonInterruption?.video]);}},
@@ -133,7 +134,7 @@ test('spoken video handoff closes the video before narrating the restored step',
 
 test('recognized wake phrase accepts the branded hyphen and repeated spaces',()=>{
  const calls=[];
- const c={handsFree:{},teacherSpeechPaused:false,showHandsFreeHeard(){},updateHandsFreeStatus(){},
+ const c={handsFree:{enabled:true},teacherSpeechPaused:false,showHandsFreeHeard(){},updateHandsFreeStatus(){},
   teachingStage:{mode:'example'},mediaReplayPlayer:{getCheckpoint(){}},
   continueTeacherAfterVideo(){calls.push('handoff');}};
  vm.createContext(c);
@@ -148,7 +149,7 @@ test('a spoken follow-up allows Continue without a wake word only for its curren
  const answer={},interruptedLesson={};
  const calls=[];
  let now=1000;
- const c={Date:{now:()=>now},handsFree:{resumeOffer:{answer,interruptedLesson,expiresAt:16000}},
+ const c={Date:{now:()=>now},handsFree:{enabled:true,resumeOffer:{answer,interruptedLesson,expiresAt:16000}},
   currentLesson:answer,lessonHistory:[interruptedLesson],teacherSpeechPaused:false,
   subjectClassroom:{isOpen:()=>false},teachingStage:{mode:'lesson'},
   teacherPanel:{classList:{contains:()=>false}},showHandsFreeHeard(){},updateHandsFreeStatus(){},
@@ -172,4 +173,21 @@ test('a spoken follow-up allows Continue without a wake word only for its curren
  c.currentLesson=answer;
  c.handleHandsFreePhrase('Resume',.9);
  assert.deepEqual(calls,['resume']);
+});
+
+test('pitch voice ignores narration without a wake phrase and pauses on a punctuated command',()=>{
+ const calls=[];
+ const c={
+  pitchVoiceDemo:true,handsFree:{ignorePauseUntil:0,bargeInAt:0},
+  teacherPanel:{classList:{contains:()=>true}},
+  clearTimeout(){},pauseTeacherAudio(){calls.push('paused');},
+  syncTeacherPresence(){},setLearningStatus(){calls.push('listening');},
+  showHandsFreeHeard(){},updateHandsFreeStatus(){},
+ };
+ vm.createContext(c);
+ vm.runInContext(source.slice(source.indexOf('function normalizeSpokenIntent('),source.indexOf('function queueHandsFreePhrase(')),c);
+ assert.equal(c.handsFreeBargeIn([{transcript:'Divide both sides by two.'}]),true);
+ assert.deepEqual(calls,[]);
+ assert.equal(c.handsFreeBargeIn([{transcript:'Robo-Teacher, pause.'}]),true);
+ assert.deepEqual(calls,['paused','listening']);
 });
