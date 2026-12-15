@@ -190,4 +190,7 @@ test('pitch voice ignores narration without a wake phrase and pauses on a punctu
  assert.deepEqual(calls,[]);
  assert.equal(c.handsFreeBargeIn([{transcript:'Robo-Teacher, pause.'}]),true);
  assert.deepEqual(calls,['paused','listening']);
+ c.handsFree.bargeInAt=0;c.handsFree.ignorePauseUntil=0;calls.length=0;
+ assert.equal(c.handsFreeBargeIn([{transcript:'Robo-Teacher, I have a question.'}]),true);
+ assert.deepEqual(calls,['paused','listening']);
 });
