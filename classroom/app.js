@@ -501,7 +501,7 @@ function renderAdaptiveMemory(){
 }
 
 function adaptivePromptContext(){
-  if(pitchVoiceDemo&&handsFree.processing)return 'Teaching memory: give a direct spoken answer with one short worked example. Aim for 45 words when possible. Keep all necessary maths steps.';
+  if(typeof pitchVoiceDemo!=='undefined'&&pitchVoiceDemo&&handsFree.processing)return 'Teaching memory: give a direct spoken answer with one short worked example. Aim for 45 words when possible. Keep all necessary maths steps.';
   const level=adaptiveSupportLevel();
   if(level==='support')return 'Teaching memory: this learner benefits from shorter steps, one familiar example, and a brief check after the explanation.';
   if(level==='challenge')return 'Teaching memory: this learner is answering confidently. Keep the explanation concise and include one slightly more challenging follow-up.';
@@ -834,7 +834,7 @@ async function waitForClassroom(){
 }
 
 async function ensureSession(){
-  if(pitchVoiceDemo&&sessionToken)return sessionToken;
+  if(typeof pitchVoiceDemo!=='undefined'&&pitchVoiceDemo&&sessionToken)return sessionToken;
   await waitForClassroom();
   if(sessionToken)return sessionToken;
   const code=learnerCode.value.trim().toUpperCase();
@@ -920,7 +920,7 @@ openTeacherDashboardButton.addEventListener('click',async()=>{
 teacherAccessKey.addEventListener('keydown',event=>{if(event.key==='Enter')openTeacherDashboardButton.click()});
 
 changeLearnerButton.addEventListener('click',()=>{
-  stopTeacherAudio();handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();if(pitchVoiceDemo){pitchClips.clear();pitchClipSession=null;}sessionToken=null;currentProgress=null;clearClassroomSnapshot();learnerNickname.value='';learnerCode.value='';learnerClass.value='JSS2';practiceClass.value='JSS2';updatePracticeTopics();leaveClassroomView();teacherLogin.classList.add('hidden');onboardingError.classList.add('hidden');learnerNickname.focus();
+  stopTeacherAudio();handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();if(typeof pitchClips!=='undefined'&&pitchVoiceDemo){pitchClips.clear();pitchClipSession=null;}sessionToken=null;currentProgress=null;clearClassroomSnapshot();learnerNickname.value='';learnerCode.value='';learnerClass.value='JSS2';practiceClass.value='JSS2';updatePracticeTopics();leaveClassroomView();teacherLogin.classList.add('hidden');onboardingError.classList.add('hidden');learnerNickname.focus();
 });
 
 toggle.addEventListener('click',()=>{
@@ -1271,7 +1271,7 @@ function pitchAudioReader(reader){
 }
 
 async function playPcmStream(response,requestId,narration=null){
-  const context=await prepareTeacherAudio();if(requestId!==teacherSpeechRequest)return;const reader=pitchVoiceDemo?pitchAudioReader(response.body.getReader()):response.body.getReader();let pending=new Uint8Array(0);let nextStart=context.currentTime+.06;let receivedAudio=false;let timeline=0;
+  const context=await prepareTeacherAudio();if(requestId!==teacherSpeechRequest)return;const reader=typeof pitchVoiceDemo!=='undefined'&&pitchVoiceDemo?pitchAudioReader(response.body.getReader()):response.body.getReader();let pending=new Uint8Array(0);let nextStart=context.currentTime+.06;let receivedAudio=false;let timeline=0;
   const finishIfDone=()=>{if(teacherStreamComplete&&!teacherAudioSources.size&&!teacherSpeechPaused&&requestId===teacherSpeechRequest){if(typeof teacherPlaybackCompletion!=='undefined'&&teacherPlaybackCompletion){teacherPlaybackCompletion.resolve(true);teacherPlaybackCompletion=null;}stopTeacherAudio()}};
   while(requestId===teacherSpeechRequest){
     const {done,value}=await reader.read();
@@ -1381,7 +1381,7 @@ async function speakText(text,preserveAudioUnlock=false,displayCanvasAvatar=true
     // newly generated lesson can start audio before its timed poses have loaded.
     // Respect reduced-motion preference and leave non-Maths speech untouched.
     if(narration&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)prepareMathsMouthImages();
-    const response=await (pitchVoiceDemo?pitchTeacherSpeech:requestTeacherSpeech)({text:prepareSpeechText(text),session_token:token,language:language.value,voice_gender:teacherPanel.dataset.voiceGender==='male'?'male':'female',pace:teacherSpeechPace,mouth_cues:Boolean(narration)},teacherSpeechController.signal,requestId);
+    const response=await (typeof pitchVoiceDemo!=='undefined'&&pitchVoiceDemo?pitchTeacherSpeech:requestTeacherSpeech)({text:prepareSpeechText(text),session_token:token,language:language.value,voice_gender:teacherPanel.dataset.voiceGender==='male'?'male':'female',pace:teacherSpeechPace,mouth_cues:Boolean(narration)},teacherSpeechController.signal,requestId);
     if(response.status===401){sessionToken=null;throw new Error('session')}
     if(!response.ok)throw new Error(response.status===429?'voice-rate-limited':response.status===503?'voice-service-unavailable':'voice-http-error');
     if(!response.body)throw new Error('stream unavailable');
