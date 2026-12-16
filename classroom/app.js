@@ -1260,7 +1260,7 @@ async function resumeMathsNarration(checkpoint,step){
 }
 
 async function playPcmStream(response,requestId,narration=null,onAudioScheduled=null){
-  const context=await prepareTeacherAudio();if(requestId!==teacherSpeechRequest)return;const reader=response.body.getReader();let pending=new Uint8Array(0);let nextStart=context.currentTime+.06;let receivedAudio=false;let timeline=0;
+  const context=await prepareTeacherAudio();if(requestId!==teacherSpeechRequest)return;const reader=response.body.getReader();let pending=new Uint8Array(0);let nextStart=0;let receivedAudio=false;let timeline=0;
   const finishIfDone=()=>{if(teacherStreamComplete&&!teacherAudioSources.size&&!teacherSpeechPaused&&requestId===teacherSpeechRequest){if(typeof teacherPlaybackCompletion!=='undefined'&&teacherPlaybackCompletion){teacherPlaybackCompletion.resolve(true);teacherPlaybackCompletion=null;}stopTeacherAudio()}};
   while(requestId===teacherSpeechRequest){
     const {done,value}=await reader.read();
@@ -1279,7 +1279,11 @@ async function playPcmStream(response,requestId,narration=null,onAudioScheduled=
     for(let index=0;index<samples;index++)channel[index]=view.getInt16(index*2,true)/32768;
     const source=context.createBufferSource();source.buffer=buffer;source.connect(ensureAvatarAnalyser(context));teacherAudioSources.add(source);
     source.addEventListener('ended',()=>{teacherAudioSources.delete(source);finishIfDone()},{once:true});
-    const startAt=Math.max(nextStart,context.currentTime+.025);source.start(startAt);nextStart=startAt+buffer.duration;
+    // Give subsequent chunks time to arrive before the first one finishes.
+    // Apply the same cushion if the network falls behind the playback head.
+    const now=context.currentTime;
+    const startAt=nextStart>now?nextStart:now+.25;
+    source.start(startAt);nextStart=startAt+buffer.duration;
     onAudioScheduled?.(performance.now()+(startAt-context.currentTime)*1000);
     onAudioScheduled=null;
     if(narration){
@@ -2596,7 +2600,10 @@ form.addEventListener('submit',async(e)=>{
   const interruptedLesson=recovery?.interruptedLesson||lessonInterruption||captureLessonCheckpoint(true);
   const interruptedStep=interruptedLesson?.step||currentLesson?.steps?.[interruptedLesson?.index]||interruptedLesson?.text||'';
   const lessonQuestion=interruptedLesson?`The learner paused this lesson step: "${interruptedStep}"\n\nTheir question is: ${text}`:text;
-  const requestText=`${adaptivePromptContext()}\n\n${lessonQuestion}`;
+  const replyStyle=pitchVoiceDemo&&handsFree.processing
+    ? '\nKeep the spoken explanation to two or three short sentences. Give the reason and one small example if useful.'
+    : '';
+  const requestText=`${adaptivePromptContext()}\n\n${lessonQuestion}${replyStyle}`;
   stopTeacherAudio();clearTimeout(lessonChoreography.timer);stopLessonMedia();lessonController.begin('question');
   if(!recovery)addMessage(text,'student');sendButton.disabled=true;sendButton.textContent='Thinking…';setLearningStatus(recovery?'Connection restored — continuing your question':'Working through your question','thinking');
   const thinking=addMessage(recovery?'Your connection is back. I’m continuing from where we stopped…':'Let me work through that with you…','teacher');
