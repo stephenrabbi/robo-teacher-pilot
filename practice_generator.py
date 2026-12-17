@@ -250,7 +250,10 @@ def _decimals(level):
 def _directed(level):
     if level == "Easy":
         a,b=-_int(2,15),_int(3,20); answer=a+b
-        return (f"Calculate {a} + {b}.", "Move right for the positive number.", str(answer), f"Step 1: Start at {a} on a number line.\nStep 2: Move {b} places right.\nTherefore, the answer is {answer}.")
+        movement = f"Move {b} places right."
+        if answer > 0:
+            movement = f"Move {-a} places right to reach 0, then {answer} more places right."
+        return (f"Calculate {a} + {b}.", "Move right for the positive number.", str(answer), f"Step 1: Start at {a} on a number line.\nStep 2: {movement}\nTherefore, the answer is {answer}.")
     if level == "Medium":
         a,b=-_int(2,12),_int(2,12); answer=a*b
         return (f"Calculate ({a}) × {b}.", "A negative times a positive is negative.", str(answer), f"Step 1: Multiply the values: {abs(a)} × {b} = {abs(answer)}.\nStep 2: Different signs give a negative result.\nTherefore, the answer is {answer}.")
