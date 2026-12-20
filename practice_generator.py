@@ -604,7 +604,7 @@ def _trigonometry(level):
     ratio = _pick(("sin", "cos", "tan"))
     values = {"sin": Fraction(opposite,hypotenuse), "cos": Fraction(adjacent,hypotenuse), "tan": Fraction(opposite,adjacent)}
     names = {"sin":"opposite/hypotenuse", "cos":"adjacent/hypotenuse", "tan":"opposite/adjacent"}
-    return (f"In a right-angled triangle, opposite = {opposite} cm, adjacent = {adjacent} cm and hypotenuse = {hypotenuse} cm. Find {ratio} θ.", f"Use {ratio} θ = {names[ratio]}.", _fraction(values[ratio]), f"Step 1: {ratio} θ = {names[ratio]}.\nStep 2: Substitute the given sides and simplify.\nTherefore, {ratio} θ = {_fraction(values[ratio])}.")
+    return (f"In a right-angled triangle, the side opposite angle θ is {opposite} cm, the adjacent leg is {adjacent} cm and the hypotenuse is {hypotenuse} cm. Find {ratio} θ.", f"Use {ratio} θ = {names[ratio]}.", _fraction(values[ratio]), f"Step 1: {ratio} θ = {names[ratio]}.\nStep 2: Substitute the given sides and simplify.\nTherefore, {ratio} θ = {_fraction(values[ratio])}.")
 
 
 def _pie_charts(level):
