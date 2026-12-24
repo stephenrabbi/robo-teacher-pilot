@@ -10,7 +10,7 @@
   "use strict";
   const ENABLED=false;
   function createAdapter(supabase,options={}){
-    if(!supabase || !supabase.auth || typeof supabase.auth.getUser!=="function")throw new TypeError("Supabase auth client required");
+    if(!supabase || !supabase.auth || typeof supabase.auth.getUser!=="function")throw new TypeError("Supabase auth client with getUser required");
     const enabled=ENABLED && options.enabled===true;
     async function verifiedUser(){
       if(!enabled)return null;
