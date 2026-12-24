@@ -29,6 +29,17 @@ assert 'sandbox=' in index
 assert "externalContentAllowed" in compliance
 assert "Clear device data" in compliance
 assert "Essential only" in compliance
+assert "roboTeacherPrivacyConsentV2" in compliance
+assert "verified:false" in compliance
+assert "resetPermission();" in compliance
+assert "Parent &amp; School Permission" in index
+permission = (ROOT / "classroom" / "parent-permission.html").read_text(encoding="utf-8")
+privacy = (ROOT / "classroom" / "privacy.html").read_text(encoding="utf-8")
+assert "not enabled" in permission
+assert "staff verification" in permission.lower()
+assert "Talking Avatar" in privacy and "not enabled" in privacy
+assert "https://talking-avatar.dev/dpa" in privacy
+assert "identity documents" in privacy
 assert "#0757c9" in css
 
 sample = "Email me at child@example.com or +2348012345678, @sampleuser https://example.com"
