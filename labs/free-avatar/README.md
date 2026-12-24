@@ -65,3 +65,41 @@ Do not copy the generated folder into Git or deploy it publicly. This developer-
 - Build produced the static offline-capable preview and classroom module; runtime browser/WebGL testing remains unverified because the executable is missing in this environment.
 - The first prototype analyses finite PCM batches off the main thread. Chunk-boundary visemes, worker latency, queue overruns, perceived synchronisation, real-world phone performance, and pause/stop visual quality still need physical testing. The model's English phoneme training does not establish Nigerian accent or local-language accuracy.
 - No hosted avatar minutes, paid API, live deployment, or new infrastructure. The classroom integration is opt-in staging only. If visual processing falls behind, maintain uninterrupted existing sound and the branded fallback.
+
+## Phase 3: local Silero voice activity detector (developer trial)
+
+Uses the original Silero model pinned in the source inventory and ONNX Runtime Web 1.23.2, single-threaded WASM. No external inference service or API key. The original model requires 512 samples at 16 kHz per inference, 64 context samples and recurrent state. Only a user-initiated microphone test can capture audio. Audio frames stay in the browser, in memory, and are never recorded, played back or uploaded by this detector. The classroom's existing speech-recognition provider remains responsible for words and may have its own network requirements.
+
+```sh
+# From labs/free-avatar, after npm ci
+npm run vad:assets -- /path/to/pinned/silero-vad
+npm run vad:smoke -- /path/to/pinned/silero-vad
+npm test
+npm run build
+python -m http.server 8765 --bind 127.0.0.1 --directory dist
+```
+
+Use http://127.0.0.1:8765/vad-preview.html. Click Start microphone test and speak; stop the test or leave the page to release the microphone. Assets are copied from the pinned model checkout and installed package; the source checksum is verified. Generated binaries are intentionally ignored in Git. The WASM/model assets are approximately 14 MB (the build also emits a bundled WASM copy); mobile startup and memory must be measured. Review the runtime's third-party notices before distribution. Runtime software is free, not a guarantee of free device bandwidth.
+
+A sustained high-probability run of eight 32 ms frames (256 ms) triggers one candidate. Ten low-probability frames re-arm after silence. The queue drops delayed work rather than piling up microphone frames. The candidate is not proof the speaker is a learner: teacher echo, other voices and background sounds may still trigger it.
+
+### Optional local classroom trial
+
+Use the local-only setup in Phase 2, including the development-only CSP with `wasm-unsafe-eval`. Enable the existing Wake-word feature. First mount advisory mode (no pause):
+
+```js
+const {mountClassroomVad} = await import('/classroom/previews/free-avatar-lab/classroom-vad-preview.js');
+const stopTrial = await mountClassroomVad({
+  base: new URL('/classroom/previews/free-avatar-lab/vad-assets/', location.origin).href,
+  onEvent: ({event}) => { if (event) console.log(event); }
+});
+```
+
+Stop the advisory trial before mounting again. For a supervised **headphone-only** trial, use explicit `allowNaturalPause:true, headphonesConfirmed:true` options, and only where browser-reported echo cancellation is enabled. The staged classroom additionally checks fresh event, active recognition, active Maths lesson, current speaking state, cooldown, no pending confirmation, and foreground visibility. The candidate can pause narration and open the existing follow-up window, but does not submit any question or resume a lesson by itself. Existing recognition and lesson checkpoint logic handle the question and optional continuation. The microphone trial closes when existing listening stops or the page is hidden; remount manually for subsequent trials. Use `stopTrial()` to explicitly close. No automatic loader or production change.
+
+### Evidence (24 December 2026)
+
+- Actual WASM inference on upstream fixture: 1,875 speech frames; maximum silence probability 0.0390417 and maximum speech probability 0.9999984. This is a smoke test, not accuracy data for Nigerian learners.
+- 12 lab unit tests and 55 classroom regression/guard tests passed; bundle built successfully.
+- No physical browser test was possible in the execution environment; real microphone behaviour, latency, false pauses, echo cancellation, competing SpeechRecognition capture and Android performance remain unverified.
+- Existing whiteboard/lesson checkpoint regression tests pass, but real student interruption, Q&A, automatic resume and whiteboard restoration remain to be exercised together. Do not deploy or activate the trial for learners before testing and privacy review.

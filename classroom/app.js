@@ -590,7 +590,27 @@ function startHandsFreeListening(){
   try{handsFree.recognition.start()}catch(error){if(error?.name!=='InvalidStateError')scheduleHandsFreeRecovery('start')}
 }
 
-function stopHandsFreeListening(){handsFree.listening=false;clearTimeout(handsFree.restartTimer);try{handsFree.recognition?.stop()}catch(_error){/* Already stopped. */}}
+// Local VAD developer trial: only a freshly detected candidate on an explicitly
+// mounted, headphone-confirmed trial can pause. Speech recognition still owns words.
+function localVadTrialEligible(){
+  return handsFree.enabled&&handsFree.listening&&!handsFree.processing&&document.visibilityState==='visible';
+}
+function handleLocalVadCandidate(trial,candidate){
+  if(typeof window==='undefined'||window.RoboTeacherLocalVadTrial!==trial||!localVadTrialEligible())return false;
+  if(!candidate||candidate.event!=='start'||!Number.isFinite(candidate.time)||performance.now()-candidate.time>700||candidate.time>performance.now()+10)return false;
+  if(!trial.allowNaturalPause||!trial.echoCancellation||!trial.headphonesConfirmed)return false;
+  if(!currentLesson||subjectClassroom?.isOpen()||teachingStage.mode!=='lesson'||teacherSpeechPaused||
+     !teacherPanel.classList.contains('speaking')||!teacherAudioContext||teacherAudioContext.state!=='running'||
+     Date.now()-handsFree.bargeInAt<1800||Date.now()<handsFree.ignorePauseUntil||handsFree.pending)return false;
+  handsFree.bargeInAt=Date.now();
+  clearHandsFreePhraseBuffer();
+  void pauseTeacherAudio();
+  openHandsFreeFollowUpWindow();
+  showHandsFreeHeard('Speech detected — teacher paused. Ask a question or say Continue.');
+  return true;
+}
+
+function stopHandsFreeListening(){handsFree.listening=false;try{if(typeof window!=='undefined')window.RoboTeacherLocalVadTrial?.stop?.()}catch(_error){};clearTimeout(handsFree.restartTimer);try{handsFree.recognition?.stop()}catch(_error){/* Already stopped. */}}
 
 function scheduleHandsFreeRecovery(reason=''){
   if(!handsFree.enabled||handsFree.processing)return;

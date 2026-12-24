@@ -1,7 +1,7 @@
 import {defineConfig} from 'vite';
 import {resolve} from 'node:path';
-export default defineConfig({build:{rollupOptions:{
- input:{main:resolve('index.html'),passive:resolve('passive-preview.html'),classroomPreview:resolve('classroom-preview.ts')},
+export default defineConfig({build:{assetsInlineLimit:0,rollupOptions:{
+ input:{main:resolve('index.html'),passive:resolve('passive-preview.html'),vad:resolve('vad-preview.html'),classroomPreview:resolve('classroom-preview.ts'),classroomVad:resolve('classroom-vad-preview.js')},
  preserveEntrySignatures:'strict',
- output:{entryFileNames:chunk=>chunk.name==='classroomPreview'?'classroom-preview.js':'assets/[name]-[hash].js'}
+ output:{entryFileNames:chunk=>chunk.name==='classroomPreview'?'classroom-preview.js':chunk.name==='classroomVad'?'classroom-vad-preview.js':'assets/[name]-[hash].js'}
 }}});

@@ -5,10 +5,13 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build --base=./",
-    "test": "node --test playback.test.mjs passive-timeline.test.mjs"
+    "test": "node --test playback.test.mjs passive-timeline.test.mjs vad-gate.test.mjs",
+    "vad:assets": "node prepare-vad-assets.mjs",
+    "vad:smoke": "node vad-model-smoke.mjs"
   },
   "dependencies": {
     "@interviewflowai/talking-avatar": "0.3.2",
+    "onnxruntime-web": "1.23.2",
     "three": "0.186.1"
   },
   "devDependencies": {

@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Robo-Teacher | Local interruption detector</title><link rel="stylesheet" href="./style.css"></head><body><main>
+<header><p>Robo-Teacher · Development lab</p><h1>Local speech detector</h1></header><p id="status" role="status">Microphone is off.</p><p id="meter">Speech probability: —</p>
+<div class="controls"><button id="start">Start microphone test</button><button id="stop" disabled>Stop test</button></div>
+<p>Speak naturally, then pause. This only detects speech activity; it does not recognise words, upload audio, answer questions, or control lessons. Use headphones for interruption trials.</p>
+<p><a href="./index.html">Back to avatar lab</a></p>
+</main><script type="module" src="./vad-demo.js"></script></body></html>
