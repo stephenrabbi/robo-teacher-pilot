@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Robo-Teacher | Single audio owner</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><p>Robo-Teacher · Experimental</p><h1>Teacher audio and silent avatar</h1></header>
+<div id="avatar" aria-label="3D teacher preview"></div>
+<p id="status" role="status">Load the avatar and choose a speech recording.</p>
+<label for="clip">Your own short recording (5 MB, up to 12 seconds)</label><input id="clip" type="file" accept="audio/*">
+<div class="controls"><button id="load">Load avatar</button><button id="play" disabled>Play</button><button id="pause" disabled>Pause</button><button id="resume" disabled>Continue</button><button id="stop" disabled>Stop</button></div>
+<p class="note">The audio uses one Web Audio output; the avatar receives a private copy for visual analysis only. No cloud, student accounts, or microphone. The preview avatar is not the final branded teacher.</p>
+</main><script type="module" src="./passive-demo.ts"></script></body></html>

@@ -34,3 +34,34 @@ The SDK plays clip and stream audio itself; the current classroom also outputs t
 - Scope: no live changes and no paid API calls; compute and bandwidth still have a real cost in production.
 
 See [source inventory](../../docs/product/open-source-evaluation-20261224.md).
+
+## Phase 2: passive neural avatar and classroom audio bridge
+
+Open `http://127.0.0.1:8765/passive-preview.html` after the same local build. This second preview uses a single existing-style Web Audio playback path and a separate visual-only worker. The researcher must supply their own short speech recording (up to 12 seconds); no new audio is generated. The worker uses unmodified MIT inference and rendering code, not the original SDK's audio output.
+
+The staged classroom `app.js` also publishes an optional, fail-open callback only when a developer installs the preview. Both the new PCM stream and the restored Maths buffer notify the observer **after** successful scheduling, including the source start time, offset and request ID. A stop invalidates all earlier visual results without changing the existing audio path. No student microphone data is observed. The worker does not request any external API, upload, or billable credits. Its bounded queue deliberately skips visual work if the device cannot keep up.
+
+### Local classroom integration trial (developer only)
+
+After building, copy the lab `dist/` folder into the local checkout's `classroom/previews/free-avatar-lab/` folder. Run the existing local classroom server from the checkout using synthetic accounts and existing authorized development configuration; do not run learner-data tests against production. The GLB requires WebAssembly for the mesh decoder. The standalone preview permits only the narrow wasm-unsafe-eval CSP token; the existing classroom CSP does not. Before mounting in an isolated local classroom, use a development-only server configuration permitting this token in script-src. Do not change production CSP or enable general unsafe-eval; classroom mounting is still gated on this local browser check. The following opt-in browser-console instructions are for local development only, starting from an idle classroom:
+
+```js
+const panel = document.createElement('div');
+panel.style.cssText = 'width:260px;height:260px;position:fixed;right:12px;bottom:12px;z-index:1000;background:white';
+document.body.append(panel);
+const {mountClassroomAvatar} = await import('/classroom/previews/free-avatar-lab/classroom-preview.js');
+const disconnectPreview = await mountClassroomAvatar(panel);
+// Use the existing teacher controls to test speech, pause, continue, and stop.
+// To remove:
+disconnectPreview(); panel.remove();
+```
+
+Do not copy the generated folder into Git or deploy it publicly. This developer-only hookup does not switch the existing branded avatar, and the classroom has no automatic loader. The default user experience remains unchanged.
+
+### Evidence and limitations
+
+- Separate lab: nine automated tests passed (five original playback tests, four timeline tests).
+- Existing classroom regression suite: 48 existing tests plus three added PCM bridge tests passed.
+- Build produced the static offline-capable preview and classroom module; runtime browser/WebGL testing remains unverified because the executable is missing in this environment.
+- The first prototype analyses finite PCM batches off the main thread. Chunk-boundary visemes, worker latency, queue overruns, perceived synchronisation, real-world phone performance, and pause/stop visual quality still need physical testing. The model's English phoneme training does not establish Nigerian accent or local-language accuracy.
+- No hosted avatar minutes, paid API, live deployment, or new infrastructure. The classroom integration is opt-in staging only. If visual processing falls behind, maintain uninterrupted existing sound and the branded fallback.

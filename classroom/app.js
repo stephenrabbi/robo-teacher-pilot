@@ -1184,10 +1184,18 @@ async function startAudioKeepAlive(){
   oscillator.connect(gain);gain.connect(context.destination);oscillator.start();teacherAudioKeepAlive={oscillator,gain};
 }
 
+// Experimental, opt-in local preview hook. The avatar never owns teacher audio.
+function notifyTeacherPcmPreview(event, detail){
+  try{
+    if(typeof window!=='undefined')window.RoboTeacherPcmPreview?.[event]?.(detail);
+  }catch(_error){/* Visual preview failure must never interrupt the lesson. */}
+}
+
 function stopTeacherAudio(preserveAudioUnlock=false){
   activeMathsNarration=null;
   if(typeof teacherPlaybackCompletion!=='undefined'&&teacherPlaybackCompletion){teacherPlaybackCompletion.resolve(false);teacherPlaybackCompletion=null;}
   teacherSpeechRequest+=1;
+  notifyTeacherPcmPreview('reset',{requestId:teacherSpeechRequest});
   if(teacherSpeechController){teacherSpeechController.abort();teacherSpeechController=null}
   if(!preserveAudioUnlock)stopAudioKeepAlive();
   teacherAudioSources.forEach(source=>{try{source.stop()}catch(_error){/* Already stopped. */}});teacherAudioSources.clear();
@@ -1250,6 +1258,7 @@ async function resumeMathsNarration(checkpoint,step){
       },{once:true});
       const startAt=start+chunk.delay;
       source.start(startAt,chunk.offset);
+      if(typeof notifyTeacherPcmPreview==='function')notifyTeacherPcmPreview('observe',{context,buffer:chunk.buffer,startAt,offset:chunk.offset,requestId});
       activeMathsNarration.chunks.push({buffer:chunk.buffer,start:startAt,offset:chunk.offset,timeline:chunk.timeline});
     }
     teacherStreamComplete=true;
@@ -1311,6 +1320,7 @@ async function playPcmStream(response,requestId,narration=null){
     const source=context.createBufferSource();source.buffer=buffer;source.connect(ensureAvatarAnalyser(context));teacherAudioSources.add(source);
     source.addEventListener('ended',()=>{teacherAudioSources.delete(source);finishIfDone()},{once:true});
     const startAt=Math.max(nextStart,context.currentTime+.025);source.start(startAt);nextStart=startAt+buffer.duration;
+    if(typeof notifyTeacherPcmPreview==='function')notifyTeacherPcmPreview('observe',{context,buffer,startAt,offset:0,requestId});
     if(narration){
       narration.chunks.push({buffer,start:startAt,offset:0,timeline});
       timeline+=buffer.duration;

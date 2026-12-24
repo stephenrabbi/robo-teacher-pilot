@@ -11,3 +11,6 @@ venv/
 .idea/
 *.json.key
 service-account*.json
+
+# Local avatar development build (do not publish)
+classroom/previews/free-avatar-lab/
