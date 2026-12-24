@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Robo-Teacher | Avatar lab</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+<header><p>Robo-Teacher · Development lab</p><h1>Browser-only talking avatar</h1></header>
+<div id="avatar" aria-label="Experimental 3D teacher preview"></div>
+<p id="status" role="status">Load the local avatar to begin.</p>
+<label for="clip">Choose a short speech recording you own (up to 5 MB).</label>
+<input id="clip" type="file" accept="audio/*">
+<div class="controls">
+<button id="load">Load avatar</button>
+<button id="play" disabled>Play speech</button>
+<button id="stop" disabled>Stop speech</button>
+<button id="reset" disabled>Reset</button>
+</div>
+<p class="note">Experimental only. Your selected recording stays in this browser. No microphone, API key, hosted avatar minutes or upload. Not connected to student accounts.</p>
+</main><script type="module" src="./main.js"></script></body></html>

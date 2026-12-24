@@ -1,0 +1,17 @@
+{
+  "name": "robo-teacher-free-avatar-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=./",
+    "test": "node --test playback.test.mjs"
+  },
+  "dependencies": {
+    "@interviewflowai/talking-avatar": "0.3.2",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "vite": "5.4.21"
+  }
+}
