@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build --base=./",
-    "test": "node --test playback.test.mjs passive-timeline.test.mjs vad-gate.test.mjs",
+    "test": "node --test playback.test.mjs passive-timeline.test.mjs vad-gate.test.mjs local-question.test.mjs",
     "vad:assets": "node prepare-vad-assets.mjs",
     "vad:smoke": "node vad-model-smoke.mjs",
     "vad:parity": "node vad-model-parity.mjs",

@@ -1,7 +1,8 @@
 import {createPassiveAvatar} from './passive-avatar';
 import {openLocalVad} from './local-vad';
+import {answerLocalQuestion,localPackStatus,createLocalRecognition} from './local-question.mjs';
 const $=id=>document.getElementById(id);
-let context,lesson,answer,avatar,active,detector,controller,phase='idle',epoch=0,requests=0,checkpoint=0,avatarLoading=false,micLoading=false;
+let context,lesson,answer,stepAnswer,avatar,active,detector,controller,recognition,recognitionPending=false,recognitionEpoch=0,recognitionTimer,phase='idle',epoch=0,requests=0,checkpoint=0,avatarLoading=false,micLoading=false;
 const status=t=>$('status').textContent=t;
 function controls(){
  $('prepare').disabled=phase!=='idle';
@@ -10,7 +11,12 @@ function controls(){
  $('headphones').disabled=micLoading||!!detector||!['idle','ready','complete'].includes(phase);
  $('play').disabled=!['ready','complete'].includes(phase)||micLoading;
  $('interrupt').disabled=phase!=='teaching';
- $('answer').disabled=phase!=='interrupted';
+ $('answer').disabled=phase!=='interrupted'||recognitionPending||!!recognition;
+ $('question-panel').hidden=phase!=='interrupted'&&phase!=='text-answer'&&phase!=='answering';
+ $('ask').disabled=phase!=='interrupted'||recognitionPending||!!recognition||!$('question').value.trim();
+ $('listen').disabled=phase!=='interrupted'||recognitionPending||!!recognition;
+ $('speech-lang').disabled=recognitionPending||!!recognition;
+ $('resume-text').disabled=phase!=='text-answer'&&!(phase==='interrupted'&&!recognitionPending&&!recognition);
  document.body.dataset.phase=phase;
 }
 function micOff(){
@@ -36,7 +42,7 @@ $('prepare').onclick=async()=>{
   // Join existing recordings without changing their audio samples.
   lesson=context.createBuffer(1,intro.length+step.length,context.sampleRate);
   lesson.copyToChannel(intro.getChannelData(0),0);lesson.copyToChannel(step.getChannelData(0),0,intro.length);
-  answer=check;phase='ready';status('Ready. Play the lesson or enable the microphone first.');
+  answer=check;stepAnswer=step;phase='ready';status('Ready. Play the lesson or enable the microphone first.');
  }catch{if(token===epoch){phase='idle';status('Could not prepare audio. Try again.')}}finally{controls()}
 };
 $('avatar-load').onclick=async()=>{
@@ -68,26 +74,80 @@ function play(buffer,offset,kind){
  const start=context.currentTime+.06,id=++requests;
  const current={node,buffer,start,offset,id};active=current;node.connect(context.destination);
  node.onended=()=>{node.disconnect();if(active!==current)return;active=null;avatar?.reset({requestId:++requests});
-  if(kind==='answer'){board();phase='teaching';status('Resuming original lesson at '+checkpoint.toFixed(2)+' s.');play(lesson,checkpoint,'lesson')}
+  if(kind==='answer'){clearQuestion();board();phase='teaching';status('Resuming original lesson at '+checkpoint.toFixed(2)+' s.');play(lesson,checkpoint,'lesson')}
   else{phase='complete';micOff();status('Lesson complete. Replay to try again.')}controls();
  };
  node.start(start,offset);avatar?.observe({context,buffer,startAt:start,offset,requestId:id});
 }
 $('play').onclick=async()=>{
  if(!['ready','complete'].includes(phase)||micLoading)return;
- const token=epoch;try{await context.resume();if(token!==epoch||!['ready','complete'].includes(phase))return;checkpoint=0;board();$('checkpoint').textContent='Resume checkpoint: —';phase='teaching';play(lesson,0,'lesson');status('Teaching — speak or interrupt manually.');controls()}catch{status('Audio unavailable. Reset and retry.')}
+ const token=epoch;try{await context.resume();if(token!==epoch||!['ready','complete'].includes(phase))return;checkpoint=0;clearQuestion();board();$('checkpoint').textContent='Resume checkpoint: —';phase='teaching';play(lesson,0,'lesson');status('Teaching — speak or interrupt manually.');controls()}catch{status('Audio unavailable. Reset and retry.')}
 };
 function interrupt(reason){
  if(phase!=='teaching'||!active)return;
  checkpoint=Math.max(0,Math.min(lesson.duration-.01,active.offset+context.currentTime-active.start));
- stopAudio();micOff();phase='interrupted';status(reason+'. Lesson paused.');$('checkpoint').textContent='Resume checkpoint: '+checkpoint.toFixed(2)+' s';controls();
+ stopAudio();micOff();clearQuestion();phase='interrupted';status(reason+'. Lesson paused.');$('checkpoint').textContent='Resume checkpoint: '+checkpoint.toFixed(2)+' s';controls();
 }
 $('interrupt').onclick=()=>interrupt('Manual interruption');
 $('answer').onclick=()=>{
- if(phase!=='interrupted')return;phase='answering';board(false);status('Playing the prerecorded sample answer.');play(answer,0,'answer');controls();
+ if(phase!=='interrupted'||recognitionPending||recognition)return;phase='answering';board(false);status('Playing the prerecorded sample answer.');play(answer,0,'answer');controls();
+};
+function stopRecognition(message='Microphone off.'){
+ ++recognitionEpoch;clearTimeout(recognitionTimer);recognitionPending=false;
+ const owned=recognition;recognition=null;
+ if(owned){owned.onresult=null;owned.onerror=null;owned.onend=null;try{owned.abort()}catch{}}
+ $('recognition-status').textContent=message;
+}
+function clearQuestion(){stopRecognition();$('question').value='';$('question-reply').textContent='';}
+$('question').oninput=controls;
+$('listen').onclick=async()=>{
+ if(phase!=='interrupted'||recognitionPending||recognition)return;
+ // Always stop activity detection before acquiring recognition microphone.
+ micOff();const token=++recognitionEpoch;recognitionPending=true;controls();
+ $('recognition-status').textContent='Checking installed on-device language pack…';
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const lang=$('speech-lang').value;
+ const timer=setTimeout(()=>{if(token===recognitionEpoch){stopRecognition('Language check timed out. Type your question.');controls()}},5000);
+ const pack=await localPackStatus(Recognition,lang);clearTimeout(timer);
+ if(token!==recognitionEpoch||phase!=='interrupted')return;
+ recognitionPending=false;
+ if(pack!=='available'){
+  $('recognition-status').textContent='Installed local recognition unavailable for this language. Choose another language or type your question. No cloud fallback.';
+  controls();return;
+ }
+ try{
+  const owned=createLocalRecognition(Recognition,lang);recognition=owned;controls();
+  const finish=message=>{if(token===recognitionEpoch&&recognition===owned){stopRecognition(message);controls()}};
+  owned.onresult=event=>{
+   if(token!==recognitionEpoch||recognition!==owned||phase!=='interrupted')return;
+   const result=event.results?.[event.resultIndex||0];
+   if(result?.isFinal&&result[0]?.transcript){
+    $('question').value=result[0].transcript.slice(0,180);
+    finish('Question captured locally. Review it, then tap Answer question locally.');
+   }
+  };
+  owned.onerror=()=>finish('Local recognition failed or permission denied. Type your question.');
+  owned.onend=()=>finish('No final question captured. Try again or type your question.');
+  recognitionTimer=setTimeout(()=>finish('Question timed out. Try again or type.'),15000);
+  owned.start();$('recognition-status').textContent='Listening locally. Ask one short question.';
+ }catch{stopRecognition('Local recognition unavailable. Type your question.');controls()}
+};
+$('ask').onclick=()=>{
+ if(phase!=='interrupted'||recognitionPending||recognition||!$('question').value.trim())return;
+ const result=answerLocalQuestion($('question').value);
+ $('question-reply').textContent=result.text;
+ if(result.kind==='unsupported'){status('Question outside this local lesson. Try another question.');controls();return}
+ $('board').textContent=result.board;$('detail').textContent=result.text;
+ if(result.clip){phase='answering';status('Playing a matching existing classroom recording.');play(result.clip==='check'?answer:stepAnswer,0,'answer')}
+ else{phase='text-answer';status('Written answer ready. Continue the original lesson when you are ready.')}
+ controls();
+};
+$('resume-text').onclick=()=>{
+ if(phase!=='text-answer'&&!(phase==='interrupted'&&!recognitionPending&&!recognition))return;
+ clearQuestion();board();phase='teaching';status('Resuming original lesson at '+checkpoint.toFixed(2)+' s.');play(lesson,checkpoint,'lesson');controls();
 };
 function reset(){
- ++epoch;stopAudio();micOff();phase=lesson?'ready':'idle';checkpoint=0;board();$('checkpoint').textContent='Resume checkpoint: —';status('Stopped. No queued audio or microphone capture.');controls();
+ ++epoch;stopAudio();micOff();clearQuestion();phase=lesson?'ready':'idle';checkpoint=0;board();$('checkpoint').textContent='Resume checkpoint: —';status('Stopped. No queued audio or microphone capture.');controls();
 }
 $('reset').onclick=reset;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
