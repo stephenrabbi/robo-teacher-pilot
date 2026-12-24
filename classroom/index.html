@@ -49,9 +49,9 @@
             <div class="pitch-class-choices" role="group" aria-label="Choose your class"><button type="button" data-class-choice="JSS1">JSS1</button><button type="button" data-class-choice="JSS2">JSS2</button><button type="button" data-class-choice="JSS3">JSS3</button></div>
             <div class="learner-consent compact-consent">
               <input id="learnerConsent" type="checkbox" />
-              <label for="learnerConsent">I have permission to use Robo-Teacher and agree to the <a href="/classroom/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+              <label for="learnerConsent">I have the required permission to learn and have read the <a href="/classroom/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/classroom/terms-of-use.html" target="_blank" rel="noopener">Terms of Use</a>.</label>
             </div>
-            <small class="privacy-helper">Use a nickname only. Do not enter private contact or home-address information.</small>
+            <small class="privacy-helper">Under 18? Ask your parent or guardian for permission first. Use a nickname only; do not enter private contact or home-address information.</small>
             <button id="clearOnboarding" type="button" class="secondary-clear subtle-clear hidden">Clear</button>
             <p id="onboardingError" class="onboarding-error hidden" role="alert"></p>
           </div>
@@ -62,7 +62,7 @@
           <div><input id="teacherAccessKey" type="password" autocomplete="current-password" placeholder="Enter private key" /><button id="openTeacherDashboard" type="button">Open Dashboard →</button></div>
           <p id="teacherLoginError" class="onboarding-error hidden" role="alert"></p>
         </div>
-        <p class="parent-link"><a href="/classroom/privacy.html">Parent or teacher? See how we keep learners safe.</a></p>
+        <p class="parent-link"><a href="/classroom/parent-permission.html">Parent or teacher? Permission and learner safety</a></p>
       </div>
       </div>
       <div class="new-right-column"><section class="lesson-peek" aria-labelledby="peekTitle"><div class="peek-heading"><h2 id="peekTitle">A peek inside a lesson</h2><span class="peek-window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="peek-chat-line"><span class="peek-avatar peek-student" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></span><div class="peek-question">Why is the sky blue?</div></div><div class="peek-chat-line"><span class="peek-avatar peek-robot" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="13" rx="4"/><path d="M12 8V4m-2 0h4M9 14h.01M15 14h.01M9 18h6"/></svg></span><div class="peek-answer">Sunlight contains many colours. As it travels through the air, blue light scatters more than most other colours, making the sky appear blue.</div></div><div class="peek-actions"><button type="button" data-lesson-action="speak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg> Speak</button><button type="button" data-lesson-action="snap"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg> Snap a question</button><button type="button" data-lesson-action="type"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg> Type</button></div><p id="peekStatus" role="status" aria-live="polite" class="visually-hidden"></p></section>
@@ -256,6 +256,7 @@
     </details>
     <nav class="legal-footer-links" aria-label="Legal links">
       <a href="/classroom/privacy.html">Privacy Policy</a>
+      <a href="/classroom/parent-permission.html">Parent &amp; School Permission</a>
       <a href="/classroom/terms-of-use.html">Terms of Use</a>
       <a href="/classroom/terms-and-conditions.html">Terms &amp; Conditions</a>
       <a href="/classroom/cookie-policy.html">Cookie Policy</a>
@@ -275,7 +276,7 @@
     })();
   </script>
   <script src="/classroom/friendly_errors.js?v=20261106-subject-polish"></script>
-  <script src="/classroom/compliance.js?v=20261006-privacy1"></script>
+  <script src="/classroom/compliance.js?v=20261224-permission2"></script>
   <script src="/classroom/lesson_controller.js?v=20261103-subjects1"></script>
   <script src="/classroom/coordinate_graph.js?v=20261112-graph-reload"></script>
   <script src="/classroom/topic_video.js?v=20261105-directed-numbers"></script>

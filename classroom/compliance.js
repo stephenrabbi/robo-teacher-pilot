@@ -1,5 +1,7 @@
 (() => {
-  const CONSENT_KEY = 'roboTeacherPrivacyConsentV1';
+  // The current learner must actively acknowledge permission. A browser flag is not verified parental consent.
+  const CONSENT_KEY = 'roboTeacherPrivacyConsentV2';
+  const LEGACY_CONSENT_KEY = 'roboTeacherPrivacyConsentV1';
   const EXTERNAL_KEY = 'roboTeacherExternalContentV1';
 
   function getChoice(key) {
@@ -102,9 +104,14 @@
   function wireConsent() {
     const consent = document.getElementById('learnerConsent');
     const error = document.getElementById('onboardingError');
+    const resetPermission = () => {
+      if (consent) consent.checked = false;
+      try { localStorage.removeItem(CONSENT_KEY); localStorage.removeItem(LEGACY_CONSENT_KEY); } catch (_) {}
+    };
     const requireConsent = event => {
-      if (!consent || consent.checked) {
-        if (consent?.checked) setChoice(CONSENT_KEY, JSON.stringify({version:1, acceptedAt:new Date().toISOString()}));
+      if (consent?.checked) {
+        // This is only an acknowledgement; it cannot establish parental identity or legal consent.
+        setChoice(CONSENT_KEY, JSON.stringify({version:2, acceptedAt:new Date().toISOString(), verified:false}));
         return true;
       }
       event.preventDefault();
@@ -113,13 +120,22 @@
         error.textContent = 'Please confirm the privacy and permission statement before continuing.';
         error.classList.remove('hidden');
       }
-      consent.focus();
+      consent?.focus();
       return false;
     };
     ['startLearning','resumeLearning','hearFounder'].forEach(id => {
       document.getElementById(id)?.addEventListener('click', requireConsent, true);
     });
-    if (consent && getChoice(CONSENT_KEY)) consent.checked = true;
+    // Never carry one learner's permission across reloads or a shared device's learner change.
+    resetPermission();
+    ['changeLearner','clearOnboarding','pitchClearButton'].forEach(id => {
+      document.getElementById(id)?.addEventListener('click', resetPermission, true);
+    });
+    ['learnerNickname','learnerCode','learnerClass'].forEach(id => {
+      const field = document.getElementById(id);
+      field?.addEventListener('input', resetPermission);
+      field?.addEventListener('change', resetPermission);
+    });
 
     document.getElementById('clearOnboarding')?.addEventListener('click', clearOnboarding);
     document.getElementById('clearQuestion')?.addEventListener('click', () => {
