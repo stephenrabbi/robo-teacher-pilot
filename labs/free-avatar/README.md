@@ -103,3 +103,33 @@ Stop the advisory trial before mounting again. For a supervised **headphone-only
 - 12 lab unit tests and 55 classroom regression/guard tests passed; bundle built successfully.
 - No physical browser test was possible in the execution environment; real microphone behaviour, latency, false pauses, echo cancellation, competing SpeechRecognition capture and Android performance remain unverified.
 - Existing whiteboard/lesson checkpoint regression tests pass, but real student interruption, Q&A, automatic resume and whiteboard restoration remain to be exercised together. Do not deploy or activate the trial for learners before testing and privacy review.
+
+## Phase 4: conversational teaching continuity
+
+The classroom staging branch now exercises the complete handoff from a developer-trial VAD candidate to the existing speech-intent handler, chat request, answer playback completion and original lesson restoration.
+
+- A genuinely paused current narration takes priority over older lesson history.
+- A return restores the exact saved step and suppresses the automatic example/visual timer; stage timers cannot override a newer lesson or active speech.
+- A restored diagram stays visible and retains the original nodes or coordinate checkpoint; no redundant voice request is issued just to restore the diagram.
+- Question responses are tied to the current lesson object, step, presentation-generation ticket, learner/class/language/session and workspace navigation revision. Old responses cannot replace a newer lesson or push stale history. Error replies leave the original checkpoint in place.
+- Manual continuation offers are bound to the original answer step, session, language and speech request.
+- Completed buffered narration is resumed at its saved offset without buying/regenerating the original narration. If a complete PCM remainder was not available, recovery still uses the original saved step, not an invented or estimated audio position.
+
+### Repeatable, no-cloud test
+
+From the repository root:
+
+```sh
+node --test tests/conversational_lesson_cycle.test.cjs tests/lesson_checkpoints.test.cjs tests/voice_followup_resume.test.cjs
+# Run the browser QA against a local static server (all API responses are intercepted):
+python -m http.server 8765 --bind 127.0.0.1
+# In a separate terminal, with Playwright + Chromium available:
+node tests/conversational_lesson_browser_qa.cjs
+node tests/lesson_journey_browser_qa.cjs
+```
+
+The real-browser test uses a synthetic VAD candidate and transcript, existing prerecorded Robo-Teacher PCM, and a silent mocked answer playback fixture. It does not open a real microphone, call the production tutor, or generate narration. The browser-only test exercises actual Web Audio pause/resume timing and validates the restored text, history depth and lack of repeated original speech request. The current local headless Chromium result restored the original narration offset at approximately 0.201 seconds; the nested question, reload, exact-step return and learner reset test passed separately. Human speech/microphone, answer accuracy, avatar motion quality, echo cancellation, actual network latency and Android hardware still require supervised physical testing.
+
+The broader classroom test suite passed 128 of 129 tests; the one unrelated pre-existing Supabase adapter test expects a different validation error message. No Supabase identity code or test was changed. No production merge, new provider, or billing was activated.
+
+Additional browser regression: existing guided coordinate plotting, table interaction and lesson return passed at viewport widths 375, 390, 768 and 1280 pixels. These are simulated screen sizes, not physical Android tests.

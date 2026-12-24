@@ -275,6 +275,7 @@ let pendingChatRecovery=null;
 let savedClassroomSnapshot=null;
 const teachingStage={mode:'lesson',checkpoint:null,lesson:null};
 const lessonController=window.RoboTeacherLessonController.createLessonController();
+let classroomModeRevision=0;
 // Recommendations remain visible, but the learner decides when to open a
 // visual, example, or check. Automatic mode changes were disorienting and
 // could hide the explanation before it had been read.
@@ -336,7 +337,7 @@ function captureLessonCheckpoint(includeNarration=false){
 
 function restoreLessonCheckpoint(checkpoint){
   if(!checkpoint)return;
-  startLessonDirector(checkpoint.text,checkpoint.index,checkpoint.steps);
+  startLessonDirector(checkpoint.text,checkpoint.index,checkpoint.steps,true);
   if(checkpoint.example&&typeof restoreWorkedExample==='function')restoreWorkedExample(checkpoint.example);
   else if(checkpoint.video&&typeof restoreTopicVideo==='function')restoreTopicVideo(checkpoint.video);
   else if(typeof restoreLessonVisual==='function')restoreLessonVisual(checkpoint);
@@ -638,6 +639,8 @@ function resumeBookmarkedLessonByVoice(){
   // Preserve the intentionally minimised layout for visual/video stages.
   if(currentLesson&&teachingStage.mode==='lesson')restoreTeacherPanel();
   if(readCurrentWorkedExample(true))return;
+  // A restored diagram is its own teaching stage. Do not hide it by starting a new narration.
+  if(teachingStage.mode==='visual')return;
   const step=currentLesson?.steps[currentLesson.index];
   if(step&&typeof resumeMathsNarration==='function'&&mathsNarrationCheckpoints.has(narrationCheckpoint))void resumeMathsNarration(narrationCheckpoint,step);
   else if(step)void speakText(step,true,true);else void resumeTeacherAudio();
@@ -654,8 +657,9 @@ function continueHandsFreeTeaching(){
   if(teachingStage.mode==='example'&&!lessonInterruption&&mediaReplayPlayer){
     if(teacherSpeechPaused)void resumeTeacherAudio();else readCurrentWorkedExample(true);return;
   }
+  // A paused current answer takes precedence over older lesson history.
+  if(teacherSpeechPaused&&!lessonInterruption){void resumeTeacherAudio();return}
   if(lessonHistory.length||lessonInterruption){resumeBookmarkedLessonByVoice();return}
-  if(teacherSpeechPaused){void resumeTeacherAudio();return}
   if(currentLesson){renderCurrentLessonStep();const step=currentLesson.steps[currentLesson.index];if(step)void speakText(step,true,true)}
 }
 
@@ -785,7 +789,7 @@ function finishHandsFreeFollowUp(played,context){
     resumeBookmarkedLessonByVoice();
     return;
   }
-  handsFree.resumeOffer={answer,interruptedLesson,expiresAt:Date.now()+15000};
+  handsFree.resumeOffer={answer,answerIndex,interruptedLesson,learnerSession,spokenLanguage,speechRequest:teacherSpeechRequest,expiresAt:Date.now()+15000};
   showHandsFreeHeard('Say “Continue” within 15 seconds to return to your Maths lesson.');
 }
 
@@ -798,7 +802,8 @@ function handleHandsFreePhrase(rawPhrase,confidence=0){
   const continueIntent=normalizeSpokenIntent(normalized.replace(/[,.?!:;]+$/,'').trim());
   const wantsToContinue=/^(?:continue|resume|go on)$/.test(continueIntent);
   const offer=handsFree.resumeOffer;
-  const canResumeAfterAnswer=offer&&now<offer.expiresAt&&currentLesson===offer.answer&&lessonHistory[lessonHistory.length-1]===offer.interruptedLesson
+  const canResumeAfterAnswer=offer&&now<offer.expiresAt&&currentLesson===offer.answer&&
+    currentLesson.index===offer.answerIndex&&sessionToken===offer.learnerSession&&language.value===offer.spokenLanguage&&teacherSpeechRequest===offer.speechRequest&&lessonHistory[lessonHistory.length-1]===offer.interruptedLesson
     &&!subjectClassroom?.isOpen()&&teachingStage.mode==='lesson'&&!teacherPanel.classList.contains('speaking');
   const pausedControl=wantsToContinue&&(teacherSpeechPaused||canResumeAfterAnswer);
   const clarificationReply=Boolean(handsFree.pending);
@@ -1523,6 +1528,7 @@ function setLearningStatus(message,state=''){
 }
 
 function setActiveMode(button){
+  if(document.querySelector('.class-tools [data-mode].active')!==button)classroomModeRevision++;
   if(typeof subjectsButton!=='undefined'&&typeof subjectLearning!=='undefined'){
     const active=button===subjectsButton;
     document.querySelector('.learning-area').classList.toggle('subject-mode',active);
@@ -1655,7 +1661,7 @@ function renderLessonBlock(container,text){
   container.appendChild(paragraph);
 }
 
-function startLessonDirector(text,index=0,stepsOverride=null){
+function startLessonDirector(text,index=0,stepsOverride=null,restoring=false){
   lessonController.begin('lesson');
   teachingStage.checkpoint=null;teachingStage.lesson=null;
   const steps=Array.isArray(stepsOverride)&&stepsOverride.length?stepsOverride:splitLessonSteps(text);
@@ -1664,6 +1670,8 @@ function startLessonDirector(text,index=0,stepsOverride=null){
   lessonDirector.classList.remove('hidden');
   setTeachingStageMode('lesson');
   renderCurrentLessonStep();
+  // Returning to a saved step must not launch the same automatic visual/example again.
+  if(restoring)clearTimeout(lessonChoreography.timer);
 }
 
 function chooseTeachingMode(step,index,total){
@@ -1689,8 +1697,9 @@ function scheduleLessonChoreography(){
   const key=`${currentLesson.text}\u0000${index}\u0000${choice.mode}`;
   if(lessonChoreography.visited.has(key))return;
   lessonChoreography.visited.add(key);
+  const owner=currentLesson,revision=lessonController.state().revision;
   lessonChoreography.timer=setTimeout(()=>{
-    if(!lessonChoreography.enabled||!currentLesson||currentLesson.index!==index||lessonInterruption)return;
+    if(!lessonChoreography.enabled||currentLesson!==owner||currentLesson.index!==index||lessonInterruption||!lessonController.owns(revision)||lessonController.state().mode!=='lesson')return;
     if(choice.mode==='visual')showVisualExplanation();
     else if(choice.mode==='example')openLessonMedia();
     else if(choice.mode==='check')startUnderstandingCheck();
@@ -1773,7 +1782,7 @@ watchStepExample.addEventListener('click',openLessonMedia);
 checkStepUnderstanding.addEventListener('click',startUnderstandingCheck);
 function pauseLessonForQuestion(source='text'){
   if(!currentLesson)return;
-  const checkpoint=captureLessonCheckpoint(true);
+  const checkpoint=lessonInterruption||captureLessonCheckpoint(true);
   lessonController.begin('question');clearTimeout(lessonChoreography.timer);stopLessonMedia();
   if(!lessonInterruption){lessonInterruption=checkpoint;recordLearningSignal('questions')}
   stopTeacherAudio();
@@ -2683,27 +2692,43 @@ async function handleImage(file,source='upload'){
   }finally{uploadButton.disabled=false;cameraButton.disabled=false;imageUpload.value='';cameraCapture.value='';}
 }
 
-form.addEventListener('submit',async(e)=>{
+let activeChatTurn=null;
+function ownsClassroomQuestion(turn){
+  return activeChatTurn===turn&&lessonController.owns(turn.ticket)&&currentLesson===turn.lesson&&
+    currentLesson?.index===turn.index&&language.value===turn.language&&
+    learnerClass.value===turn.classLevel&&learnerCode.value===turn.code&&learnerNickname.value===turn.nickname&&
+    !classroom.classList.contains('hidden')&&!subjectClassroom?.isOpen()&&document.querySelector('.class-tools [data-mode].active')===turn.mode&&classroomModeRevision===turn.modeRevision&&
+    (!turn.session||sessionToken===turn.session);
+}
+async function submitClassroomQuestion(e){
   e.preventDefault();const text=question.value.trim();if(!text||sendButton.disabled)return;
   const recovery=pendingChatRecovery?.text===text?pendingChatRecovery:null;
   const interruptedLesson=recovery?.interruptedLesson||lessonInterruption||captureLessonCheckpoint(true);
   const interruptedStep=interruptedLesson?.step||currentLesson?.steps?.[interruptedLesson?.index]||interruptedLesson?.text||'';
   const lessonQuestion=interruptedLesson?`The learner paused this lesson step: "${interruptedStep}"\n\nTheir question is: ${text}`:text;
   const requestText=`${adaptivePromptContext()}\n\n${lessonQuestion}`;
-  stopTeacherAudio();clearTimeout(lessonChoreography.timer);stopLessonMedia();lessonController.begin('question');
+  stopTeacherAudio();clearTimeout(lessonChoreography.timer);stopLessonMedia();
+  const turn={ticket:lessonController.begin('question'),lesson:currentLesson,index:currentLesson?.index,language:language.value,
+    classLevel:learnerClass.value,code:learnerCode.value,nickname:learnerNickname.value,session:sessionToken,recognition:handsFree.recognition,mode:document.querySelector('.class-tools [data-mode].active'),modeRevision:classroomModeRevision};
+  activeChatTurn=turn;let accepted=false;
   if(!recovery)addMessage(text,'student');sendButton.disabled=true;sendButton.textContent='Thinking…';setLearningStatus(recovery?'Connection restored — continuing your question':'Working through your question','thinking');
   const thinking=addMessage(recovery?'Your connection is back. I’m continuing from where we stopped…':'Let me work through that with you…','teacher');
   try{
     const token=await ensureSession();
+    if(!ownsClassroomQuestion(turn))return;
+    turn.session=token;
     const response=await fetch('/api/classroom/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:requestText,session_token:token,language:recovery?.language||language.value,video_context:window.RoboTeacherVideos?.validCheckpoint(interruptedLesson?.video)?{id:interruptedLesson.video.id,time:interruptedLesson.video.time}:undefined})});
     const data=await response.json();
-    if(response.status===401){sessionToken=null;throw new Error('session');}
+    if(!ownsClassroomQuestion(turn))return;
+    if(response.status===401){sessionToken=null;turn.session=null;throw new Error('session');}
     if(!response.ok)throw new Error(data.detail||'request');
+    if(typeof data.reply!=='string'||!data.reply.trim()||isServiceFailureReply(data.reply))throw new Error('Please wait and try again.');
     if(interruptedLesson){lessonHistory.push(interruptedLesson);lessonInterruption=null;lessonDirector.classList.remove('lesson-paused')}
     canvasWork.classList.add('text-only');problemPreview.hidden=true;
     backToWhiteboard.classList.add('hidden');
     const spokenFollowUp=handsFree.processing&&Boolean(interruptedLesson);
     showCanvasAnswer(data.reply,'Worked solution',handsFree.enabled);
+    accepted=true;
     if(handsFree.enabled){
       const answer=currentLesson;
       const recognition=handsFree.recognition;
@@ -2713,11 +2738,24 @@ form.addEventListener('submit',async(e)=>{
     }
     thinking.textContent='I’ve placed the complete worked solution on the Teaching Canvas.';if(question.value.trim()===text)question.value='';clearPendingChatRecovery();
   }catch(err){
+    if(!accepted&&!ownsClassroomQuestion(turn))return;
     if(isConnectionFailure(err)){
       savePendingChatRecovery({text,interruptedLesson,language:recovery?.language||language.value});thinking.textContent='Connection lost. Your question and lesson position are saved. I’ll continue automatically when the internet returns.';setLearningStatus('Waiting for internet — lesson saved','paused');
     }else{clearPendingChatRecovery();thinking.textContent=err.message&&/wait|waking/.test(err.message)?err.message:'I could not finish that answer. Your question is still in the box; please try again.';setLearningStatus('Question kept — please try again','paused');}
-  }finally{sendButton.disabled=false;sendButton.textContent='Send';if(!pendingChatRecovery&&!question.value.trim())setLearningStatus('Answer ready');else if(pendingChatRecovery&&navigator.onLine&&!recovery)setTimeout(retryPendingChat,1000);keepTeachingCanvasVisible();if(handsFree.enabled){handsFree.processing=false;handsFree.restartAttempts=0;scheduleHandsFreeRecovery('answer-complete')}}
-});
+  }finally{
+    if(activeChatTurn===turn){
+      const stillHere=accepted||ownsClassroomQuestion(turn);activeChatTurn=null;
+      sendButton.disabled=false;sendButton.textContent='Send';
+      if(stillHere){
+        if(!pendingChatRecovery&&!question.value.trim())setLearningStatus('Answer ready');
+        else if(pendingChatRecovery&&navigator.onLine&&!recovery)setTimeout(retryPendingChat,1000);
+        keepTeachingCanvasVisible();
+      }
+      if(handsFree.recognition===turn.recognition){handsFree.processing=false;if(stillHere&&handsFree.enabled){handsFree.restartAttempts=0;scheduleHandsFreeRecovery('answer-complete')}}
+    }
+  }
+}
+form.addEventListener('submit',submitClassroomQuestion);
 
 // Separate early-subject workspace shares the teacher, not Maths lesson state.
 subjectClassroom=window.RoboTeacherSubjects.createSubjectClassroom(subjectLearning,{
