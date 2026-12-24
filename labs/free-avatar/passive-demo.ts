@@ -18,7 +18,14 @@ button('load').onclick=async()=>{
   if(busy||avatar)return;
   const token=++generation;busy=true;controls();status('Loading local avatar and model…');
   try{
-    const loaded=await createPassiveAvatar($('avatar'));
+    const panel=$('avatar');
+    const loaded=await createPassiveAvatar(panel,({mode,mouthActivity,renderedActivity})=>{
+      const value=String(Math.round(mouthActivity*100));
+      if(panel.dataset.mouthActivity!==value)panel.dataset.mouthActivity=value;
+      if(panel.dataset.avatarMode!==mode)panel.dataset.avatarMode=mode;
+      const rendered=String(Math.round(renderedActivity*100));
+      if(panel.dataset.renderedActivity!==rendered)panel.dataset.renderedActivity=rendered;
+    });
     if(token!==generation){loaded.dispose();return}
     avatar=loaded;status('Ready. Choose a recording.');
   }catch{if(token===generation)status('Local avatar unavailable; check WebGL support.')}

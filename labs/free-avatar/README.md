@@ -133,3 +133,43 @@ The real-browser test uses a synthetic VAD candidate and transcript, existing pr
 The broader classroom test suite passed 128 of 129 tests; the one unrelated pre-existing Supabase adapter test expects a different validation error message. No Supabase identity code or test was changed. No production merge, new provider, or billing was activated.
 
 Additional browser regression: existing guided coordinate plotting, table interaction and lesson return passed at viewport widths 375, 390, 768 and 1280 pixels. These are simulated screen sizes, not physical Android tests.
+
+## Phase 5: actual browser execution and mobile-oriented improvements
+
+The local headless Chromium browser now executes both browser pipelines and the combined classroom handoff. No remote API, learner record or paid service is involved. Browser tests use the existing Robo-Teacher prerecorded PCM narration and the pinned Silero upstream speech fixture as a *simulated* microphone, not a real student. Recognised words and tutor replies are still mocked.
+
+### Improvements
+
+- Switched to Silero's official 16 kHz OP15 model at the same pinned commit (SHA-256 `59892301a48e373121ff29ef512598b4e5ff7ebba1a461e05d490fb3c21b354b`). The loader retains its local filename. It is 1,250,932 bytes vs the previous ~2.2 MB model. All 1,875 speech-fixture frames matched exactly (maximum probability difference 0; zero threshold-decision differences). Reproduce with `npm run vad:parity -- /path/to/pinned/silero-vad`.
+- Configured Vite to use ONNX Runtime's external local WASM entry so the build no longer emits a second ~12 MB WASM copy; the runtime still loads one ~12 MB WASM binary on demand. Full lab build is about 16 MB uncompressed. Existing classroom does not load this bundle by default.
+- Low-cost device/viewport mode caps 3D rendering to 1.25 device-pixel ratio (verified at DPR 2) and nominal 30 fps. This is a render budget, not a measured phone frame rate. Desktop keeps the existing cap of 2.
+- Neural visual inference publishes partial results in 200 ms blocks and cancels old-generation work. Stable timeline references cache coarticulation segments and retain long-held visemes. The lab-only diagnostic measures actual smoothed viseme morph influence after the renderer applies it, not merely model predictions.
+- Microphone startup cancellation, device-ended cleanup, stop callbacks and track release are verified. No microphone starts automatically or continues after disabling the trial. Existing recogniser/provider still owns speech transcription.
+
+### Test commands
+
+From the repository root (after preparing model assets and building the lab):
+```sh
+python -m http.server 8767 --bind 127.0.0.1
+# Separate terminal, with Playwright Chromium installed:
+node tests/free_avatar_vad_browser_qa.cjs
+node tests/free_avatar_classroom_browser_qa.cjs
+```
+
+Optional environment: `ROBO_CHROMIUM_PATH` for an alternative local Chromium executable, `ROBO_SILERO_SOURCE` for the pinned source checkout, and `ROBO_LAB_ORIGIN` for the local server (defaults to http://127.0.0.1:8767). Only use a local server with synthetic data. Browser test routes block external HTTP requests; every application API is mocked in the combined test. The static QA server does not modify or assess production CSP.
+
+### Recorded evidence, 24 December 2026
+
+| Check | Result |
+|---|---|
+| Standalone actual rendered avatar | PASS: GLB/WebGL loaded; rendered mouth morph moved during existing narration; pause, continue and stop returned mouth to neutral |
+| Mobile viewport render budget | PASS: DPR 2 browser viewport (390 × 844 CSS px) measured canvas ratio 1.25 |
+| Earlier vs tuned lab time from Play click to observed movement | about 1.7 s vs 0.374 s in the final run; different render conditions and diagnostic thresholds, not a formal speedup benchmark or measured audio-to-mouth sync error |
+| Actual VAD runtime | PASS: model, WASM, microphone track and AudioWorklet processed Chromium fake-microphone speech; observed event after ~634 ms from Start click |
+| Microphone cleanup | PASS: normal stop and cancellation of startup left all test tracks ended |
+| Combined staging classroom | PASS: actual local VAD candidate paused original Web Audio, synthetic recognised question used mocked tutor response; original PCM resumed at 2.964 s without another narration request; mic released and 3D avatar unmounted |
+| External requests | Zero in final browser tests |
+| Lab regression tests | 14/14 |
+| Classroom regression tests | 128/129; one unchanged unrelated Supabase error-message assertion |
+
+These results establish the browser functionality, not conversational accuracy, actual audio/visual synchronisation tolerance, echo rejection with a physical microphone, or physical Android performance. Before releasing this lab code, carry out a supervised real-device test using headphones and then speakers; verify permission-denied and offline fallback, latency, battery/thermal load, and child-data obligations. Keep hosted photorealistic avatar services disabled for school learners. No new paid provider or production deployment was activated.

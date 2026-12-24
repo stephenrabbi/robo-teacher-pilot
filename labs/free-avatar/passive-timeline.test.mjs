@@ -25,3 +25,17 @@ test('late completed chunks and malformed visemes are rejected',()=>{
  t.add(1,[{id:999,ms:120},{id:8,ms:NaN},{id:6,ms:200}],100,300,50);
  assert.equal(t.frame(150).some(e=>e.id===999),false);
 });
+test('render frames reuse the same timeline until new inference or reset',()=>{
+ const t=createPassiveTimeline();t.reset(1);t.add(1,[{id:6,ms:100}],100,2000,0);
+ const first=t.frame(200);assert.equal(t.frame(500),first);
+ t.add(1,[{id:8,ms:2100}],2000,3000,1600);
+ const second=t.frame(1800);assert.notEqual(second,first);assert.ok(second.some(e=>e.id===6),'sustained viseme retained after trimming');
+ t.reset(2);assert.deepEqual(t.frame(1800),[]);
+});
+test('incremental inference carries a viseme without duplicating it',()=>{
+ const t=createPassiveTimeline();t.reset(3);
+ const e={id:6,ms:101};t.add(3,[e],100,300,0);
+ t.add(3,[e,{id:8,ms:310}],100,500,100);
+ assert.equal(t.frame(350).filter(v=>v.id===6&&v.ms===101).length,1);
+ assert.ok(t.frame(350).some(v=>v.id===8));assert.deepEqual(t.frame(500),[]);
+});

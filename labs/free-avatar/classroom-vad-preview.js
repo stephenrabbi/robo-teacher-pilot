@@ -17,7 +17,7 @@ export async function mountClassroomVad({allowNaturalPause=false,headphonesConfi
    if(!window.localVadTrialEligible?.()){trial.stop();return}
    onEvent(data);
    if(data.event==='start')window.handleLocalVadCandidate?.(trial,data);
-  },onError:()=>trial.stop()});
+  },onError:()=>trial.stop(),onStop:()=>{if(window.RoboTeacherLocalVadTrial===trial)delete window.RoboTeacherLocalVadTrial}});
   if(detector.stopped||!window.localVadTrialEligible?.()){detector.stop();throw Error('Wake-word listening ended')}
   trial.echoCancellation=detector.echoCancellation;
   window.RoboTeacherLocalVadTrial=trial;

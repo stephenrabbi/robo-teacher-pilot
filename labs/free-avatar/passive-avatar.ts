@@ -4,7 +4,7 @@ import avatarUrl from '@interviewflowai/talking-avatar/avatars/female.glb?url';
 import {createPassiveTimeline} from './passive-timeline.mjs';
 
 type Observation = {context: AudioContext,buffer: AudioBuffer,startAt:number,offset:number,requestId:number};
-export async function createPassiveAvatar(container:HTMLElement) {
+export async function createPassiveAvatar(container:HTMLElement, onFrame?:(frame:{mode:string,mouthActivity:number,renderedActivity:number})=>void) {
   const timeline=createPassiveTimeline();
   let context:AudioContext|null=null, requestId:number|null=null, generation=0, serial=0;
   let disposed=false, workerReady=false;
@@ -16,11 +16,21 @@ export async function createPassiveAvatar(container:HTMLElement) {
       ?stamp.contextTime*1000+performance.now()-stamp.performanceTime
       :(context.currentTime-(context.outputLatency||0))*1000;
   };
+  let cachedEvents:ReturnType<typeof timeline.frame>|null=null;
+  let cachedSegments:ReturnType<typeof buildSegments>=[];
+  const mobile=window.matchMedia('(max-width: 600px)').matches||((navigator.hardwareConcurrency||8)<=4);
+  let visualMode:string='listening',mouthActivity=0;
   const renderer=new AvatarRenderer(container,()=>{
     const now=heardMs();
     const events=timeline.frame(now,context?.state==='running');
-    return {visemes:events.length?mouthAt(buildSegments(events),now):{},mode:events.length&&isSpeakingAt(events,now)?'speaking':'listening'};
-  });
+    if(events!==cachedEvents){cachedEvents=events;cachedSegments=buildSegments(events);}
+    const visemes=events.length?mouthAt(cachedSegments,now):{};
+    const mode=events.length&&isSpeakingAt(events,now)?'speaking':'listening';
+    // Optional lab-only instrumentation: visual state, not recording or text.
+    visualMode=mode;mouthActivity=Math.max(0,...Object.values(visemes));
+    return {visemes,mode};
+  },{maxPixelRatio:mobile?1.25:2,maxFps:mobile?30:undefined,
+      onRendered:onFrame?renderedActivity=>{try{onFrame({mode:visualMode,mouthActivity,renderedActivity})}catch(_error){}}:undefined});
   const worker=new Worker(new URL('./passive-worker.ts',import.meta.url),{type:'module'});
   let rejectInit:(reason:Error)=>void=()=>{};
   const init=new Promise<void>((resolve,reject)=>{
@@ -28,7 +38,7 @@ export async function createPassiveAvatar(container:HTMLElement) {
     worker.onmessage=({data})=>{
       if(data.type==='ready'){workerReady=true;resolve();return}
       if(data.type==='failed'){reject(Error('Local model failed to load'));return}
-      pending.delete(data.serial);
+      if(data.complete!==false)pending.delete(data.serial);
       if(disposed||data.generation!==generation||data.requestId!==requestId)return;
       if(data.type==='visemes')timeline.add(requestId,data.events,data.start,data.end,heardMs());
     };
@@ -41,6 +51,7 @@ export async function createPassiveAvatar(container:HTMLElement) {
   finally{clearTimeout(timer)}
   function reset(detail:{requestId:number}){
     ++generation;requestId=detail.requestId;context=null;timeline.reset(requestId);
+    if(!disposed)worker.postMessage({type:"reset",generation});
     // Keep outstanding IDs until returned; prevents unbounded worker backlog.
   }
   return {
@@ -65,6 +76,6 @@ export async function createPassiveAvatar(container:HTMLElement) {
         catch{pending.delete(id)}
       }
     },
-    dispose(){disposed=true;++generation;worker.terminate();renderer.dispose();timeline.reset();pending.clear();}
+    dispose(){if(disposed)return;disposed=true;++generation;worker.terminate();renderer.dispose();timeline.reset();pending.clear();cachedEvents=null;cachedSegments=[];}
   };
 }

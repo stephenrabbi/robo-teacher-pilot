@@ -206,13 +206,15 @@ export class AvatarRenderer {
   private blinkAt = -1;
   private nextBlinkAt = 2;
   private brow = BROW.listening;
+  private lastRenderMs = -Infinity;
 
   constructor(
     private readonly container: HTMLElement,
     private readonly getFrame: () => { visemes: Record<string, number>; mode: Mode },
+    private readonly options: {maxPixelRatio?:number; maxFps?:number; onRendered?:(activity:number)=>void} = {},
   ) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.maxPixelRatio ?? 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -306,11 +308,25 @@ export class AvatarRenderer {
   }
 
   private readonly tick = () => {
+    const now=performance.now();
+    if(this.options.maxFps&&now-this.lastRenderMs<1000/this.options.maxFps-1){
+      this.frame=requestAnimationFrame(this.tick);return;
+    }
+    this.lastRenderMs=now;
     const dtMs = Math.min(this.clock.getDelta(), 0.05) * 1000; // returning from a hidden tab must not snap
     const { visemes, mode } = this.getFrame();
     this.applyMouth(visemes, dtMs);
     this.applyBlinkAndBrows(mode, dtMs);
     this.renderer.render(this.scene, this.camera);
+    // Local QA optionally observes the actual morph target influence, after
+    // the renderer applied its smoothing. No speech data or avatar image is exported.
+    if(this.options.onRendered){
+      let activity=0;
+      for(const mesh of this.faceMeshes)for(const [name,index] of Object.entries(mesh.morphTargetDictionary??{})){
+        if(name.startsWith("viseme_")&&name!=="viseme_sil")activity=Math.max(activity,mesh.morphTargetInfluences?.[index]??0);
+      }
+      this.options.onRendered(activity);
+    }
     this.frame = requestAnimationFrame(this.tick);
   };
 
