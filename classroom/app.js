@@ -50,6 +50,8 @@ const voiceHelpToggle=document.getElementById('voiceHelpToggle');
 const handsFreeHelp=document.getElementById('handsFreeHelp');
 const handsFreeHelpTitle=document.getElementById('handsFreeHelpTitle');
 const handsFreeHelpList=document.getElementById('handsFreeHelpList');
+const handsFreeAutoResume=document.getElementById('handsFreeAutoResume');
+if(handsFreeAutoResume)handsFreeAutoResume.checked=false;
 const teacherVoiceStatus=document.getElementById('teacherVoiceStatus');
 const learningStatus=document.getElementById('learningStatus');
 const form=document.getElementById('chatForm');
@@ -738,7 +740,7 @@ function executeHandsFreeIntent(phrase){
   if(unmuteCommand){setTeacherVolumeLevel(lastAudibleTeacherVolume,teacherSpeechPaused&&Date.now()-handsFree.bargeInAt<5000);updateHandsFreeStatus('Listening…');return}
   if(helpCommand){showHandsFreeHelp(true);updateHandsFreeStatus('Commands shown');return}
   if(stopListeningCommand){
-    handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();showHandsFreeHeard('Wake-word listening is off.');setLearningStatus('Wake-word teaching off');return;
+    if(handsFreeAutoResume)handsFreeAutoResume.checked=false;handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();showHandsFreeHeard('Wake-word listening is off.');setLearningStatus('Wake-word teaching off');return;
   }
   if(sendButton.disabled){showHandsFreeHeard('Please wait for the current answer.');return;}
   if(currentLesson&&!lessonInterruption){
@@ -747,6 +749,24 @@ function executeHandsFreeIntent(phrase){
   }
   handsFree.processing=true;clearHandsFreePhraseBuffer();stopHandsFreeListening();
   updateHandsFreeStatus('Answering your question…');question.value=phrase;form.requestSubmit();
+}
+
+// Only resume a successfully heard follow-up owned by the same learner,
+// speech generation and lesson step. Never replay behind another workspace.
+function finishHandsFreeFollowUp(played,context){
+  const {spokenFollowUp,recognition,answer,answerIndex,interruptedLesson,learnerSession,spokenLanguage,speechRequest}=context;
+  if(!spokenFollowUp||played!==true||!handsFree.enabled||handsFree.recognition!==recognition||!answer||currentLesson!==answer||answer.index!==answerIndex)return;
+  if(sessionToken!==learnerSession||language.value!==spokenLanguage||teacherSpeechRequest!==speechRequest+1)return;
+  if(subjectClassroom?.isOpen()||teachingStage.mode!=='lesson'||lessonHistory[lessonHistory.length-1]!==interruptedLesson)return;
+  if(document.visibilityState!=='visible'||sendButton.disabled||question.value.trim()||teacherSpeechPaused||teacherPanel.classList.contains('speaking'))return;
+  if((pitchVoiceDemo||handsFreeAutoResume?.checked)&&!interruptedLesson.video&&!interruptedLesson.example){
+    handsFree.resumeOffer=null;
+    showHandsFreeHeard('Returning to the lesson…');
+    resumeBookmarkedLessonByVoice();
+    return;
+  }
+  handsFree.resumeOffer={answer,interruptedLesson,expiresAt:Date.now()+15000};
+  showHandsFreeHeard('Say “Continue” within 15 seconds to return to your Maths lesson.');
 }
 
 function handleHandsFreePhrase(rawPhrase,confidence=0){
@@ -807,7 +827,7 @@ handsFreeToggle.addEventListener('click',()=>{
     if(window.SpeechRecognition||window.webkitSpeechRecognition)void prepareTeacherAudio().catch(()=>{});
     handsFree.resumeOffer=null;enableHandsFree();return;
   }
-  handsFree.enabled=false;handsFree.processing=false;handsFree.restartAttempts=0;handsFree.lastError='';handsFree.pending='';clearHandsFreePhraseBuffer();stopHandsFreeListening();updateHandsFreeStatus();showHandsFreeHeard('');setLearningStatus('Wake-word teaching off');
+  if(handsFreeAutoResume)handsFreeAutoResume.checked=false;handsFree.enabled=false;handsFree.processing=false;handsFree.restartAttempts=0;handsFree.lastError='';handsFree.pending='';clearHandsFreePhraseBuffer();stopHandsFreeListening();updateHandsFreeStatus();showHandsFreeHeard('');setLearningStatus('Wake-word teaching off');
 });
 
 // Retry only a read-only readiness probe; never replay a tutoring POST.
@@ -920,7 +940,7 @@ openTeacherDashboardButton.addEventListener('click',async()=>{
 teacherAccessKey.addEventListener('keydown',event=>{if(event.key==='Enter')openTeacherDashboardButton.click()});
 
 changeLearnerButton.addEventListener('click',()=>{
-  stopTeacherAudio();handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();if(typeof pitchClips!=='undefined'&&pitchVoiceDemo){pitchClips.clear();pitchClipSession=null;}sessionToken=null;currentProgress=null;clearClassroomSnapshot();learnerNickname.value='';learnerCode.value='';learnerClass.value='JSS2';practiceClass.value='JSS2';updatePracticeTopics();leaveClassroomView();teacherLogin.classList.add('hidden');onboardingError.classList.add('hidden');learnerNickname.focus();
+  stopTeacherAudio();if(handsFreeAutoResume)handsFreeAutoResume.checked=false;handsFree.enabled=false;handsFree.processing=false;stopHandsFreeListening();updateHandsFreeStatus();if(typeof pitchClips!=='undefined'&&pitchVoiceDemo){pitchClips.clear();pitchClipSession=null;}sessionToken=null;currentProgress=null;clearClassroomSnapshot();learnerNickname.value='';learnerCode.value='';learnerClass.value='JSS2';practiceClass.value='JSS2';updatePracticeTopics();leaveClassroomView();teacherLogin.classList.add('hidden');onboardingError.classList.add('hidden');learnerNickname.focus();
 });
 
 toggle.addEventListener('click',()=>{
@@ -2657,17 +2677,9 @@ form.addEventListener('submit',async(e)=>{
     if(handsFree.enabled){
       const answer=currentLesson;
       const recognition=handsFree.recognition;
-      void speakText(data.reply,true,true,false,spokenFollowUp).then(played=>{
-        if(!spokenFollowUp||!played||!handsFree.enabled||handsFree.recognition!==recognition||currentLesson!==answer)return;
-        if(subjectClassroom?.isOpen()||teachingStage.mode!=='lesson'||lessonHistory[lessonHistory.length-1]!==interruptedLesson)return;
-        if(pitchVoiceDemo&&!interruptedLesson.video&&!interruptedLesson.example){
-          showHandsFreeHeard('Returning to the lesson…');
-          resumeBookmarkedLessonByVoice();
-          return;
-        }
-        handsFree.resumeOffer={answer,interruptedLesson,expiresAt:Date.now()+15000};
-        showHandsFreeHeard('Say “Continue” within 15 seconds to return to your Maths lesson.');
-      });
+      const playback=speakText(data.reply,true,true,false,spokenFollowUp);
+      const context={spokenFollowUp,recognition,answer,answerIndex:answer?.index,interruptedLesson,learnerSession:sessionToken,spokenLanguage:language.value,speechRequest:teacherSpeechRequest};
+      void playback.then(played=>finishHandsFreeFollowUp(played,context));
     }
     thinking.textContent='I’ve placed the complete worked solution on the Teaching Canvas.';if(question.value.trim()===text)question.value='';clearPendingChatRecovery();
   }catch(err){
@@ -2687,7 +2699,7 @@ subjectClassroom=window.RoboTeacherSubjects.createSubjectClassroom(subjectLearni
 subjectsButton.addEventListener('click',()=>{
   if(subjectClassroom.isOpen()){openChat();return;}
   if(pendingChatRecovery||sendButton.disabled||micButton.disabled||uploadButton.disabled||mediaRecorder?.state==='recording'){setLearningStatus('Finish the current question before changing workspace','attention');return;}
-  stopTeacherAudio();handsFree.enabled=false;stopHandsFreeListening();updateHandsFreeStatus();languageSwitchRequest++;
+  stopTeacherAudio();if(handsFreeAutoResume)handsFreeAutoResume.checked=false;handsFree.enabled=false;stopHandsFreeListening();updateHandsFreeStatus();languageSwitchRequest++;
   subjectMathsLanguage=language.value;if(subjectTeachingLanguage)language.value=subjectTeachingLanguage;
   if(teachingStage.mode!=='lesson')restoreTeachingStage();clearTimeout(lessonChoreography.timer);lessonController.begin('subjects');
   openChat();canvasWork.classList.add('hidden');canvasEmpty.classList.add('hidden');setActiveMode(subjectsButton);restoreTeacherPanel();
