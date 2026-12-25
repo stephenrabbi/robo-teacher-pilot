@@ -12,8 +12,8 @@ test('all listed subject choices are discoverable; unknown content never marked 
  const {coverageFor,catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {schoolLevels}=await import('../labs/free-avatar/subject-registry.mjs');
  for(const level of schoolLevels){const rows=coverageFor(level);assert.ok(rows.length>=20);assert.ok(rows.some(r=>r.status==='content pending'));assert.ok(rows.some(r=>r.entries.length));}
- assert.equal(coverageFor('Adult learning (18+)').length,1);
- assert.equal(coverageFor('SS1').find(r=>r.subject.id==='music').status,'content pending');
+ assert.equal(coverageFor('Adult learning (18+)').length,3);
+ assert.equal(coverageFor('SS3').find(r=>r.subject.id==='music').status,'content pending');
  assert.equal(coverageFor('JSS2').find(r=>r.subject.id==='english').entries.length,1);
  assert.ok(catalogue.every(e=>coverageFor(e.lesson.level).some(r=>r.entries.includes(e))));
 });

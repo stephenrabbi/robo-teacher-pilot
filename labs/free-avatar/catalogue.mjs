@@ -1,11 +1,12 @@
 import {prepareLesson} from '../../classroom/lesson-conversation.mjs';
 import {lessons as samples} from './lesson-samples.mjs';
 import {extendedSamples} from './extended-samples.mjs';
+import {breadthSamples} from './breadth-samples.mjs';
 import {subjectOfferings,professionalOfferings,subjectIdFor} from './subject-registry.mjs';
 // Vite bundles the static reviewed-source exports. No runtime fetch.
 import data from './curriculum-examples.json' with {type:'json'};
 const entries=[
- ...[...samples,...extendedSamples].map(lesson=>({lesson,source:'original sample',term:null,kind:'sample'})),
+ ...[...samples,...extendedSamples,...breadthSamples].map(lesson=>({lesson,source:'original sample',term:null,kind:'sample'})),
  ...data.lessons.map(raw=>({lesson:prepareLesson(raw),term:raw.term,source:'existing practice generator',kind:'worked example'}))
 ].map(entry=>Object.freeze({...entry,subjectId:subjectIdFor(entry.lesson)}));
 export const catalogue=Object.freeze(entries);
