@@ -31,8 +31,8 @@ test('questions remain linked to every repository Maths topic and all 18 propose
  const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
  const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
- assert.equal(assessmentBank.length,335);assert.equal(englishTermEntries.length,18);
- assert.equal(new Set(assessmentBank.map(q=>q.id)).size,335);
+ assert.equal(assessmentBank.length,695);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,695);
  for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
  for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
  for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
@@ -124,4 +124,27 @@ test('humanities and business term drafts cover 72 planned class-subject-term ce
   assert.equal(session.resume(owner).step.board,before.step.board);
  }
  assert.equal(questionsForTerm('Adult learning (18+)','history','First Term').length,0);
+});
+
+test('Phase 18 covers 180 selected class-subject-term slots with local quizzes and resumable boards',async()=>{
+ const {practicalTermEntries}=await import('../labs/free-avatar/practical-term-drafts.mjs');
+ const {schoolLevels,subjectOfferings}=await import('../labs/free-avatar/subject-registry.mjs');
+ const {questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ const ids=['agriculture','business','citizenship','crs','islam','solar','fashion','livestock','beauty','repairs','horticulture'];
+ assert.equal(practicalTermEntries.length,180);
+ for(const level of schoolLevels)for(const subject of subjectOfferings[level].filter(s=>ids.includes(s.id)))for(const term of termNames){
+   const qs=questionsForTerm(level,subject.id,term);
+   assert.equal(qs.length,2);
+   assert.equal(assessmentFromQuery(new URLSearchParams({level,subject:subject.id,term})).scope,level+' · '+subject.name);
+ }
+ for(const {lesson,questions} of practicalTermEntries){
+   assert.equal(lesson.product,'school');assert.equal(questionsForLesson(lesson.id).length,2);
+   assert.equal(questions[0].options[questions[0].correct],lesson.topic);
+   assert.equal(questions[1].options[questions[1].correct],lesson.topic);
+   const s=createLessonConversation(lesson);s.next();const before=s.view(),owner=s.interrupt();
+   assert.equal(s.ask(owner,'What is '+lesson.topic+'?').text,lesson.summary);
+   assert.deepEqual(s.resume(owner),{...before,revision:before.revision+1});
+ }
+ for(const id of ids)assert.equal(questionsForTerm('Adult learning (18+)',id,'First Term').length,0);
 });

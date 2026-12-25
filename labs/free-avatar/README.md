@@ -329,3 +329,25 @@ Subject references: [NERDC 2025 subject offerings and phased implementation, p.3
 The existing lesson-link and term-link formative assessment flow supports the new content; answer marking is local and ephemeral. The UI can label all subject assessments and restore the original interrupted whiteboard. No added provider, licence, network scoring, learner account, real learner data or new paid services.
 
 QA: 161 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests pass (183 total). Build passes; all new class/subject/term combinations, question links, both correct and wrong quiz choices in bounded batches, supported interruption answer and board restoration are tested. The private browser acceptance script adds a JSS3 Nigerian History example; browser binary still missing, so browser/Android acceptance and voice model validation remain pending. Main/live unchanged.
+
+## Phase 18 — citizenship, religion, agriculture, business and trade choices (25 December 2026)
+
+Added 180 original two-step conceptual lesson drafts and 360 formative questions. Each selected class–subject–term planning cell has one new draft and two concept-recognition questions (definition and illustrative scenario). Total: 552 examples (549 school, three adult), 695 questions and 324 proposed term drafts. All 168 registry class–subject slots still have examples; neither this figure nor the draft count indicates complete syllabus coverage.
+
+| Subject or choice | Classes | New drafts | New questions |
+| --- | --- | ---: | ---: |
+| Agriculture | SS1–SS3 | 9 | 18 |
+| Business Studies (legacy registry slot) | JSS1–JSS3 | 9 | 18 |
+| Social and Citizenship / Citizenship and Heritage Studies | JSS1–SS3 | 18 | 36 |
+| Christian Religious Studies | JSS1–SS3 | 18 | 36 |
+| Islamic Studies | JSS1–SS3 | 18 | 36 |
+| Solar photovoltaic installation and maintenance | JSS1–SS3 | 18 | 36 |
+| Fashion design and garment making | JSS1–SS3 | 18 | 36 |
+| Livestock farming | JSS1–SS3 | 18 | 36 |
+| Beauty and cosmetology | JSS1–SS3 | 18 | 36 |
+| Computer hardware and GSM repairs | JSS1–SS3 | 18 | 36 |
+| Horticulture and crop production | JSS1–SS3 | 18 | 36 |
+
+Subject offerings informed by [NERDC 2025 notice](https://www.nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf) and [Basic and Senior Secondary Education Curriculum Offerings](https://www.nerdc.gov.ng/content_manager/Basic%20and%20Senior%20Secondary%20Education%20Curriculum%20Offerings.pdf). Trade and religion options are choices, not all compulsory for one learner; phased implementation applies. Business Studies is retained from the existing registry as a legacy planning slot; the new JSS offerings notice does not list it separately. These original proposed term placements require educator verification against applicable school schemes. Religious studies describe traditions respectfully without devotional requirements. Vocational lessons are conceptual paper-based scenarios; no hazardous procedures, electrical work, device disassembly, chemical treatment or animal medical instructions. No individualised legal, medical or financial guidance. School lessons use fictional examples only; adult Professional remains separate. No new service, account, model or paid dependency.
+
+QA: 162 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests (184 total) pass. Vite build passes with existing large avatar bundle warning. Term/lesson question links, quiz scoring, supported contextual answers and exact board restoration verified. Browser check added for JSS2 solar energy and power; browser binary unavailable, so real Android/browser acceptance, live audio and educator review remain pending. No main/live deployment.
