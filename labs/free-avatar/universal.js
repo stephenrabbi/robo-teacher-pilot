@@ -3,6 +3,7 @@ import {lessons as samples} from './lesson-samples.mjs';
 import {catalogue} from './catalogue.mjs';
 import {questionsForLesson} from './assessment-bank.mjs';
 import {isLanguageLesson} from './subject-registry.mjs';
+import {showDrawing} from './senior-drawing-board.mjs';
 import {createQuestionCapture} from './local-recognition.mjs';
 import {createNeuralNarration,checkLocalNeural} from './local-neural-narration.mjs';
 import {createRecordedNarration} from './recorded-narration.mjs';
@@ -92,7 +93,7 @@ function render(){
  $('language-note').hidden=!isLanguageLesson(current);
  const questions=questionsForLesson(current.id);$('practice-link').hidden=!questions.length;$('practice-link').href='./assessment.html?lesson='+encodeURIComponent(current.id);
  $('step-count').textContent='Step '+(view.position+1)+' of '+current.steps.length+' · '+step.title;
- $('board').textContent=step.board;$('detail').textContent=step.explanation;
+ $('board').textContent=step.board;$('detail').textContent=step.explanation;showDrawing($('lesson-drawing'),current.id,view.position);
  $('status').textContent=view.phase==='complete'?'Lesson complete. Restart or choose another lesson.':view.phase==='interrupted'?'Lesson paused at step '+(view.position+1)+'.':'Lesson ready.';
  $('next').disabled=view.phase!=='teaching';$('next').textContent=view.position===current.steps.length-1?'Finish lesson':'Next step';
  $('interrupt').disabled=view.phase!=='teaching';$('question-panel').hidden=view.phase!=='interrupted';
@@ -110,8 +111,8 @@ function interruptLesson(message){
 }
 $('interrupt').onclick=()=>interruptLesson();
 $('ask-form').onsubmit=e=>{e.preventDefault();const answer=session.ask(owner,$('question').value);if(!answer||capture.busy||speaking())return;clearAnswerRecording();latestAnswer=answer.kind==='unsupported'?null:answer;
- $('question-reply').textContent=answer.text;if(answer.kind!=='unsupported'){$('board').textContent=answer.board;$('detail').textContent=answer.text}
- else {const step=session.view().step;$('board').textContent=step.board;$('detail').textContent=step.explanation}updateVoiceControls();
+ $('question-reply').textContent=answer.text;if(answer.kind!=='unsupported'){$('board').textContent=answer.board;$('detail').textContent=answer.text;showDrawing($('lesson-drawing'),current.id,-1)}
+ else {const step=session.view().step;$('board').textContent=step.board;$('detail').textContent=step.explanation;showDrawing($('lesson-drawing'),current.id,session.view().position)}updateVoiceControls();
 };
 function resumeOriginal(){
  if(capture.busy)return;

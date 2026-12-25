@@ -31,15 +31,15 @@ test('questions remain linked to every repository Maths topic and all 18 propose
  const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
  const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
- assert.equal(assessmentBank.length,695);assert.equal(englishTermEntries.length,18);
- assert.equal(new Set(assessmentBank.map(q=>q.id)).size,695);
+ assert.equal(assessmentBank.length,839);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,839);
  for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
  for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
  for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
   assert.equal(questionsForTerm(level,'english',term).length,4);
   assert.ok(questionsForTerm(level,'maths',term).length>=4);
  }
- assert.equal(questionsForTerm('SS1','english','First Term').length,0);
+ assert.equal(questionsForTerm('SS1','english','First Term').length,4);
  assert.equal(assessmentFromQuery(new URLSearchParams('lesson=missing')),null);
  assert.equal(assessmentFromQuery(new URLSearchParams('level=JSS1&subject=maths&term=First+Term')).questions.length,4);
 });
@@ -147,4 +147,46 @@ test('Phase 18 covers 180 selected class-subject-term slots with local quizzes a
    assert.deepEqual(s.resume(owner),{...before,revision:before.revision+1});
  }
  for(const id of ids)assert.equal(questionsForTerm('Adult learning (18+)',id,'First Term').length,0);
+});
+
+test('senior core term drafts cover 36 class-subject-term slots, with independent questions and restorable boards',async()=>{
+ const {seniorCoreTermEntries}=await import('../labs/free-avatar/senior-core-term-drafts.mjs');
+ const {questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {subjectOfferings}=await import('../labs/free-avatar/subject-registry.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ assert.equal(seniorCoreTermEntries.length,72);
+ for(const level of ['SS1','SS2','SS3'])for(const subject of ['maths','english','further-maths','drawing'])for(const term of termNames){
+  assert.equal(questionsForTerm(level,subject,term).length,4);
+  assert.equal(assessmentFromQuery(new URLSearchParams({level,subject,term})).scope,level+' · '+subjectOfferings[level].find(s=>s.id===subject).name);
+ }
+ for(const {lesson,questions} of seniorCoreTermEntries){
+  assert.equal(lesson.product,'school');assert.equal(lesson.steps.length,3);assert.equal(questionsForLesson(lesson.id).length,2);
+  assert.notEqual(questions[0].prompt,questions[1].prompt);
+  const s=createLessonConversation(lesson);s.next();const before=s.view(),owner=s.interrupt();
+  assert.equal(s.ask(owner,questions[0].prompt).text,questions[0].feedback);
+  assert.deepEqual(s.resume(owner),{...before,revision:before.revision+1});
+ }
+ for(const subject of ['maths','english','further-maths','drawing'])assert.equal(questionsForTerm('Adult learning (18+)',subject,'First Term').length,0);
+});
+
+test('six technical drawing sketches are scoped to worked steps and restore after a question',async()=>{
+ const {seniorCoreTermEntries}=await import('../labs/free-avatar/senior-core-term-drafts.mjs');
+ const {drawingForStep,paintDrawing,showDrawing}=await import('../labs/free-avatar/senior-drawing-board.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ let count=0;
+ for(const {lesson} of seniorCoreTermEntries){
+  const diagram=drawingForStep(lesson.id,1);if(!diagram)continue;
+  count++;assert.equal(lesson.subject,'Technical Drawing');assert.ok(diagram.description);
+  const calls=[],ctx=new Proxy({}, {get(o,k){return o[k]??((...args)=>calls.push([k,...args]))}});
+  assert.equal(paintDrawing(ctx,lesson.id),true);assert.ok(calls.some(c=>['lineTo','arc','strokeRect'].includes(c[0])));
+  const canvas={hidden:true,getContext:()=>ctx,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}};
+  const session=createLessonConversation(lesson);
+  assert.equal(drawingForStep(lesson.id,0),null);session.next();
+  showDrawing(canvas,lesson.id,session.view().position);assert.equal(canvas.hidden,false);assert.equal(canvas['aria-label'],diagram.description);
+  const before=session.view(),owner=session.interrupt();session.ask(owner,'Explain this step');
+  showDrawing(canvas,lesson.id,-1);assert.equal(canvas.hidden,true);
+  const restored=session.resume(owner);assert.equal(restored.step.board,before.step.board);
+  showDrawing(canvas,lesson.id,restored.position);assert.equal(canvas.hidden,false);assert.equal(canvas['aria-label'],diagram.description);
+ }
+ assert.equal(count,6);
 });
