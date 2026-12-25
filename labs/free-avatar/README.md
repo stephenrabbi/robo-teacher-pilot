@@ -291,3 +291,21 @@ The 83-question bank comprises 47 original Mathematics questions (one per existi
 Total catalogue: 246 examples (243 school, 3 adult), 168/168 registry class–subject slots contain draft content. No claim every official topic, subject term or assessment is complete. Other subjects retain their earlier sample lessons but do not yet have authored markable assessments. Existing optional narration/interrupt/whiteboard links retained. Launch using the local preview server, open curriculum.html, choose class, subject and term, then practice. No spend or new dependency.
 
 QA: 159 classroom/adapter/assessment JS tests (including a simulated document test of actual assessment page handlers), 17 lab JS tests, five Python protocol/readiness tests (181 total) passed; Vite build passed. Real browser QA script verifies term selection, score and retry, and reset on reload, but could not execute due to missing Chromium binary in this workspace. Physical Android QA, native voice modelling, full term/subject coverage and educator review remain pending. No main/live deployment.
+
+## Phase 16 — term-based science and digital technology drafts (25 December 2026)
+
+Added 54 original, three-step term lesson drafts with 108 original multiple-choice formative questions, worked examples, contextual answer and board restoration. Each of the 54 selected class–subject–term planning slots has one new draft and two questions; this is breadth, not syllabus completion. The existing 246 examples and 83 practice questions remain. Total 300 examples (297 school and three adult), 191 practice questions. All 168 earlier class–subject slots still contain introductory samples. Term labels are proposals pending educator verification, not official schedules.
+
+| Subject | Levels | New drafts | New questions |
+| --- | --- | ---: | ---: |
+| Basic Science (Intermediate Science registry choice) | JSS1–JSS3 | 9 | 18 |
+| Digital Technologies | JSS1–SS3 | 18 | 36 |
+| Physics | SS1–SS3 | 9 | 18 |
+| Chemistry | SS1–SS3 | 9 | 18 |
+| Biology | SS1–SS3 | 9 | 18 |
+
+JSS science theme selection is informed by NERDC's earlier Basic Science and Technology curriculum (https://www.nerdc.gov.ng/content_manager/jss/jss1-3_basic_science_technology.pdf, e.g. pp. 3, 5–6, 31). The 2025 subject offering notice (https://www.nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf, p.3) lists Digital Technologies as a core senior subject and Physics, Chemistry and Biology as science choices; phased implementation applies. No claim of official term/grade mappings, complete current syllabus or educator signoff. Digital and senior science lesson sequences were selected as original progressive introductory teaching drafts. All chemistry, electricity and equipment lessons are conceptual/paper exercises; no practical hazardous procedures. All data are fictional examples, no student records. Professional remains separate.
+
+The existing lesson and term Practice links now support all five additional subjects. Fixed the hard-coded assessment scope label so non-English/Maths subjects show their own names. Practice uses in-page memory only; no paid service, student data, network scoring or new dependencies.
+
+QA: 160 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests (182 total) pass; Vite build passes. Each STEM term slot verified, each new lesson's question and exact board restore checked, and every quiz question tested with both correct and incorrect choices across bounded assessment batches. Browser acceptance script now covers SS2 Physics Ohm's law, answer restoration, lesson-linked quiz and scope label; actual browser run unavailable because Chromium binary is missing. Native voice, real Android and educator acceptance remain pending. No main/live deployment.

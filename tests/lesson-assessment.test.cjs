@@ -27,12 +27,12 @@ test('missed-only retry and original restart have separate scores, reject stale 
  const old=v.revision;v=s.restart({missedOnly:true});assert.equal(v.total,1);assert.equal(v.score,0);assert.equal(v.question.id,'b');assert.equal(s.submit('b',1,old),null);
  v=s.submit('b',1,v.revision);v=s.next(v.revision);assert.equal(s.results().score,1);assert.equal(s.restart({missedOnly:true}),null);assert.equal(s.restart().total,2);
 });
-test('83 questions linked to every repository Maths topic and all 18 proposed English term lessons',async()=>{
+test('questions remain linked to every repository Maths topic and all 18 proposed English term lessons',async()=>{
  const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
  const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
- assert.equal(assessmentBank.length,83);assert.equal(englishTermEntries.length,18);
- assert.equal(new Set(assessmentBank.map(q=>q.id)).size,83);
+ assert.equal(assessmentBank.length,191);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,191);
  for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
  for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
  for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
@@ -45,9 +45,11 @@ test('83 questions linked to every repository Maths topic and all 18 proposed En
 });
 test('all practice questions score correct and incorrect choices as intended without persistence',async()=>{
  const {createAssessment}=await load(),{assessmentBank}=await import('../labs/free-avatar/assessment-bank.mjs');
- const s=createAssessment(assessmentBank);let v=s.view();
- for(const q of assessmentBank){v=s.submit(q.id,q.correct,v.revision);assert.equal(v.attempt.correct,true);v=s.next(v.revision)}
- assert.equal(s.results().score,83);assert.equal(s.restart().score,0);
+ for(let i=0;i<assessmentBank.length;i+=100){const batch=assessmentBank.slice(i,i+100),s=createAssessment(batch);let v=s.view();
+ for(const q of batch){v=s.submit(q.id,q.correct,v.revision);assert.equal(v.attempt.correct,true);v=s.next(v.revision)}
+ assert.equal(s.results().score,batch.length);v=s.restart();assert.equal(v.score,0);
+ for(const q of batch){v=s.submit(q.id,(q.correct+1)%q.options.length,v.revision);assert.equal(v.attempt.correct,false);v=s.next(v.revision)}
+ assert.equal(s.results().score,0);assert.equal(s.restart({missedOnly:true}).total,batch.length)}
 });
 test('assessment page handlers update feedback, score, retry and reject unknown lesson in a DOM fixture',async()=>{
  const oldDocument=global.document,oldLocation=global.location;
@@ -72,4 +74,29 @@ test('assessment page handlers update feedback, score, retry and reject unknown 
   assert.match($('quiz-score').textContent,/1 of 1 correct/);
   elements.clear();global.location={search:'?lesson=unknown'};await import('../labs/free-avatar/assessment.js?fixture2');assert.equal($('empty').hidden,false);
  }finally{global.document=oldDocument;global.location=oldLocation}
+});
+
+test('STEM term drafts include all 54 planned class-subject-term cells with two assessments each',async()=>{
+ const {stemTermEntries}=await import('../labs/free-avatar/stem-term-drafts.mjs');
+ const {questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ assert.equal(stemTermEntries.length,54);
+ const levels=['JSS1','JSS2','JSS3','SS1','SS2','SS3'];
+ for(const level of levels)for(const term of termNames){
+  for(const subject of level.startsWith('JSS')?['science','digital']:['physics','chemistry','biology','digital']){
+   const qs=questionsForTerm(level,subject,term);
+   assert.equal(qs.length,2);
+   const assessment=assessmentFromQuery(new URLSearchParams({level,subject,term}));
+   assert.equal(assessment.scope,level+' · '+catalogue.find(e=>e.lesson.id===qs[0].lessonId).lesson.subject);
+  }
+ }
+ for(const {lesson,questions} of stemTermEntries){
+  assert.equal(questionsForLesson(lesson.id).length,2);assert.equal(lesson.steps.length,3);
+  const session=createLessonConversation(lesson);session.next();session.next();
+  const before=session.view(),owner=session.interrupt();
+  assert.equal(session.ask(owner,questions[0].prompt).text,questions[0].feedback);
+  assert.equal(session.resume(owner).step.board,before.step.board);
+ }
+ assert.equal(questionsForTerm('Adult learning (18+)','digital','First Term').length,0);
 });

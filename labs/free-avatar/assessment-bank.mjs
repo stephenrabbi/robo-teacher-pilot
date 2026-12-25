@@ -2,9 +2,10 @@ import {prepareQuestion} from '../../classroom/lesson-assessment.mjs';
 import {catalogue} from './catalogue.mjs';
 import {mathsPracticeDrafts} from './maths-practice-drafts.mjs';
 import {englishTermEntries} from './english-term-drafts.mjs';
+import {stemTermEntries} from './stem-term-drafts.mjs';
 export const termNames=Object.freeze(['First Term','Second Term','Third Term']);
 const byLesson=new Map(catalogue.map(e=>[e.lesson.id,e]));
-export const assessmentBank=Object.freeze([...mathsPracticeDrafts,...englishTermEntries.flatMap(e=>e.questions)].map(prepareQuestion));
+export const assessmentBank=Object.freeze([...mathsPracticeDrafts,...[...englishTermEntries,...stemTermEntries].flatMap(e=>e.questions)].map(prepareQuestion));
 if(new Set(assessmentBank.map(q=>q.id)).size!==assessmentBank.length||assessmentBank.some(q=>!byLesson.has(q.lessonId)))throw Error('Assessment link validation failed');
 export const lessonEntry=id=>byLesson.get(id)??null;
 export function questionsForLesson(id){return assessmentBank.filter(q=>q.lessonId===id)}
@@ -20,5 +21,5 @@ export function assessmentFromQuery(params){
  }
  const level=params.get('level'),subject=params.get('subject'),term=params.get('term'),questions=questionsForTerm(level,subject,term);
  if(!questions.length)return null;
- return {label:term+' practice',scope:level+' · '+(subject==='english'?'English Language':'Mathematics'),questions,entry:null};
+ return {label:term+' practice',scope:level+' · '+byLesson.get(questions[0].lessonId).lesson.subject,questions,entry:null};
 }
