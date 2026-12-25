@@ -36,3 +36,26 @@ test('existing director snapshot resumes its actual position; no mutation or sta
   assert.equal(s.resume(owner).step.board,'Next step');assert.equal(s.ask(owner,'Explain this step'),null);assert.equal(lesson.index,1);
  }
 });
+test('all six school classes have draft examples in every core planning slot and senior sciences',async()=>{
+ const {coverageFor,coverageSummary,catalogue}=await import('../labs/free-avatar/catalogue.mjs');
+ const {schoolLevels}=await import('../labs/free-avatar/subject-registry.mjs');
+ for(const level of schoolLevels){
+  const rows=coverageFor(level);
+  assert.ok(rows.filter(r=>r.subject.group==='Core').every(r=>r.entries.length>0));
+  if(level.startsWith('SS'))assert.ok(rows.filter(r=>['physics','chemistry','biology'].includes(r.subject.id)).every(r=>r.entries.length>0));
+ }
+ assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:62,pending:106,coreSlots:39,coreWithSamples:39,examples:107});
+ assert.equal(catalogue.length,110);
+});
+test('each new prepared draft contains a supported contextual answer, example and restorable board',async()=>{
+ const {coreExpansion}=await import('../labs/free-avatar/core-expansion.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ assert.equal(coreExpansion.length,32);
+ for(const lesson of coreExpansion){
+  const s=createLessonConversation(lesson);s.next();
+  const original=s.view();const owner=s.interrupt();
+  assert.ok(s.ask(owner,lesson.suggestions[0]).text);
+  assert.equal(s.ask(owner,'Give me an example').text,original.step.example);
+  assert.equal(s.resume(owner).step.board,original.step.board);
+ }
+});

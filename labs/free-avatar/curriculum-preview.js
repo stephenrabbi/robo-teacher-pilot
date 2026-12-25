@@ -1,9 +1,11 @@
-import {coverageFor} from './catalogue.mjs';
+import {coverageFor,coverageSummary} from './catalogue.mjs';
 import {schoolLevels} from './subject-registry.mjs';
 const $=id=>document.getElementById(id);
 for(const level of [...schoolLevels,'Adult learning (18+)']){
  const o=document.createElement('option');o.value=level;o.textContent=level;$('level').append(o);
 }
+const total=coverageSummary(schoolLevels);
+$('school-coverage').textContent=total.withSamples+' of '+total.slots+' school class–subject slots have draft content · '+total.coreWithSamples+' of '+total.coreSlots+' core slots · '+total.pending+' pending. This counts slots, not syllabus completion.';
 function selectSubjects(){
  const rows=coverageFor($('level').value);$('subject-filter').replaceChildren();
  const all=document.createElement('option');all.value='';all.textContent='All subjects';$('subject-filter').append(all);
@@ -12,10 +14,10 @@ function selectSubjects(){
 }
 function render(){
  const level=$('level').value,rows=coverageFor(level),selected=$('subject-filter').value;
- const count=rows.reduce((n,r)=>n+r.entries.length,0),available=rows.filter(r=>r.entries.length).length;
- $('coverage').textContent=available+' of '+rows.length+' listed subject choices have sample content · '+count+' sample lessons / worked examples.';
+ const {examples:count,withSamples:available,coreSlots,coreWithSamples}=coverageSummary([level]),view=$('coverage-filter').value;
+ $('coverage').textContent=available+' of '+rows.length+' listed subject choices have sample content · '+count+' sample lessons / worked examples.'+(coreSlots?' Core: '+coreWithSamples+' of '+coreSlots+'.':'');
  const fragment=document.createDocumentFragment();
- for(const {subject,entries,status} of rows.filter(r=>!selected||r.subject.id===selected)){
+ for(const {subject,entries,status} of rows.filter(r=>(!selected||r.subject.id===selected)&&(!view||(view==='available'?r.entries.length:view==='pending'?!r.entries.length:r.subject.group==='Core')))){
   const card=document.createElement('article');card.className='catalogue-card';card.dataset.subject=subject.id;
   const title=document.createElement('h2');title.textContent=subject.name;
   const meta=document.createElement('p');meta.textContent=subject.group+' · '+status;card.append(title,meta);
@@ -26,6 +28,6 @@ function render(){
   }else{const p=document.createElement('p');p.textContent='Reviewed lesson content not yet available.';card.append(p)}
   fragment.append(card);
  }
- $('subjects').replaceChildren(fragment);
+ if(!fragment.childNodes.length){const p=document.createElement('p');p.textContent='No subjects match these filters.';fragment.append(p)}$('subjects').replaceChildren(fragment);
 }
-$('level').onchange=selectSubjects;$('subject-filter').onchange=render;selectSubjects();
+$('level').onchange=selectSubjects;$('subject-filter').onchange=render;$('coverage-filter').onchange=render;selectSubjects();
