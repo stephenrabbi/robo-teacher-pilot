@@ -1,6 +1,7 @@
 import {createLessonConversation} from '../../classroom/lesson-conversation.mjs';
 import {lessons as samples} from './lesson-samples.mjs';
 import {catalogue} from './catalogue.mjs';
+import {isLanguageLesson} from './subject-registry.mjs';
 import {createQuestionCapture} from './local-recognition.mjs';
 import {createNeuralNarration,checkLocalNeural} from './local-neural-narration.mjs';
 import {createRecordedNarration} from './recorded-narration.mjs';
@@ -46,7 +47,7 @@ const neural=createNeuralNarration({recorded,onState:({state,message})=>{
  document.body.dataset.neural=state;$('neural-status').textContent=message;
  if(['complete','error'].includes(state))interruption.stop();updateVoiceControls();
 }});
-function voiceSelected(){return deviceVoices.some(v=>v.voiceURI===$('voice').value)}
+function voiceSelected(){return !isLanguageLesson(current)&&deviceVoices.some(v=>v.voiceURI===$('voice').value)}
 function updateVoiceControls(){
  const phase=session.view().phase,playing=speaking(),consent=$('recording-consent').checked;
  $('read-step').disabled=phase!=='teaching'||!voiceSelected()||playing||avatarLoading;
@@ -59,9 +60,10 @@ function updateVoiceControls(){
  $('play-answer-recording').disabled=phase!=='interrupted'||!answerBuffer||!latestAnswer||!consent||playing||capture.busy||avatarLoading;
  $('step-recording').disabled=phase!=='teaching'||!consent||playing;
  $('answer-recording').disabled=phase!=='interrupted'||!latestAnswer||!consent||playing||capture.busy;
- $('check-neural').disabled=playing||neuralCheck;
- $('read-neural-step').disabled=!neuralReady||phase!=='teaching'||playing||avatarLoading||capture.busy;
- $('read-neural-answer').disabled=!neuralReady||phase!=='interrupted'||!latestAnswer||playing||capture.busy||avatarLoading;
+ $('voice').disabled=isLanguageLesson(current);
+ $('check-neural').disabled=isLanguageLesson(current)||playing||neuralCheck;
+ $('read-neural-step').disabled=isLanguageLesson(current)||!neuralReady||phase!=='teaching'||playing||avatarLoading||capture.busy;
+ $('read-neural-answer').disabled=isLanguageLesson(current)||!neuralReady||phase!=='interrupted'||!latestAnswer||playing||capture.busy||avatarLoading;
  $('load-avatar').disabled=playing||avatarLoading||!!avatar;
  $('arm-interruption').disabled=phase!=='teaching'||!$('headphones-confirm').checked||interruption.active||playing||capture.busy;
  $('stop-interruption').disabled=!interruption.active;
@@ -86,6 +88,7 @@ $('cancel-listen').onclick=()=>capture.cancel();
 function render(){
  const view=session.view(),step=view.step;
  $('scope').textContent=(view.product==='school'?'Robo-Teacher':'Robo-Teacher Professional')+' · '+view.level+' · '+view.subject;
+ $('language-note').hidden=!isLanguageLesson(current);
  $('step-count').textContent='Step '+(view.position+1)+' of '+current.steps.length+' · '+step.title;
  $('board').textContent=step.board;$('detail').textContent=step.explanation;
  $('status').textContent=view.phase==='complete'?'Lesson complete. Restart or choose another lesson.':view.phase==='interrupted'?'Lesson paused at step '+(view.position+1)+'.':'Lesson ready.';
@@ -112,7 +115,7 @@ function resumeOriginal(){
  if(capture.busy)return;
  const checkpoint=voiceCheckpoint;
  if(session.resume(owner)){stopAll();capture.cancel();owner=null;voiceCheckpoint=null;latestAnswer=null;clearAnswerRecording();render();$('status').textContent='Resumed original lesson at the saved step.';
-  if(checkpoint?.type==='neural'&&neuralReady)neural.resume(checkpoint);
+  if(checkpoint?.type==='neural'&&neuralReady&&!isLanguageLesson(current))neural.resume(checkpoint);
   else if(checkpoint?.type==='recording'&&$('recording-consent').checked)void recorded.start(checkpoint.buffer,checkpoint.offset,{kind:'lesson'});
   else if(checkpoint?.text&&voiceSelected())narration.start(checkpoint.text,$('voice').value,{kind:'lesson'});
  }
@@ -121,13 +124,13 @@ $('resume').onclick=resumeOriginal;
 $('read-step').onclick=()=>{if(session.view().phase==='teaching'&&voiceSelected()&&!speaking())narration.start(session.view().step.explanation,$('voice').value,{kind:'lesson'})};
 $('read-answer').onclick=()=>{if(owner&&latestAnswer&&!capture.busy&&voiceSelected()&&!speaking())narration.start(latestAnswer.text,$('voice').value,{kind:'answer',onEnd:resumeOriginal})};
 $('check-neural').onclick=async()=>{
- if(speaking()||neuralCheck)return;neuralCheck=true;neuralReady=false;updateVoiceControls();
+ if(isLanguageLesson(current)||speaking()||neuralCheck)return;neuralCheck=true;neuralReady=false;updateVoiceControls();
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),5000);
  try{neuralReady=await checkLocalNeural(fetch,abort.signal);$('neural-status').textContent=neuralReady?'Local voice configured. Actual synthesis still needs testing.':'Optional local voice not configured; text and local recordings remain available.'}
  finally{clearTimeout(timer);neuralCheck=false;updateVoiceControls()}
 };
-$('read-neural-step').onclick=()=>{if(neuralReady&&session.view().phase==='teaching'&&!speaking()&&!capture.busy)neural.start(session.view().step.explanation,{kind:'lesson'})};
-$('read-neural-answer').onclick=()=>{if(neuralReady&&owner&&latestAnswer&&!capture.busy&&!speaking())neural.start(latestAnswer.text,{kind:'answer',onEnd:resumeOriginal})};
+$('read-neural-step').onclick=()=>{if(!isLanguageLesson(current)&&neuralReady&&session.view().phase==='teaching'&&!speaking()&&!capture.busy)neural.start(session.view().step.explanation,{kind:'lesson'})};
+$('read-neural-answer').onclick=()=>{if(!isLanguageLesson(current)&&neuralReady&&owner&&latestAnswer&&!capture.busy&&!speaking())neural.start(latestAnswer.text,{kind:'answer',onEnd:resumeOriginal})};
 $('stop-voice').onclick=stopAll;
 $('voice').onchange=()=>{stopAll();updateVoiceControls()};
 synth?.addEventListener?.('voiceschanged',refreshVoices);

@@ -11,9 +11,10 @@ test('catalogue matches every repository topic and is reproducible',async()=>{
 test('all listed subject choices are discoverable; unknown content never marked available',async()=>{
  const {coverageFor,catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {schoolLevels}=await import('../labs/free-avatar/subject-registry.mjs');
- for(const level of schoolLevels){const rows=coverageFor(level);assert.ok(rows.length>=20);assert.ok(rows.some(r=>r.status==='content pending'));assert.ok(rows.some(r=>r.entries.length));}
+ for(const level of schoolLevels){const rows=coverageFor(level);assert.ok(rows.length>=20);assert.ok(rows.every(r=>r.entries.length));assert.ok(rows.some(r=>r.entries.length));}
  assert.equal(coverageFor('Adult learning (18+)').length,3);
- assert.equal(coverageFor('SS3').find(r=>r.subject.id==='music').status,'content pending');
+ assert.equal(coverageFor('SS3').find(r=>r.subject.id==='music').status,'sample lesson');
+ assert.deepEqual(coverageFor('unlisted level'),[]);
  assert.equal(coverageFor('JSS2').find(r=>r.subject.id==='english').entries.length,1);
  assert.ok(catalogue.every(e=>coverageFor(e.lesson.level).some(r=>r.entries.includes(e))));
 });
@@ -44,8 +45,8 @@ test('all six school classes have draft examples in every core planning slot and
   assert.ok(rows.filter(r=>r.subject.group==='Core').every(r=>r.entries.length>0));
   if(level.startsWith('SS'))assert.ok(rows.filter(r=>['physics','chemistry','biology'].includes(r.subject.id)).every(r=>r.entries.length>0));
  }
- assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:62,pending:106,coreSlots:39,coreWithSamples:39,examples:107});
- assert.equal(catalogue.length,110);
+ assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:225});
+ assert.equal(catalogue.length,228);
 });
 test('each new prepared draft contains a supported contextual answer, example and restorable board',async()=>{
  const {coreExpansion}=await import('../labs/free-avatar/core-expansion.mjs');
@@ -58,4 +59,26 @@ test('each new prepared draft contains a supported contextual answer, example an
   assert.equal(s.ask(owner,'Give me an example').text,original.step.example);
   assert.equal(s.resume(owner).step.board,original.step.board);
  }
+});
+
+test('all previously empty slots now have original examples and Nigerian language options stay distinct',async()=>{
+ const {coverageFor,catalogue}=await import('../labs/free-avatar/catalogue.mjs');
+ const {electiveExpansion}=await import('../labs/free-avatar/elective-expansion.mjs');
+ const {nigerianLanguageSamples}=await import('../labs/free-avatar/nigerian-language-samples.mjs');
+ const {schoolLevels,isLanguageLesson}=await import('../labs/free-avatar/subject-registry.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ assert.equal(electiveExpansion.length,100);assert.equal(nigerianLanguageSamples.length,18);
+ for(const level of schoolLevels){
+   assert.ok(coverageFor(level).every(row=>row.status!=='content pending'));
+   const row=coverageFor(level).find(r=>r.subject.id==='languages');
+   assert.deepEqual(row.entries.map(e=>e.lesson.subject).sort(),['Hausa','Igbo','Yoruba']);
+   assert.ok(row.entries.every(e=>isLanguageLesson(e.lesson)));
+ }
+ for(const lesson of [...electiveExpansion,...nigerianLanguageSamples]){
+  assert.equal(lesson.product,'school');assert.ok(catalogue.some(e=>e.lesson===lesson));
+  const s=createLessonConversation(lesson);s.next();const original=s.view();const owner=s.interrupt();
+  assert.equal(s.ask(owner,lesson.suggestions[0]).kind,'lesson-answer');assert.equal(s.ask(owner,'Give me an example').text,original.step.example);
+  assert.equal(s.resume(owner).step.board,original.step.board);
+ }
+ assert.ok(isLanguageLesson({subject:'Arabic'}));assert.ok(isLanguageLesson({subject:'French'}));assert.ok(!isLanguageLesson({subject:'Physics'}));
 });
