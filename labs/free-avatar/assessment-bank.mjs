@@ -3,9 +3,10 @@ import {catalogue} from './catalogue.mjs';
 import {mathsPracticeDrafts} from './maths-practice-drafts.mjs';
 import {englishTermEntries} from './english-term-drafts.mjs';
 import {stemTermEntries} from './stem-term-drafts.mjs';
+import {humanitiesTermEntries} from './humanities-term-drafts.mjs';
 export const termNames=Object.freeze(['First Term','Second Term','Third Term']);
 const byLesson=new Map(catalogue.map(e=>[e.lesson.id,e]));
-export const assessmentBank=Object.freeze([...mathsPracticeDrafts,...[...englishTermEntries,...stemTermEntries].flatMap(e=>e.questions)].map(prepareQuestion));
+export const assessmentBank=Object.freeze([...mathsPracticeDrafts,...[...englishTermEntries,...stemTermEntries,...humanitiesTermEntries].flatMap(e=>e.questions)].map(prepareQuestion));
 if(new Set(assessmentBank.map(q=>q.id)).size!==assessmentBank.length||assessmentBank.some(q=>!byLesson.has(q.lessonId)))throw Error('Assessment link validation failed');
 export const lessonEntry=id=>byLesson.get(id)??null;
 export function questionsForLesson(id){return assessmentBank.filter(q=>q.lessonId===id)}

@@ -31,8 +31,8 @@ test('questions remain linked to every repository Maths topic and all 18 propose
  const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
  const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
- assert.equal(assessmentBank.length,191);assert.equal(englishTermEntries.length,18);
- assert.equal(new Set(assessmentBank.map(q=>q.id)).size,191);
+ assert.equal(assessmentBank.length,335);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,335);
  for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
  for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
  for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
@@ -99,4 +99,29 @@ test('STEM term drafts include all 54 planned class-subject-term cells with two 
   assert.equal(session.resume(owner).step.board,before.step.board);
  }
  assert.equal(questionsForTerm('Adult learning (18+)','digital','First Term').length,0);
+});
+
+test('humanities and business term drafts cover 72 planned class-subject-term cells with two questions each',async()=>{
+ const {humanitiesTermEntries}=await import('../labs/free-avatar/humanities-term-drafts.mjs');
+ const {questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ assert.equal(humanitiesTermEntries.length,72);
+ const levels=['JSS1','JSS2','JSS3','SS1','SS2','SS3'];
+ for(const level of levels)for(const term of termNames){
+  for(const subject of level.startsWith('JSS')?['history']:['history','government','economics','commerce','accounting','geography','literature']){
+   const qs=questionsForTerm(level,subject,term);
+   assert.equal(qs.length,2);
+   const assessment=assessmentFromQuery(new URLSearchParams({level,subject,term}));
+   assert.equal(assessment.scope,level+' · '+catalogue.find(e=>e.lesson.id===qs[0].lessonId).lesson.subject);
+  }
+ }
+ for(const {lesson,questions} of humanitiesTermEntries){
+  assert.equal(questionsForLesson(lesson.id).length,2);assert.equal(lesson.steps.length,2);
+  const session=createLessonConversation(lesson);session.next();
+  const before=session.view(),owner=session.interrupt();
+  assert.equal(session.ask(owner,questions[0].prompt).text,questions[0].feedback);
+  assert.equal(session.resume(owner).step.board,before.step.board);
+ }
+ assert.equal(questionsForTerm('Adult learning (18+)','history','First Term').length,0);
 });

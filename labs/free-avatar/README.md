@@ -309,3 +309,23 @@ JSS science theme selection is informed by NERDC's earlier Basic Science and Tec
 The existing lesson and term Practice links now support all five additional subjects. Fixed the hard-coded assessment scope label so non-English/Maths subjects show their own names. Practice uses in-page memory only; no paid service, student data, network scoring or new dependencies.
 
 QA: 160 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests (182 total) pass; Vite build passes. Each STEM term slot verified, each new lesson's question and exact board restore checked, and every quiz question tested with both correct and incorrect choices across bounded assessment batches. Browser acceptance script now covers SS2 Physics Ohm's law, answer restoration, lesson-linked quiz and scope label; actual browser run unavailable because Chromium binary is missing. Native voice, real Android and educator acceptance remain pending. No main/live deployment.
+
+## Phase 17 — humanities, history and business term-based drafts (25 December 2026)
+
+Added 72 original short, two-step term lessons and 144 original formative multiple-choice questions. All three terms of SS1–SS3 now have one new draft for each of Government, Economics, Commerce, Accounting, Geography, Nigerian History and Literature in English; JSS1–JSS3 Nigerian History has one new draft in each term as well. There are 372 examples (369 school, three adult), 335 questions, and 144 proposed term drafts overall (18 English, 54 STEM, 72 humanities/business). All previously filled 168 registry class–subject slots remain populated. Term placements are developer proposals, requiring teacher review, not confirmed NERDC grade/term topic mapping or full syllabus coverage.
+
+| Subject | Classes | New term drafts | New questions |
+| --- | --- | ---: | ---: |
+| Government | SS1–SS3 | 9 | 18 |
+| Economics | SS1–SS3 | 9 | 18 |
+| Commerce | SS1–SS3 | 9 | 18 |
+| Accounting | SS1–SS3 | 9 | 18 |
+| Geography | SS1–SS3 | 9 | 18 |
+| Literature in English | SS1–SS3 | 9 | 18 |
+| Nigerian History | JSS1–SS3 | 18 | 36 |
+
+Subject references: [NERDC 2025 subject offerings and phased implementation, p.3](https://www.nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf); [NERDC earlier JSS History introduction, p.3](https://www.nerdc.gov.ng/content_manager/jss/jss1-3_historyf.pdf) informs historical evidence, local communities, settlement patterns, material culture, variable political structures and inter-group relations. Historical milestones corroborated by [Nigerian Embassy in Germany, Government and politics](https://nigeriaembassygermany.org/about-nigeria/government/) and [Nigerian Embassy, Manila, Our History](https://www.nigeria-manila.org/history/). The lessons use original illustrative scenarios, numerical examples and short fictional literary excerpts, rather than copied texts, official assessment items, or personal financial/legal advice. Actual legal or financial decisions need appropriate professional review; classroom exercises are conceptual. Historical interpretation and cultural context need educator review.
+
+The existing lesson-link and term-link formative assessment flow supports the new content; answer marking is local and ephemeral. The UI can label all subject assessments and restore the original interrupted whiteboard. No added provider, licence, network scoring, learner account, real learner data or new paid services.
+
+QA: 161 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests pass (183 total). Build passes; all new class/subject/term combinations, question links, both correct and wrong quiz choices in bounded batches, supported interruption answer and board restoration are tested. The private browser acceptance script adds a JSS3 Nigerian History example; browser binary still missing, so browser/Android acceptance and voice model validation remain pending. Main/live unchanged.

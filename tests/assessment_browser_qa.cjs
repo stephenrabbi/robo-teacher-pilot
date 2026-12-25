@@ -35,6 +35,18 @@ try{
  await page.locator('#quiz-options input').nth(1).check();await page.locator('#check-answer').click();assert.match(await page.locator('#quiz-feedback').textContent(),/^Correct/);
  await page.locator('#next-question').click();await page.locator('#quiz-options input').nth(2).check();await page.locator('#check-answer').click();await page.locator('#next-question').click();
  assert.match(await page.locator('#quiz-score').textContent(),/2 of 2 correct/);
+ await page.goto(origin+'/labs/free-avatar/dist/curriculum.html');
+ await page.locator('#level').selectOption('JSS3');await page.locator('#subject-filter').selectOption('history');await page.locator('#term-filter').selectOption('Second Term');
+ assert.equal(await page.locator('[data-subject=history] a[href^="./universal.html"]').count(),1);
+ await page.getByRole('link',{name:/^Amalgamation in 1914/}).click();
+ await page.waitForFunction(()=>/JSS3.*Nigerian History/.test(document.querySelector('#scope')?.textContent));
+ const historyBoard=await page.locator('#board').textContent();
+ await page.locator('#interrupt').click();await page.locator('#question').fill('In which year did the amalgamation occur?');await page.locator('#ask').click();assert.match(await page.locator('#question-reply').textContent(),/1914/);
+ await page.locator('#resume').click();assert.equal(await page.locator('#board').textContent(),historyBoard);
+ await page.locator('#practice-link').click();await page.waitForFunction(()=>!document.querySelector('#quiz').hidden);
+ assert.match(await page.locator('#assessment-scope').textContent(),/JSS3.*Nigerian History/);
+ for(const index of [1,2]){await page.locator('#quiz-options input').nth(index).check();await page.locator('#check-answer').click();assert.match(await page.locator('#quiz-feedback').textContent(),/^Correct/);await page.locator('#next-question').click()}
+ assert.match(await page.locator('#quiz-score').textContent(),/2 of 2 correct/);
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({stemLessonAndQuiz:true,termFilter:true,quizMarking:true,missedRetry:true,reloadClears:true,externalRequests:0}));
+ console.log(JSON.stringify({historyLessonAndQuiz:true,stemLessonAndQuiz:true,termFilter:true,quizMarking:true,missedRetry:true,reloadClears:true,externalRequests:0}));
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
