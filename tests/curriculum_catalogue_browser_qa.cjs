@@ -28,10 +28,10 @@ try{
  await page.locator('#interrupt').click();await page.locator('#question').fill('What is wavelength?');await page.locator('#ask').click();assert.match(await page.locator('#question-reply').textContent(),/same phase/);
  await page.getByRole('link',{name:'Browse the curriculum catalogue'}).click();
  await page.locator('#subject-filter').selectOption('maths');
- assert.equal(await page.locator('[data-subject=maths] a').count(),15);
+ assert.equal(await page.locator('[data-subject=maths] a[href^="./universal.html"]').count(),15);
  await page.locator('#level').selectOption('JSS2');await page.locator('#subject-filter').selectOption('maths');
- assert.equal(await page.locator('[data-subject=maths] a').count(),18);
- await page.getByRole('link',{name:/Linear Graphs/}).click();await page.waitForFunction(()=>/JSS2.*Mathematics/.test(document.querySelector('#scope')?.textContent));assert.match(await page.locator('#scope').textContent(),/JSS2.*Mathematics/);
+ assert.equal(await page.locator('[data-subject=maths] a[href^="./universal.html"]').count(),18);
+ await page.getByRole('link',{name:/^Linear Graphs/}).click();await page.waitForFunction(()=>/JSS2.*Mathematics/.test(document.querySelector('#scope')?.textContent));assert.match(await page.locator('#scope').textContent(),/JSS2.*Mathematics/);
  await page.locator('#next').click();const before=await page.locator('#board').textContent(),step=await page.locator('#step-count').textContent();
  await page.locator('#interrupt').click();await page.locator('#question').fill('Explain this step');await page.locator('#ask').click();await page.locator('#resume').click();
  assert.equal(await page.locator('#board').textContent(),before);assert.equal(await page.locator('#step-count').textContent(),step);

@@ -15,7 +15,7 @@ test('all listed subject choices are discoverable; unknown content never marked 
  assert.equal(coverageFor('Adult learning (18+)').length,3);
  assert.equal(coverageFor('SS3').find(r=>r.subject.id==='music').status,'sample lesson');
  assert.deepEqual(coverageFor('unlisted level'),[]);
- assert.equal(coverageFor('JSS2').find(r=>r.subject.id==='english').entries.length,1);
+ assert.equal(coverageFor('JSS2').find(r=>r.subject.id==='english').entries.length,7);
  assert.ok(catalogue.every(e=>coverageFor(e.lesson.level).some(r=>r.entries.includes(e))));
 });
 test('each imported topic restores the original step and refuses unrelated questions',async()=>{
@@ -45,8 +45,8 @@ test('all six school classes have draft examples in every core planning slot and
   assert.ok(rows.filter(r=>r.subject.group==='Core').every(r=>r.entries.length>0));
   if(level.startsWith('SS'))assert.ok(rows.filter(r=>['physics','chemistry','biology'].includes(r.subject.id)).every(r=>r.entries.length>0));
  }
- assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:225});
- assert.equal(catalogue.length,228);
+ assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:243});
+ assert.equal(catalogue.length,246);
 });
 test('each new prepared draft contains a supported contextual answer, example and restorable board',async()=>{
  const {coreExpansion}=await import('../labs/free-avatar/core-expansion.mjs');

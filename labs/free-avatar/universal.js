@@ -1,6 +1,7 @@
 import {createLessonConversation} from '../../classroom/lesson-conversation.mjs';
 import {lessons as samples} from './lesson-samples.mjs';
 import {catalogue} from './catalogue.mjs';
+import {questionsForLesson} from './assessment-bank.mjs';
 import {isLanguageLesson} from './subject-registry.mjs';
 import {createQuestionCapture} from './local-recognition.mjs';
 import {createNeuralNarration,checkLocalNeural} from './local-neural-narration.mjs';
@@ -89,6 +90,7 @@ function render(){
  const view=session.view(),step=view.step;
  $('scope').textContent=(view.product==='school'?'Robo-Teacher':'Robo-Teacher Professional')+' · '+view.level+' · '+view.subject;
  $('language-note').hidden=!isLanguageLesson(current);
+ const questions=questionsForLesson(current.id);$('practice-link').hidden=!questions.length;$('practice-link').href='./assessment.html?lesson='+encodeURIComponent(current.id);
  $('step-count').textContent='Step '+(view.position+1)+' of '+current.steps.length+' · '+step.title;
  $('board').textContent=step.board;$('detail').textContent=step.explanation;
  $('status').textContent=view.phase==='complete'?'Lesson complete. Restart or choose another lesson.':view.phase==='interrupted'?'Lesson paused at step '+(view.position+1)+'.':'Lesson ready.';

@@ -1,0 +1,75 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const load=()=>import('../classroom/lesson-assessment.mjs');
+const draft=(id='a')=>({id,lessonId:'lesson',prompt:'2 + 3?',options:['4','5','6'],correct:1,feedback:'2 + 3 = 5.'});
+test('question validation rejects duplicate options, invalid keys and missing data',async()=>{
+ const {prepareQuestion,createAssessment}=await load();
+ assert.throws(()=>prepareQuestion({...draft(),options:['A','A']}));
+ assert.throws(()=>prepareQuestion({...draft(),correct:3}));
+ assert.throws(()=>prepareQuestion({...draft(),prompt:''}));
+ assert.throws(()=>createAssessment([draft(),draft()]));
+ assert.throws(()=>createAssessment([]));
+});
+test('no answer key in current view until explicit submission, no advancing or duplicate submission',async()=>{
+ const {createAssessment}=await load(),s=createAssessment([draft('a'),draft('b')]);
+ let v=s.view();assert.equal(v.question.correct,undefined);assert.equal(v.question.feedback,undefined);assert.equal(s.results(),null);
+ assert.equal(s.next(v.revision),null);assert.equal(s.submit('wrong',1,v.revision),null);assert.equal(s.submit('a',null,v.revision),null);
+ const old=v.revision;v=s.submit('a',1,old);assert.equal(v.score,1);assert.equal(v.attempt.answer,'5');
+ assert.equal(s.submit('a',0,v.revision),null);assert.equal(s.next(old),null);
+ v=s.next(v.revision);assert.equal(v.question.id,'b');assert.equal(s.submit('a',1,v.revision),null);
+ v=s.submit('b',0,v.revision);assert.equal(v.attempt.correct,false);
+ v=s.next(v.revision);assert.equal(v.finished,true);assert.equal(s.results().score,1);
+ assert.equal(s.results().items[1].feedback,'2 + 3 = 5.');
+});
+test('missed-only retry and original restart have separate scores, reject stale answers',async()=>{
+ const {createAssessment}=await load(),s=createAssessment([draft('a'),draft('b')]);
+ assert.equal(s.restart({missedOnly:true}),null);
+ let v=s.view();v=s.submit('a',1,v.revision);v=s.next(v.revision);v=s.submit('b',2,v.revision);v=s.next(v.revision);
+ const old=v.revision;v=s.restart({missedOnly:true});assert.equal(v.total,1);assert.equal(v.score,0);assert.equal(v.question.id,'b');assert.equal(s.submit('b',1,old),null);
+ v=s.submit('b',1,v.revision);v=s.next(v.revision);assert.equal(s.results().score,1);assert.equal(s.restart({missedOnly:true}),null);assert.equal(s.restart().total,2);
+});
+test('83 questions linked to every repository Maths topic and all 18 proposed English term lessons',async()=>{
+ const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
+ const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
+ assert.equal(assessmentBank.length,83);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,83);
+ for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
+ for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
+ for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
+  assert.equal(questionsForTerm(level,'english',term).length,4);
+  assert.ok(questionsForTerm(level,'maths',term).length>=4);
+ }
+ assert.equal(questionsForTerm('SS1','english','First Term').length,0);
+ assert.equal(assessmentFromQuery(new URLSearchParams('lesson=missing')),null);
+ assert.equal(assessmentFromQuery(new URLSearchParams('level=JSS1&subject=maths&term=First+Term')).questions.length,4);
+});
+test('all practice questions score correct and incorrect choices as intended without persistence',async()=>{
+ const {createAssessment}=await load(),{assessmentBank}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const s=createAssessment(assessmentBank);let v=s.view();
+ for(const q of assessmentBank){v=s.submit(q.id,q.correct,v.revision);assert.equal(v.attempt.correct,true);v=s.next(v.revision)}
+ assert.equal(s.results().score,83);assert.equal(s.restart().score,0);
+});
+test('assessment page handlers update feedback, score, retry and reject unknown lesson in a DOM fixture',async()=>{
+ const oldDocument=global.document,oldLocation=global.location;
+ class Element {
+  constructor(){this.children=[];this.hidden=true;this.dataset={};this.textContent=''}
+  append(...items){this.children.push(...items)}
+  replaceChildren(...items){this.children=items.flatMap(x=>x.fragment?x.children:[x])}
+ }
+ const elements=new Map();
+ global.document={getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id)},createElement(){return new Element()},createDocumentFragment(){const e=new Element();e.fragment=true;return e}};
+ const $=id=>document.getElementById(id);
+ try{
+  global.location={search:'?lesson=p15-jss1-english-nouns'};
+  await import('../labs/free-avatar/assessment.js?fixture1');
+  assert.equal($('quiz').hidden,false);assert.match($('quiz-question').textContent,/proper noun/);
+  assert.equal($('check-answer').disabled,true);
+  const select=index=>{$('quiz-options').children[index].children[0].onchange();$('quiz-form').onsubmit({preventDefault(){}})};
+  select(0);assert.match($('quiz-feedback').textContent,/Not quite/);assert.equal($('quiz-options').children[0].children[0].disabled,true);
+  $('next-question').onclick();select(1);$('next-question').onclick();
+  assert.match($('quiz-score').textContent,/1 of 2 correct/);
+  $('retry-missed').onclick();assert.match($('quiz-progress').textContent,/Question 1 of 1/);select(2);$('next-question').onclick();
+  assert.match($('quiz-score').textContent,/1 of 1 correct/);
+  elements.clear();global.location={search:'?lesson=unknown'};await import('../labs/free-avatar/assessment.js?fixture2');assert.equal($('empty').hidden,false);
+ }finally{global.document=oldDocument;global.location=oldLocation}
+});
