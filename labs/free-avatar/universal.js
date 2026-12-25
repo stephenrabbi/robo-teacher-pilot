@@ -2,12 +2,16 @@ import {createLessonConversation} from '../../classroom/lesson-conversation.mjs'
 import {lessons as samples} from './lesson-samples.mjs';
 import {catalogue} from './catalogue.mjs';
 import {createQuestionCapture} from './local-recognition.mjs';
+import {createRecordedNarration} from './recorded-narration.mjs';
+import {createInterruptionTrial} from './interrupt-trial.mjs';
+import {openLocalVad} from './local-vad';
+import {createPassiveAvatar} from './passive-avatar';
 import {createLocalNarration,listLocalEnglishVoices,chooseLocalEnglishVoice} from '../../classroom/local-narration.mjs';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const chosen=query.get('catalogue')==='1'?catalogue.find(e=>e.lesson.id===query.get('lesson')):null;
 const lessons=chosen?catalogue.filter(e=>e.lesson.level===chosen.lesson.level&&e.subjectId===chosen.subjectId).map(e=>e.lesson):samples;
-let current=chosen?.lesson??lessons[0],session=createLessonConversation(current),owner=null,voiceCheckpoint=null,latestAnswer=null,deviceVoices=[];
+let current=chosen?.lesson??lessons[0],session=createLessonConversation(current),owner=null,voiceCheckpoint=null,latestAnswer=null,deviceVoices=[],stepBuffer=null,answerBuffer=null,recordingGeneration=0,avatar=null,avatarLoading=false,avatarGeneration=0;
 for(const lesson of lessons){
  const option=document.createElement('option');option.value=lesson.id;
  option.textContent=lesson.level+' · '+lesson.subject+' — '+lesson.topic;
@@ -15,19 +19,46 @@ for(const lesson of lessons){
 }
 $('lesson').value=current.id;
 const synth=window.speechSynthesis;
+function showAvatar(show){$('universal-avatar').hidden=!show;$('portrait').hidden=show}
+const recorded=createRecordedNarration({createContext:()=>new AudioContext({sampleRate:24000}),onState:({state,message})=>{
+ document.body.dataset.recording=state;$('recording-status').textContent=message;
+ if(state==='speaking'){showAvatar(!!avatar)}
+ if(['complete','error','unavailable'].includes(state)){interruption.stop();showAvatar(false)}
+ if(state==='idle')showAvatar(false);
+ updateVoiceControls();
+}});
+const interruption=createInterruptionTrial({open:openLocalVad,onCandidate:()=>{
+ const auto=$('auto-listen').checked;
+ interruptLesson('Speech detected locally. Repeat your question after the microphone is ready.');
+ if(auto&&owner&&!capture.busy)void capture.start($('speech-lang').value);
+},onState:({state,message})=>{$('interruption-status').textContent=message;document.body.dataset.interruption=state;updateVoiceControls()}});
+function speaking(){return narration.active||recorded.active}
+function clearRecordings(){recordingGeneration++;stepBuffer=null;answerBuffer=null;$('recording-consent').checked=false;$('step-recording').value='';$('answer-recording').value=''}
+function clearAnswerRecording(){recordingGeneration++;answerBuffer=null;$('answer-recording').value=''}
+function stopAll(){narration.stop();recorded.stop();interruption.stop()}
+
 const narration=createLocalNarration({synth,Utterance:window.SpeechSynthesisUtterance,onState:({state,message})=>{
  document.body.dataset.narration=state;$('voice-status').textContent=message;
- $('portrait').classList.toggle('local-speaking',state==='speaking');updateVoiceControls();
+ $('portrait').classList.toggle('local-speaking',state==='speaking');if(state==='speaking')showAvatar(false);if(['complete','error','unavailable'].includes(state))interruption.stop();updateVoiceControls();
 }});
 function voiceSelected(){return deviceVoices.some(v=>v.voiceURI===$('voice').value)}
 function updateVoiceControls(){
- const phase=session.view().phase;
- $('read-step').disabled=phase!=='teaching'||!voiceSelected()||narration.active;
- $('stop-voice').disabled=!narration.active;
- $('read-answer').disabled=phase!=='interrupted'||!latestAnswer||!voiceSelected()||narration.active||capture.busy;
- $('listen').disabled=capture.busy||narration.active;
- $('ask').disabled=capture.busy||narration.active;
+ const phase=session.view().phase,playing=speaking(),consent=$('recording-consent').checked;
+ $('read-step').disabled=phase!=='teaching'||!voiceSelected()||playing||avatarLoading;
+ $('stop-voice').disabled=!playing;
+ $('read-answer').disabled=phase!=='interrupted'||!latestAnswer||!voiceSelected()||playing||capture.busy||avatarLoading;
+ $('listen').disabled=capture.busy||playing;
+ $('ask').disabled=capture.busy||playing;
  $('resume').disabled=capture.busy;
+ $('play-recording').disabled=phase!=='teaching'||!stepBuffer||!consent||playing||avatarLoading;
+ $('play-answer-recording').disabled=phase!=='interrupted'||!answerBuffer||!latestAnswer||!consent||playing||capture.busy||avatarLoading;
+ $('step-recording').disabled=phase!=='teaching'||!consent||playing;
+ $('answer-recording').disabled=phase!=='interrupted'||!latestAnswer||!consent||playing||capture.busy;
+ $('load-avatar').disabled=playing||avatarLoading||!!avatar;
+ $('arm-interruption').disabled=phase!=='teaching'||!$('headphones-confirm').checked||interruption.active||playing||capture.busy;
+ $('stop-interruption').disabled=!interruption.active;
+ $('headphones-confirm').disabled=interruption.active;
+
 }
 function refreshVoices(){
  const before=$('voice').value;deviceVoices=listLocalEnglishVoices(synth);
@@ -42,7 +73,7 @@ function refreshVoices(){
 const capture=createQuestionCapture({getRecognition:()=>window.SpeechRecognition||window.webkitSpeechRecognition,onStatus:t=>$('recognition-status').textContent=t,onText:t=>{$('question').value=t},onBusy:busy=>{
  $('cancel-listen').disabled=!busy;$('speech-lang').disabled=busy;updateVoiceControls();
 }});
-$('listen').onclick=()=>{if(owner&&!narration.active)void capture.start($('speech-lang').value)};
+$('listen').onclick=()=>{if(owner&&!speaking())void capture.start($('speech-lang').value)};
 $('cancel-listen').onclick=()=>capture.cancel();
 function render(){
  const view=session.view(),step=view.step;
@@ -56,27 +87,65 @@ function render(){
  $('suggestions').textContent='Try “Explain this step”, “Give me an example”, or '+(current.suggestions.length?'“'+current.suggestions[0]+'”.':'“Summarise the lesson”.');
  document.body.dataset.phase=view.phase;updateVoiceControls();
 }
-$('lesson').onchange=()=>{const selected=lessons.find(l=>l.id===$('lesson').value);if(!selected)return;narration.stop();capture.cancel();voiceCheckpoint=null;latestAnswer=null;current=selected;session.switchLesson(selected);owner=null;render()};
-$('next').onclick=()=>{narration.stop();voiceCheckpoint=null;latestAnswer=null;session.next();render()};
-$('interrupt').onclick=()=>{voiceCheckpoint=narration.pause();latestAnswer=null;owner=session.interrupt();render();if(owner)$('question').focus()};
-$('ask-form').onsubmit=e=>{e.preventDefault();const answer=session.ask(owner,$('question').value);if(!answer||capture.busy||narration.active)return;latestAnswer=answer.kind==='unsupported'?null:answer;
+$('lesson').onchange=()=>{const selected=lessons.find(l=>l.id===$('lesson').value);if(!selected)return;stopAll();capture.cancel();clearRecordings();voiceCheckpoint=null;latestAnswer=null;current=selected;session.switchLesson(selected);owner=null;render()};
+$('next').onclick=()=>{stopAll();clearRecordings();voiceCheckpoint=null;latestAnswer=null;session.next();render()};
+function interruptLesson(message){
+ if(session.view().phase!=='teaching')return;
+ voiceCheckpoint=recorded.active?recorded.pause():narration.pause();
+ interruption.stop();latestAnswer=null;clearAnswerRecording();owner=session.interrupt();render();
+ if(message)$('status').textContent=message;if(owner)$('question').focus();
+}
+$('interrupt').onclick=()=>interruptLesson();
+$('ask-form').onsubmit=e=>{e.preventDefault();const answer=session.ask(owner,$('question').value);if(!answer||capture.busy||speaking())return;clearAnswerRecording();latestAnswer=answer.kind==='unsupported'?null:answer;
  $('question-reply').textContent=answer.text;if(answer.kind!=='unsupported'){$('board').textContent=answer.board;$('detail').textContent=answer.text}
  else {const step=session.view().step;$('board').textContent=step.board;$('detail').textContent=step.explanation}updateVoiceControls();
 };
 function resumeOriginal(){
  if(capture.busy)return;
  const checkpoint=voiceCheckpoint;
- if(session.resume(owner)){narration.stop();capture.cancel();owner=null;voiceCheckpoint=null;latestAnswer=null;render();$('status').textContent='Resumed original lesson at the saved step.';
-  if(checkpoint?.text&&voiceSelected())narration.start(checkpoint.text,$('voice').value,{kind:'lesson'});
+ if(session.resume(owner)){stopAll();capture.cancel();owner=null;voiceCheckpoint=null;latestAnswer=null;clearAnswerRecording();render();$('status').textContent='Resumed original lesson at the saved step.';
+  if(checkpoint?.type==='recording'&&$('recording-consent').checked)void recorded.start(checkpoint.buffer,checkpoint.offset,{kind:'lesson'});
+  else if(checkpoint?.text&&voiceSelected())narration.start(checkpoint.text,$('voice').value,{kind:'lesson'});
  }
 }
 $('resume').onclick=resumeOriginal;
-$('read-step').onclick=()=>{if(session.view().phase==='teaching'&&voiceSelected())narration.start(session.view().step.explanation,$('voice').value,{kind:'lesson'})};
-$('read-answer').onclick=()=>{if(owner&&latestAnswer&&!capture.busy&&voiceSelected())narration.start(latestAnswer.text,$('voice').value,{kind:'answer',onEnd:resumeOriginal})};
-$('stop-voice').onclick=()=>narration.stop();
-$('voice').onchange=()=>{narration.stop();updateVoiceControls()};
+$('read-step').onclick=()=>{if(session.view().phase==='teaching'&&voiceSelected()&&!speaking())narration.start(session.view().step.explanation,$('voice').value,{kind:'lesson'})};
+$('read-answer').onclick=()=>{if(owner&&latestAnswer&&!capture.busy&&voiceSelected()&&!speaking())narration.start(latestAnswer.text,$('voice').value,{kind:'answer',onEnd:resumeOriginal})};
+$('stop-voice').onclick=stopAll;
+$('voice').onchange=()=>{stopAll();updateVoiceControls()};
 synth?.addEventListener?.('voiceschanged',refreshVoices);
-$('reset').onclick=()=>{narration.stop();capture.cancel();voiceCheckpoint=null;latestAnswer=null;owner=null;session.reset();render()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){narration.stop();capture.cancel();voiceCheckpoint=null}});
-window.addEventListener('pagehide',()=>{synth?.removeEventListener?.('voiceschanged',refreshVoices);narration.dispose();capture.cancel();owner=null;session.reset()});
+$('reset').onclick=()=>{stopAll();capture.cancel();clearRecordings();voiceCheckpoint=null;latestAnswer=null;owner=null;session.reset();render()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAll();capture.cancel();voiceCheckpoint=null}});
+window.addEventListener('pagehide',()=>{synth?.removeEventListener?.('voiceschanged',refreshVoices);avatarGeneration++;recorded.dispose();avatar?.dispose();interruption.stop();narration.dispose();capture.cancel();clearRecordings();owner=null;session.reset()});
+$('recording-consent').onchange=()=>{if(!$('recording-consent').checked){recorded.stop();interruption.stop();clearRecordings();if(voiceCheckpoint?.type==='recording')voiceCheckpoint=null}updateVoiceControls()};
+async function selectRecording(input,kind){
+ const file=input.files?.[0];const token=++recordingGeneration;
+ if(kind==='lesson')stepBuffer=null;else answerBuffer=null;updateVoiceControls();
+ if(!file||!$('recording-consent').checked)return;
+ const initialPhase=session.view().phase;
+ try{
+  const decoded=await recorded.decode(file);
+  if(token!==recordingGeneration||session.view().phase!==initialPhase||!$('recording-consent').checked)return;
+  if(kind==='lesson')stepBuffer=decoded;else answerBuffer=decoded;
+  $('recording-status').textContent='Approved local recording ready.';
+ }catch(error){if(token===recordingGeneration)$('recording-status').textContent=error.message||'Unable to decode recording.'}
+ updateVoiceControls();
+}
+$('step-recording').onchange=()=>void selectRecording($('step-recording'),'lesson');
+$('answer-recording').onchange=()=>void selectRecording($('answer-recording'),'answer');
+$('play-recording').onclick=()=>{if(stepBuffer&&session.view().phase==='teaching'&&!speaking()&&$('recording-consent').checked)void recorded.start(stepBuffer,0,{kind:'lesson'})};
+$('play-answer-recording').onclick=()=>{if(owner&&latestAnswer&&answerBuffer&&!speaking()&&!capture.busy&&$('recording-consent').checked)void recorded.start(answerBuffer,0,{kind:'answer',onEnd:resumeOriginal})};
+$('load-avatar').onclick=async()=>{
+ if(avatarLoading||avatar||speaking())return;avatarLoading=true;const token=++avatarGeneration;showAvatar(true);updateVoiceControls();
+ $('recording-status').textContent='Loading local 3D avatar…';
+ try{
+  const loaded=await createPassiveAvatar($('universal-avatar'),frame=>{$('universal-avatar').dataset.mouthActivity=String(Math.round(frame.renderedActivity*100))});
+  if(token!==avatarGeneration||speaking()){loaded.dispose();return}
+  avatar=loaded;recorded.setAvatar(loaded);$('recording-status').textContent='3D avatar ready for approved recordings.';
+ }catch{$('recording-status').textContent='Local 3D unavailable; branded portrait remains.'}
+ finally{avatarLoading=false;showAvatar(false);updateVoiceControls()}
+};
+$('headphones-confirm').onchange=updateVoiceControls;
+$('arm-interruption').onclick=()=>{if(session.view().phase==='teaching'&&!speaking()&&!capture.busy)void interruption.start({headphonesConfirmed:$('headphones-confirm').checked,isTeaching:()=>session.view().phase==='teaching'&&speaking()})};
+$('stop-interruption').onclick=()=>interruption.stop();
 refreshVoices();render();
