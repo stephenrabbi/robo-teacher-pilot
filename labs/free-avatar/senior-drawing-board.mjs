@@ -6,7 +6,12 @@ const descriptions={
  'p19-ss1-drawing-6':'A rectangle with adjacent perpendicular edges and opposite parallel edges.',
  'p19-ss2-drawing-1':'Three separate orthographic views of a 60 by 40 by 20 mm rectangular block: front 60 by 20, top 60 by 40, side 40 by 20. Layout is illustrative, not a projection convention.',
  'p19-ss2-drawing-6':'Six equal squares connected as a cross-shaped cube net.',
- 'p19-ss3-drawing-2':'A circle with radius OP meeting a vertical tangent at P at 90 degrees.'
+ 'p19-ss3-drawing-2':'A circle with radius OP meeting a vertical tangent at P at 90 degrees.',
+ 'p20-jss1-creative-2':'A border of alternating triangles and circles, repeated three times.',
+ 'p20-jss2-creative-3':'A large dark teal circle beside two smaller orange shapes, showing visual emphasis.',
+ 'p20-ss1-visual-arts-1':'Five square grayscale swatches from dark to light.',
+ 'p20-ss1-visual-arts-2':'Two matching circles reflected across a vertical dashed symmetry axis.',
+ 'p20-ss2-visual-arts-1':'Two receding edges of a road drawing converge at a labelled vanishing point on the horizon.'
 };
 export function drawingForStep(lessonId,position){return position===1&&Object.hasOwn(descriptions,lessonId)?{id:lessonId,description:descriptions[lessonId]}:null}
 export function paintDrawing(ctx,id){
@@ -17,6 +22,8 @@ export function paintDrawing(ctx,id){
  const label=(s,x,y)=>ctx.fillText(s,x,y);
  const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()};
  const rect=(x,y,w,h)=>ctx.strokeRect(x,y,w,h);
+ const solidCircle=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()};
+ const triangle=(x,y,size,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-size/2);ctx.lineTo(x-size/2,y+size/2);ctx.lineTo(x+size/2,y+size/2);ctx.closePath();ctx.fill()};
  const dim=(x1,y,x2,caption)=>{line(x1,y,x2,y);line(x1,y-5,x1,y+5);line(x2,y-5,x2,y+5);label(caption,(x1+x2)/2,y-9)};
  switch(id){
  case 'p19-ss1-drawing-2':
@@ -39,6 +46,26 @@ export function paintDrawing(ctx,id){
  case 'p19-ss3-drawing-2':
   circle(132,97,65);line(132,97,197,97);line(197,12,197,182);rect(184,84,13,13);
   label('O',132,115);label('P',208,104);label('90°',170,83);label('Tangent',243,34);break;
+ case 'p20-jss1-creative-2':
+  rect(12,57,296,86);
+  for(let i=0;i<3;i++){triangle(38+96*i,100,38,'#176b63');solidCircle(86+96*i,100,18,'#cb7638')}
+  ctx.fillStyle='#18343a';label('Triangle, circle — repeat',160,173);break;
+ case 'p20-jss2-creative-3':
+  rect(15,20,290,145);solidCircle(103,92,51,'#176b63');solidCircle(223,58,22,'#cb7638');
+  ctx.fillStyle='#cb7638';ctx.fillRect(203,107,40,40);ctx.fillStyle='#18343a';label('Size creates emphasis',160,185);break;
+ case 'p20-ss1-visual-arts-1':
+  for(const [i,color] of ['#252525','#595959','#888888','#bcbcbc','#ededed'].entries()){
+   ctx.fillStyle=color;ctx.fillRect(23+i*55,65,54,70);rect(23+i*55,65,54,70);
+  }
+  ctx.fillStyle='#18343a';label('Dark',50,153);label('Light',270,153);break;
+ case 'p20-ss1-visual-arts-2':
+  solidCircle(82,93,39,'#176b63');solidCircle(238,93,39,'#176b63');
+  ctx.setLineDash([7,5]);line(160,20,160,165);ctx.setLineDash([]);
+  ctx.fillStyle='#18343a';label('Axis of symmetry',160,185);break;
+ case 'p20-ss2-visual-arts-1':
+  ctx.fillStyle='#e8efed';ctx.beginPath();ctx.moveTo(35,180);ctx.lineTo(160,52);ctx.lineTo(285,180);ctx.closePath();ctx.fill();
+  line(15,52,305,52);line(35,180,160,52);line(285,180,160,52);
+  solidCircle(160,52,4,'#cb7638');ctx.fillStyle='#18343a';label('Vanishing point',160,31);label('Horizon',277,45);break;
  }
  return true;
 }

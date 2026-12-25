@@ -45,8 +45,8 @@ test('all six school classes have draft examples in every core planning slot and
   assert.ok(rows.filter(r=>r.subject.group==='Core').every(r=>r.entries.length>0));
   if(level.startsWith('SS'))assert.ok(rows.filter(r=>['physics','chemistry','biology'].includes(r.subject.id)).every(r=>r.entries.length>0));
  }
- assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:621});
- assert.equal(catalogue.length,624);
+ assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:693});
+ assert.equal(catalogue.length,696);
 });
 test('each new prepared draft contains a supported contextual answer, example and restorable board',async()=>{
  const {coreExpansion}=await import('../labs/free-avatar/core-expansion.mjs');

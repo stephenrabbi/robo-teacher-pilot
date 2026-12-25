@@ -31,8 +31,8 @@ test('questions remain linked to every repository Maths topic and all 18 propose
  const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
  const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
- assert.equal(assessmentBank.length,839);assert.equal(englishTermEntries.length,18);
- assert.equal(new Set(assessmentBank.map(q=>q.id)).size,839);
+ assert.equal(assessmentBank.length,983);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,983);
  for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
  for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
  for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
@@ -189,4 +189,46 @@ test('six technical drawing sketches are scoped to worked steps and restore afte
   showDrawing(canvas,lesson.id,restored.position);assert.equal(canvas.hidden,false);assert.equal(canvas['aria-label'],diagram.description);
  }
  assert.equal(count,6);
+});
+
+test('Phase 20 covers all 72 selected term slots with 144 linked questions and restorable lessons',async()=>{
+ const {wellbeingArtsTermEntries}=await import('../labs/free-avatar/wellbeing-arts-term-drafts.mjs');
+ const {schoolLevels,subjectOfferings}=await import('../labs/free-avatar/subject-registry.mjs');
+ const {questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ const ids=['pe','creative','physical-education','health','food','visual-arts','home-management','marketing'];
+ assert.equal(wellbeingArtsTermEntries.length,72);
+ for(const level of schoolLevels)for(const subject of subjectOfferings[level].filter(s=>ids.includes(s.id)))for(const term of termNames){
+  assert.equal(questionsForTerm(level,subject.id,term).length,2);
+  assert.equal(assessmentFromQuery(new URLSearchParams({level,subject:subject.id,term})).scope,level+' · '+subject.name);
+ }
+ for(const {lesson,questions} of wellbeingArtsTermEntries){
+  assert.equal(lesson.product,'school');assert.equal(lesson.steps.length,3);assert.equal(questionsForLesson(lesson.id).length,2);
+  assert.notEqual(questions[0].prompt,questions[1].prompt);
+  const s=createLessonConversation(lesson);s.next();const before=s.view(),owner=s.interrupt();
+  assert.equal(s.ask(owner,questions[0].prompt).text,questions[0].feedback);
+  assert.deepEqual(s.resume(owner),{...before,revision:before.revision+1});
+ }
+ for(const id of ids)assert.equal(questionsForTerm('Adult learning (18+)',id,'First Term').length,0);
+});
+
+test('five new art illustrations have accessible descriptions, scoped display and exact restored state',async()=>{
+ const {wellbeingArtsTermEntries}=await import('../labs/free-avatar/wellbeing-arts-term-drafts.mjs');
+ const {drawingForStep,paintDrawing,showDrawing}=await import('../labs/free-avatar/senior-drawing-board.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ let count=0;
+ for(const {lesson} of wellbeingArtsTermEntries){
+  const diagram=drawingForStep(lesson.id,1);if(!diagram)continue;
+  count++;assert.ok(['Cultural & Creative Arts','Visual Arts'].includes(lesson.subject));assert.ok(diagram.description);
+  const calls=[],ctx=new Proxy({}, {get(o,k){return o[k]??((...args)=>calls.push([k,...args]))}});
+  const canvas={hidden:true,getContext:()=>ctx,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}};
+  const session=createLessonConversation(lesson);
+  assert.equal(drawingForStep(lesson.id,0),null);assert.equal(drawingForStep(lesson.id,2),null);session.next();
+  assert.equal(paintDrawing(ctx,lesson.id),true);assert.ok(calls.some(c=>['lineTo','arc','strokeRect','fillRect'].includes(c[0])));
+  showDrawing(canvas,lesson.id,session.view().position);assert.equal(canvas.hidden,false);assert.equal(canvas['aria-label'],diagram.description);
+  const original=session.view(),owner=session.interrupt();session.ask(owner,'Explain this step');showDrawing(canvas,lesson.id,-1);assert.equal(canvas.hidden,true);
+  const restored=session.resume(owner);assert.equal(restored.step.board,original.step.board);
+  showDrawing(canvas,lesson.id,restored.position);assert.equal(canvas.hidden,false);assert.equal(canvas['aria-label'],diagram.description);
+ }
+ assert.equal(count,5);
 });

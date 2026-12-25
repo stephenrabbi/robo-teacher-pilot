@@ -368,3 +368,24 @@ Added 72 original three-step lesson drafts, two per selected class–subject–t
 Added six original, offline canvas sketches (scales, circles, perpendicular/parallel lines, three separate orthographic views, cube net and circle tangent). Accessible descriptions and worked-example text accompany each diagram. These are conceptual teaching sketches, not fabrication drawings. The sketch is shown only at its associated worked step; an answered interruption hides it and resume restores it with the original board. No paid dependency, model, external image or provider.
 
 QA: 164 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests (186 total) pass. Vite build passes with the existing large avatar bundle warning. Each new term assessment supplies four questions, and every question is tested for right and wrong scoring. Diagram mapping, mocked canvas drawing, accessibility label and restoration tested. Actual browser QA attempted but Chromium launcher lacks /usr/lib/chromium/chromium; browser/Android, real voice and educator validation remain pending. Main/live unchanged.
+
+## Phase 20 — health, arts, home management, nutrition and marketing (25 December 2026)
+
+Added 72 original three-step term lesson drafts and 144 formative questions, one draft and two questions per selected class–subject–term cell. Total catalogue: 696 examples (693 school, three adult), 983 questions and 468 proposed term drafts. All 168 registry slots still contain sample content. 432 of the 504 class–subject–term planning cells now contain at least one term-labelled entry, including the existing JSS Maths worked examples. This measures term presence, not actual syllabus completion. Remaining 72 cells: Nigerian Languages, French and Arabic across six classes, Music and Catering Craft across SS1–SS3.
+
+| Subject | Levels | Drafts | Questions |
+| --- | --- | ---: | ---: |
+| Physical & Health Education | JSS1–JSS3 | 9 | 18 |
+| Cultural & Creative Arts | JSS1–JSS3 | 9 | 18 |
+| Physical Education | SS1–SS3 | 9 | 18 |
+| Health Education | SS1–SS3 | 9 | 18 |
+| Foods & Nutrition | SS1–SS3 | 9 | 18 |
+| Visual Arts | SS1–SS3 | 9 | 18 |
+| Home Management | SS1–SS3 | 9 | 18 |
+| Marketing | SS1–SS3 | 9 | 18 |
+
+[NERDC's 2025 approved offerings notice](https://www.nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf) lists the junior core subjects and separate senior subject choices. Proposed term placements are original and require local educator verification, not official scheme maps. Basic hygiene concepts informed by [WHO safer food principles](https://www.who.int/docs/default-source/food-safety/five-keys-to-safer-food-poster/5keys-en.pdf); health and nutrition lessons are conceptual literacy, not personalised prescriptions, diagnoses, weight advice, exercise plans or medical treatment. Fictional budgets are arithmetic classroom examples, not financial recommendations. No learner data or protected arts/music material. No new paid providers or services.
+
+Five new original offline canvas illustrations use the existing worked-step whiteboard: alternating pattern, size emphasis, grayscale value, bilateral symmetry and one-point perspective. Accessible descriptions, scoped visibility, hiding on answer and restoration on resume tested. Prior six technical drawing diagrams preserved. No practical hazardous procedures or fabrication specifications.
+
+QA: 166 classroom/adapter/assessment JS tests, 17 lab JS tests and five Python tests (188 total) pass. Vite build passes. New term assessment links and correct/incorrect scoring, conversation restoration and drawing state verified through automated tests. Browser test expanded for Visual Arts illustration, board restoration and practice access; Chromium launch still blocked by missing executable. Real browser and Android acceptance, live voice and educator signoff remain pending. Main/live unchanged.
