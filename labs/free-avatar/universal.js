@@ -1,13 +1,18 @@
 import {createLessonConversation} from '../../classroom/lesson-conversation.mjs';
-import {lessons} from './lesson-samples.mjs';
+import {lessons as samples} from './lesson-samples.mjs';
+import {catalogue} from './catalogue.mjs';
 import {createQuestionCapture} from './local-recognition.mjs';
 const $=id=>document.getElementById(id);
-let current=lessons[0],session=createLessonConversation(current),owner=null;
+const query=new URLSearchParams(location.search);
+const chosen=query.get('catalogue')==='1'?catalogue.find(e=>e.lesson.id===query.get('lesson')):null;
+const lessons=chosen?catalogue.filter(e=>e.lesson.level===chosen.lesson.level&&e.subjectId===chosen.subjectId).map(e=>e.lesson):samples;
+let current=chosen?.lesson??lessons[0],session=createLessonConversation(current),owner=null;
 for(const lesson of lessons){
  const option=document.createElement('option');option.value=lesson.id;
  option.textContent=lesson.level+' · '+lesson.subject+' — '+lesson.topic;
  $('lesson').append(option);
 }
+$('lesson').value=current.id;
 const capture=createQuestionCapture({getRecognition:()=>window.SpeechRecognition||window.webkitSpeechRecognition,onStatus:t=>$('recognition-status').textContent=t,onText:t=>{$('question').value=t},onBusy:busy=>{
  $('listen').disabled=busy;$('cancel-listen').disabled=!busy;$('ask').disabled=busy;$('speech-lang').disabled=busy;
 }});

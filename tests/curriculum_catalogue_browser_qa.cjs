@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');const assert=require('node:assert/strict');
+const origin=process.env.ROBO_LAB_ORIGIN||'http://127.0.0.1:8767';
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.ROBO_CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+try{
+ const ctx=await browser.newContext({viewport:{width:390,height:844}}),external=[],errors=[];
+ await ctx.route('**/*',r=>{if(new URL(r.request().url()).origin!==origin){external.push(r.request().url());return r.abort()}return r.continue()});
+ const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(origin+'/labs/free-avatar/dist/curriculum.html');
+ await page.locator('#subject-filter').selectOption('maths');
+ assert.equal(await page.locator('[data-subject=maths] a').count(),15);
+ await page.locator('#level').selectOption('JSS2');await page.locator('#subject-filter').selectOption('maths');
+ assert.equal(await page.locator('[data-subject=maths] a').count(),18);
+ await page.getByRole('link',{name:/Linear Graphs/}).click();assert.match(await page.locator('#scope').textContent(),/JSS2.*Mathematics/);
+ await page.locator('#next').click();const before=await page.locator('#board').textContent(),step=await page.locator('#step-count').textContent();
+ await page.locator('#interrupt').click();await page.locator('#question').fill('Explain this step');await page.locator('#ask').click();await page.locator('#resume').click();
+ assert.equal(await page.locator('#board').textContent(),before);assert.equal(await page.locator('#step-count').textContent(),step);
+ await page.getByRole('link',{name:'Browse the curriculum catalogue'}).click();
+ await page.locator('#level').selectOption('SS2');await page.locator('#subject-filter').selectOption('government');
+ await page.getByRole('link',{name:/Separation of powers/}).click();assert.match(await page.locator('#scope').textContent(),/SS2.*Government/);
+ await page.locator('#interrupt').click();await page.locator('#question').fill('Why separate powers?');await page.locator('#ask').click();assert.match(await page.locator('#question-reply').textContent(),/accountability/);
+ await page.getByRole('link',{name:'Browse the curriculum catalogue'}).click();await page.locator('#level').selectOption('SS3');await page.locator('#subject-filter').selectOption('music');
+ assert.match(await page.locator('[data-subject=music]').textContent(),/content pending/);assert.equal(await page.locator('[data-subject=music] a').count(),0);
+ await page.locator('#level').selectOption('Adult learning (18+)');await page.getByRole('link',{name:/Project scope/}).click();assert.match(await page.locator('#scope').textContent(),/Professional/);
+ assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({curriculumNavigation:true,mathsExistingTopic:true,governmentAnswer:true,pendingContentHonest:true,professionalSeparated:true,externalRequests:0}));
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,2046 @@
+{
+  "schema": 1,
+  "lessons": [
+    {
+      "id": "curriculum-jss1-whole-numbers",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Whole Numbers",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "What is 20 + 71?",
+          "explanation": "Add the ones, then the tens."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "What is 20 + 71?",
+          "explanation": "Add the ones and regroup if needed."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "What is 20 + 71?",
+          "explanation": "Add the tens."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "What is 20 + 71?",
+          "explanation": "Therefore, 20 + 71 = 91."
+        }
+      ],
+      "summary": "Step 1: Add the ones and regroup if needed.\nStep 2: Add the tens.\nTherefore, 20 + 71 = 91.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "What is 20 + 71?",
+          "text": "Step 1: Add the ones and regroup if needed.\nStep 2: Add the tens.\nTherefore, 20 + 71 = 91."
+        }
+      ],
+      "example": "What is 20 + 71?"
+    },
+    {
+      "id": "curriculum-jss1-factors-multiples-lcm-hcf",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Factors, Multiples, LCM & HCF",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the HCF of 4 and 8.",
+          "explanation": "List the factors common to both numbers."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the HCF of 4 and 8.",
+          "explanation": "List the factors of 4 and 8."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the HCF of 4 and 8.",
+          "explanation": "Choose their highest common factor."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the HCF of 4 and 8.",
+          "explanation": "Therefore, the HCF is 4."
+        }
+      ],
+      "summary": "Step 1: List the factors of 4 and 8.\nStep 2: Choose their highest common factor.\nTherefore, the HCF is 4.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the HCF of 4 and 8.",
+          "text": "Step 1: List the factors of 4 and 8.\nStep 2: Choose their highest common factor.\nTherefore, the HCF is 4."
+        }
+      ],
+      "example": "Find the HCF of 4 and 8."
+    },
+    {
+      "id": "curriculum-jss1-fractions",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Fractions",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Calculate 5/12 + 5/12. Give the simplest fraction.",
+          "explanation": "Keep the common denominator and add the numerators."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Calculate 5/12 + 5/12. Give the simplest fraction.",
+          "explanation": "The denominators are both 12."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Calculate 5/12 + 5/12. Give the simplest fraction.",
+          "explanation": "Add the numerators: 5 + 5 = 10, giving 10/12."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Calculate 5/12 + 5/12. Give the simplest fraction.",
+          "explanation": "Divide both parts by 2: (10 ÷ 2)/(12 ÷ 2) = 5/6."
+        },
+        {
+          "title": "Worked solution 4",
+          "board": "Calculate 5/12 + 5/12. Give the simplest fraction.",
+          "explanation": "Therefore, the answer is 5/6."
+        }
+      ],
+      "summary": "Step 1: The denominators are both 12.\nStep 2: Add the numerators: 5 + 5 = 10, giving 10/12.\nStep 3: Divide both parts by 2: (10 ÷ 2)/(12 ÷ 2) = 5/6.\nTherefore, the answer is 5/6.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Calculate 5/12 + 5/12. Give the simplest fraction.",
+          "text": "Step 1: The denominators are both 12.\nStep 2: Add the numerators: 5 + 5 = 10, giving 10/12.\nStep 3: Divide both parts by 2: (10 ÷ 2)/(12 ÷ 2) = 5/6.\nTherefore, the answer is 5/6."
+        }
+      ],
+      "example": "Calculate 5/12 + 5/12. Give the simplest fraction."
+    },
+    {
+      "id": "curriculum-jss1-estimation",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Estimation",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Estimate 59.6 × 2.0 by rounding each number to 1 significant figure.",
+          "explanation": "Round both numbers before multiplying."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Estimate 59.6 × 2.0 by rounding each number to 1 significant figure.",
+          "explanation": "59.6 rounds to 60."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Estimate 59.6 × 2.0 by rounding each number to 1 significant figure.",
+          "explanation": "2.0 rounds to 2."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Estimate 59.6 × 2.0 by rounding each number to 1 significant figure.",
+          "explanation": "Therefore, the estimate is 120."
+        }
+      ],
+      "summary": "Step 1: 59.6 rounds to 60.\nStep 2: 2.0 rounds to 2.\nTherefore, the estimate is 120.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Estimate 59.6 × 2.0 by rounding each number to 1 significant figure.",
+          "text": "Step 1: 59.6 rounds to 60.\nStep 2: 2.0 rounds to 2.\nTherefore, the estimate is 120."
+        }
+      ],
+      "example": "Estimate 59.6 × 2.0 by rounding each number to 1 significant figure."
+    },
+    {
+      "id": "curriculum-jss1-decimals-approximation",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Decimals & Approximation",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Calculate 4.3 + 1.2.",
+          "explanation": "Align the decimal points."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Calculate 4.3 + 1.2.",
+          "explanation": "Align the decimal points. Add the tenths: 3 + 2 = 5 tenths."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Calculate 4.3 + 1.2.",
+          "explanation": "Add the whole numbers: 4 + 1 = 5."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Calculate 4.3 + 1.2.",
+          "explanation": "Therefore, the answer is 5.5."
+        }
+      ],
+      "summary": "Step 1: Align the decimal points. Add the tenths: 3 + 2 = 5 tenths.\nStep 2: Add the whole numbers: 4 + 1 = 5.\nTherefore, the answer is 5.5.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Calculate 4.3 + 1.2.",
+          "text": "Step 1: Align the decimal points. Add the tenths: 3 + 2 = 5 tenths.\nStep 2: Add the whole numbers: 4 + 1 = 5.\nTherefore, the answer is 5.5."
+        }
+      ],
+      "example": "Calculate 4.3 + 1.2."
+    },
+    {
+      "id": "curriculum-jss1-number-bases-binary",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Number Bases (Binary)",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Write 13 in base two.",
+          "explanation": "Divide repeatedly by 2 and read the remainders upwards."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Write 13 in base two.",
+          "explanation": "Divide by 2 and record each remainder: 13 ÷ 2 = 6 remainder 1; 6 ÷ 2 = 3 remainder 0; 3 ÷ 2 = 1 remainder 1; 1 ÷ 2 = 0 remainder 1."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Write 13 in base two.",
+          "explanation": "Read the remainders from the last division to the first: 1101."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Write 13 in base two.",
+          "explanation": "Therefore, 13₁₀ = 1101₂."
+        }
+      ],
+      "summary": "Step 1: Divide by 2 and record each remainder: 13 ÷ 2 = 6 remainder 1; 6 ÷ 2 = 3 remainder 0; 3 ÷ 2 = 1 remainder 1; 1 ÷ 2 = 0 remainder 1.\nStep 2: Read the remainders from the last division to the first: 1101.\nTherefore, 13₁₀ = 1101₂.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Write 13 in base two.",
+          "text": "Step 1: Divide by 2 and record each remainder: 13 ÷ 2 = 6 remainder 1; 6 ÷ 2 = 3 remainder 0; 3 ÷ 2 = 1 remainder 1; 1 ÷ 2 = 0 remainder 1.\nStep 2: Read the remainders from the last division to the first: 1101.\nTherefore, 13₁₀ = 1101₂."
+        }
+      ],
+      "example": "Write 13 in base two."
+    },
+    {
+      "id": "curriculum-jss1-positive-negative-integers",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Positive & Negative Integers",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Calculate -15 + 13.",
+          "explanation": "Move right for the positive number."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Calculate -15 + 13.",
+          "explanation": "Start at -15 on a number line."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Calculate -15 + 13.",
+          "explanation": "Move 13 places right."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Calculate -15 + 13.",
+          "explanation": "Therefore, the answer is -2."
+        }
+      ],
+      "summary": "Step 1: Start at -15 on a number line.\nStep 2: Move 13 places right.\nTherefore, the answer is -2.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Calculate -15 + 13.",
+          "text": "Step 1: Start at -15 on a number line.\nStep 2: Move 13 places right.\nTherefore, the answer is -2."
+        }
+      ],
+      "example": "Calculate -15 + 13."
+    },
+    {
+      "id": "curriculum-jss1-introductory-algebra",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Introductory Algebra",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the value of 8x + 7 when x = 5.",
+          "explanation": "Substitute the given value for x."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the value of 8x + 7 when x = 5.",
+          "explanation": "Substitute x = 5: 8(5) + 7."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the value of 8x + 7 when x = 5.",
+          "explanation": "Multiply, then add: 40 + 7 = 47."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the value of 8x + 7 when x = 5.",
+          "explanation": "Therefore, the answer is 47."
+        }
+      ],
+      "summary": "Step 1: Substitute x = 5: 8(5) + 7.\nStep 2: Multiply, then add: 40 + 7 = 47.\nTherefore, the answer is 47.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the value of 8x + 7 when x = 5.",
+          "text": "Step 1: Substitute x = 5: 8(5) + 7.\nStep 2: Multiply, then add: 40 + 7 = 47.\nTherefore, the answer is 47."
+        }
+      ],
+      "example": "Find the value of 8x + 7 when x = 5."
+    },
+    {
+      "id": "curriculum-jss1-simple-equations",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Simple Equations",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Solve x + 3 = 10.",
+          "explanation": "Subtract 3 from both sides."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Solve x + 3 = 10.",
+          "explanation": "Subtract 3 from both sides: x = 10 - 3 = 7."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Solve x + 3 = 10.",
+          "explanation": "Check by substituting x = 7: 7 + 3 = 10."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Solve x + 3 = 10.",
+          "explanation": "Both sides are equal, so x = 7."
+        }
+      ],
+      "summary": "Step 1: Subtract 3 from both sides: x = 10 - 3 = 7.\nStep 2: Check by substituting x = 7: 7 + 3 = 10.\nBoth sides are equal, so x = 7.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Solve x + 3 = 10.",
+          "text": "Step 1: Subtract 3 from both sides: x = 10 - 3 = 7.\nStep 2: Check by substituting x = 7: 7 + 3 = 10.\nBoth sides are equal, so x = 7."
+        }
+      ],
+      "example": "Solve x + 3 = 10."
+    },
+    {
+      "id": "curriculum-jss1-plane-shapes-mensuration",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Plane Shapes & Mensuration",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the perimeter of a rectangle 7 cm long and 3 cm wide.",
+          "explanation": "Use 2(length + width)."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the perimeter of a rectangle 7 cm long and 3 cm wide.",
+          "explanation": "7 + 3 = 10."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the perimeter of a rectangle 7 cm long and 3 cm wide.",
+          "explanation": "2 × 10 = 20."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the perimeter of a rectangle 7 cm long and 3 cm wide.",
+          "explanation": "Therefore, the perimeter is 20 cm."
+        }
+      ],
+      "summary": "Step 1: 7 + 3 = 10.\nStep 2: 2 × 10 = 20.\nTherefore, the perimeter is 20 cm.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the perimeter of a rectangle 7 cm long and 3 cm wide.",
+          "text": "Step 1: 7 + 3 = 10.\nStep 2: 2 × 10 = 20.\nTherefore, the perimeter is 20 cm."
+        }
+      ],
+      "example": "Find the perimeter of a rectangle 7 cm long and 3 cm wide."
+    },
+    {
+      "id": "curriculum-jss1-3d-shapes-volume",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "3D Shapes & Volume",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the volume of a cuboid 13 cm by 2 cm by 5 cm.",
+          "explanation": "Use length × width × height."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the volume of a cuboid 13 cm by 2 cm by 5 cm.",
+          "explanation": "Volume = 13 × 2 × 5."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the volume of a cuboid 13 cm by 2 cm by 5 cm.",
+          "explanation": "Multiply the dimensions to get 130."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the volume of a cuboid 13 cm by 2 cm by 5 cm.",
+          "explanation": "Therefore, the volume is 130 cm³."
+        }
+      ],
+      "summary": "Step 1: Volume = 13 × 2 × 5.\nStep 2: Multiply the dimensions to get 130.\nTherefore, the volume is 130 cm³.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the volume of a cuboid 13 cm by 2 cm by 5 cm.",
+          "text": "Step 1: Volume = 13 × 2 × 5.\nStep 2: Multiply the dimensions to get 130.\nTherefore, the volume is 130 cm³."
+        }
+      ],
+      "example": "Find the volume of a cuboid 13 cm by 2 cm by 5 cm."
+    },
+    {
+      "id": "curriculum-jss1-angles-construction",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Angles & Construction",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Two angles on a straight line are 66° and x°. Find x.",
+          "explanation": "Angles on a straight line add to 180°."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Two angles on a straight line are 66° and x°. Find x.",
+          "explanation": "x + 66 = 180°."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Two angles on a straight line are 66° and x°. Find x.",
+          "explanation": "x = 180° - 66° = 114°."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Two angles on a straight line are 66° and x°. Find x.",
+          "explanation": "Therefore, x = 114°."
+        }
+      ],
+      "summary": "Step 1: x + 66 = 180°.\nStep 2: x = 180° - 66° = 114°.\nTherefore, x = 114°.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Two angles on a straight line are 66° and x°. Find x.",
+          "text": "Step 1: x + 66 = 180°.\nStep 2: x = 180° - 66° = 114°.\nTherefore, x = 114°."
+        }
+      ],
+      "example": "Two angles on a straight line are 66° and x°. Find x."
+    },
+    {
+      "id": "curriculum-jss1-data-presentation",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Data Presentation",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "Multiply the number of symbols by the key value."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "One symbol represents 6 learners."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "6 × 6 = 36."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "Therefore, the pictogram represents 36 learners."
+        }
+      ],
+      "summary": "Step 1: One symbol represents 6 learners.\nStep 2: 6 × 6 = 36.\nTherefore, the pictogram represents 36 learners.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "text": "Step 1: One symbol represents 6 learners.\nStep 2: 6 × 6 = 36.\nTherefore, the pictogram represents 36 learners."
+        }
+      ],
+      "example": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?"
+    },
+    {
+      "id": "curriculum-jss1-mean-median-mode",
+      "product": "school",
+      "level": "JSS1",
+      "subject": "Mathematics",
+      "topic": "Mean, Median & Mode",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the mean of 14, 17 and 20.",
+          "explanation": "Add the numbers and divide by 3."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the mean of 14, 17 and 20.",
+          "explanation": "Their sum is 51."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the mean of 14, 17 and 20.",
+          "explanation": "51 ÷ 3 = 17."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the mean of 14, 17 and 20.",
+          "explanation": "Therefore, the mean is 17."
+        }
+      ],
+      "summary": "Step 1: Their sum is 51.\nStep 2: 51 ÷ 3 = 17.\nTherefore, the mean is 17.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the mean of 14, 17 and 20.",
+          "text": "Step 1: Their sum is 51.\nStep 2: 51 ÷ 3 = 17.\nTherefore, the mean is 17."
+        }
+      ],
+      "example": "Find the mean of 14, 17 and 20."
+    },
+    {
+      "id": "curriculum-jss2-standard-form",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Standard Form",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Write 690,000 in standard form.",
+          "explanation": "Move the decimal point until the first number is between 1 and 10."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Write 690,000 in standard form.",
+          "explanation": "Move the decimal point 5 places left."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Write 690,000 in standard form.",
+          "explanation": "This gives 6.9 × 10^5."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Write 690,000 in standard form.",
+          "explanation": "Therefore, the answer is 6.9 × 10^5."
+        }
+      ],
+      "summary": "Step 1: Move the decimal point 5 places left.\nStep 2: This gives 6.9 × 10^5.\nTherefore, the answer is 6.9 × 10^5.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Write 690,000 in standard form.",
+          "text": "Step 1: Move the decimal point 5 places left.\nStep 2: This gives 6.9 × 10^5.\nTherefore, the answer is 6.9 × 10^5."
+        }
+      ],
+      "example": "Write 690,000 in standard form."
+    },
+    {
+      "id": "curriculum-jss2-prime-factors-squares-roots",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Prime Factors, Squares & Roots",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the HCF of 15 and 6.",
+          "explanation": "List the factors common to both numbers."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the HCF of 15 and 6.",
+          "explanation": "List the factors of 15 and 6."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the HCF of 15 and 6.",
+          "explanation": "Choose their highest common factor."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the HCF of 15 and 6.",
+          "explanation": "Therefore, the HCF is 3."
+        }
+      ],
+      "summary": "Step 1: List the factors of 15 and 6.\nStep 2: Choose their highest common factor.\nTherefore, the HCF is 3.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the HCF of 15 and 6.",
+          "text": "Step 1: List the factors of 15 and 6.\nStep 2: Choose their highest common factor.\nTherefore, the HCF is 3."
+        }
+      ],
+      "example": "Find the HCF of 15 and 6."
+    },
+    {
+      "id": "curriculum-jss2-fractions-ratios-decimals-percentages",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Fractions, Ratios, Decimals & Percentages",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "What is 10% of 60?",
+          "explanation": "Write the percentage over 100, then multiply."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "What is 10% of 60?",
+          "explanation": "10% = 10/100."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "What is 10% of 60?",
+          "explanation": "10/100 × 60 = 6."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "What is 10% of 60?",
+          "explanation": "Therefore, the answer is 6."
+        }
+      ],
+      "summary": "Step 1: 10% = 10/100.\nStep 2: 10/100 × 60 = 6.\nTherefore, the answer is 6.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "What is 10% of 60?",
+          "text": "Step 1: 10% = 10/100.\nStep 2: 10/100 × 60 = 6.\nTherefore, the answer is 6."
+        }
+      ],
+      "example": "What is 10% of 60?"
+    },
+    {
+      "id": "curriculum-jss2-commercial-arithmetic",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Commercial Arithmetic",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "An item costs ₦1,500 and sells for ₦1,900. Find the profit.",
+          "explanation": "Subtract cost price from selling price."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "An item costs ₦1,500 and sells for ₦1,900. Find the profit.",
+          "explanation": "Profit = selling price - cost price."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "An item costs ₦1,500 and sells for ₦1,900. Find the profit.",
+          "explanation": "₦1,900 - ₦1,500 = ₦400."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "An item costs ₦1,500 and sells for ₦1,900. Find the profit.",
+          "explanation": "Therefore, the profit is ₦400."
+        }
+      ],
+      "summary": "Step 1: Profit = selling price - cost price.\nStep 2: ₦1,900 - ₦1,500 = ₦400.\nTherefore, the profit is ₦400.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "An item costs ₦1,500 and sells for ₦1,900. Find the profit.",
+          "text": "Step 1: Profit = selling price - cost price.\nStep 2: ₦1,900 - ₦1,500 = ₦400.\nTherefore, the profit is ₦400."
+        }
+      ],
+      "example": "An item costs ₦1,500 and sells for ₦1,900. Find the profit."
+    },
+    {
+      "id": "curriculum-jss2-approximation",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Approximation",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Round 11.063 to 2 decimal places.",
+          "explanation": "Check the third decimal digit."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Round 11.063 to 2 decimal places.",
+          "explanation": "Look at the third decimal digit in 11.063."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Round 11.063 to 2 decimal places.",
+          "explanation": "Round the second decimal digit correctly."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Round 11.063 to 2 decimal places.",
+          "explanation": "Therefore, the answer is 11.06."
+        }
+      ],
+      "summary": "Step 1: Look at the third decimal digit in 11.063.\nStep 2: Round the second decimal digit correctly.\nTherefore, the answer is 11.06.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Round 11.063 to 2 decimal places.",
+          "text": "Step 1: Look at the third decimal digit in 11.063.\nStep 2: Round the second decimal digit correctly.\nTherefore, the answer is 11.06."
+        }
+      ],
+      "example": "Round 11.063 to 2 decimal places."
+    },
+    {
+      "id": "curriculum-jss2-directed-numbers",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Directed Numbers",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Calculate -2 + 20.",
+          "explanation": "Move right for the positive number."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Calculate -2 + 20.",
+          "explanation": "Start at -2 on a number line."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Calculate -2 + 20.",
+          "explanation": "Move 20 places right."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Calculate -2 + 20.",
+          "explanation": "Therefore, the answer is 18."
+        }
+      ],
+      "summary": "Step 1: Start at -2 on a number line.\nStep 2: Move 20 places right.\nTherefore, the answer is 18.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Calculate -2 + 20.",
+          "text": "Step 1: Start at -2 on a number line.\nStep 2: Move 20 places right.\nTherefore, the answer is 18."
+        }
+      ],
+      "example": "Calculate -2 + 20."
+    },
+    {
+      "id": "curriculum-jss2-algebraic-expressions-factorisation",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Algebraic Expressions & Factorisation",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the value of 6x + 4 when x = 2.",
+          "explanation": "Substitute the given value for x."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the value of 6x + 4 when x = 2.",
+          "explanation": "Substitute x = 2: 6(2) + 4."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the value of 6x + 4 when x = 2.",
+          "explanation": "Multiply, then add: 12 + 4 = 16."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the value of 6x + 4 when x = 2.",
+          "explanation": "Therefore, the answer is 16."
+        }
+      ],
+      "summary": "Step 1: Substitute x = 2: 6(2) + 4.\nStep 2: Multiply, then add: 12 + 4 = 16.\nTherefore, the answer is 16.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the value of 6x + 4 when x = 2.",
+          "text": "Step 1: Substitute x = 2: 6(2) + 4.\nStep 2: Multiply, then add: 12 + 4 = 16.\nTherefore, the answer is 16."
+        }
+      ],
+      "example": "Find the value of 6x + 4 when x = 2."
+    },
+    {
+      "id": "curriculum-jss2-algebraic-fractions",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Algebraic Fractions",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Simplify (6x)/(16x), where x is not zero.",
+          "explanation": "Cancel the common nonzero factor x, then reduce the fraction."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Simplify (6x)/(16x), where x is not zero.",
+          "explanation": "Cancel x because x is not zero. This leaves 6/16."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Simplify (6x)/(16x), where x is not zero.",
+          "explanation": "Reduce the fraction. Therefore, the answer is 3/8."
+        }
+      ],
+      "summary": "Step 1: Cancel x because x is not zero. This leaves 6/16.\nStep 2: Reduce the fraction. Therefore, the answer is 3/8.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Simplify (6x)/(16x), where x is not zero.",
+          "text": "Step 1: Cancel x because x is not zero. This leaves 6/16.\nStep 2: Reduce the fraction. Therefore, the answer is 3/8."
+        }
+      ],
+      "example": "Simplify (6x)/(16x), where x is not zero."
+    },
+    {
+      "id": "curriculum-jss2-simple-equations",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Simple Equations",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Solve x + 11 = 13.",
+          "explanation": "Subtract 11 from both sides."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Solve x + 11 = 13.",
+          "explanation": "Subtract 11 from both sides: x = 13 - 11 = 2."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Solve x + 11 = 13.",
+          "explanation": "Check by substituting x = 2: 2 + 11 = 13."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Solve x + 11 = 13.",
+          "explanation": "Both sides are equal, so x = 2."
+        }
+      ],
+      "summary": "Step 1: Subtract 11 from both sides: x = 13 - 11 = 2.\nStep 2: Check by substituting x = 2: 2 + 11 = 13.\nBoth sides are equal, so x = 2.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Solve x + 11 = 13.",
+          "text": "Step 1: Subtract 11 from both sides: x = 13 - 11 = 2.\nStep 2: Check by substituting x = 2: 2 + 11 = 13.\nBoth sides are equal, so x = 2."
+        }
+      ],
+      "example": "Solve x + 11 = 13."
+    },
+    {
+      "id": "curriculum-jss2-linear-inequalities",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Linear Inequalities",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Solve x + 6 < 19. What is the greatest whole-number value of x?",
+          "explanation": "Subtract 6 from both sides."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Solve x + 6 < 19. What is the greatest whole-number value of x?",
+          "explanation": "x < 13."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Solve x + 6 < 19. What is the greatest whole-number value of x?",
+          "explanation": "The greatest whole number below 13 is 12."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Solve x + 6 < 19. What is the greatest whole-number value of x?",
+          "explanation": "Therefore, the answer is 12."
+        }
+      ],
+      "summary": "Step 1: x < 13.\nStep 2: The greatest whole number below 13 is 12.\nTherefore, the answer is 12.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Solve x + 6 < 19. What is the greatest whole-number value of x?",
+          "text": "Step 1: x < 13.\nStep 2: The greatest whole number below 13 is 12.\nTherefore, the answer is 12."
+        }
+      ],
+      "example": "Solve x + 6 < 19. What is the greatest whole-number value of x?"
+    },
+    {
+      "id": "curriculum-jss2-linear-graphs",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Linear Graphs",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "For y = 2x + 2, find y when x = 4.",
+          "explanation": "Substitute the value of x."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "For y = 2x + 2, find y when x = 4.",
+          "explanation": "Substitute x = 4."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "For y = 2x + 2, find y when x = 4.",
+          "explanation": "y = 2(4) + 2 = 10."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "For y = 2x + 2, find y when x = 4.",
+          "explanation": "Therefore, y = 10."
+        }
+      ],
+      "summary": "Step 1: Substitute x = 4.\nStep 2: y = 2(4) + 2 = 10.\nTherefore, y = 10.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "For y = 2x + 2, find y when x = 4.",
+          "text": "Step 1: Substitute x = 4.\nStep 2: y = 2(4) + 2 = 10.\nTherefore, y = 10."
+        }
+      ],
+      "example": "For y = 2x + 2, find y when x = 4."
+    },
+    {
+      "id": "curriculum-jss2-plane-shapes-scale-drawing",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Plane Shapes & Scale Drawing",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the perimeter of a rectangle 5 cm long and 4 cm wide.",
+          "explanation": "Use 2(length + width)."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the perimeter of a rectangle 5 cm long and 4 cm wide.",
+          "explanation": "5 + 4 = 9."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the perimeter of a rectangle 5 cm long and 4 cm wide.",
+          "explanation": "2 × 9 = 18."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the perimeter of a rectangle 5 cm long and 4 cm wide.",
+          "explanation": "Therefore, the perimeter is 18 cm."
+        }
+      ],
+      "summary": "Step 1: 5 + 4 = 9.\nStep 2: 2 × 9 = 18.\nTherefore, the perimeter is 18 cm.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the perimeter of a rectangle 5 cm long and 4 cm wide.",
+          "text": "Step 1: 5 + 4 = 9.\nStep 2: 2 × 9 = 18.\nTherefore, the perimeter is 18 cm."
+        }
+      ],
+      "example": "Find the perimeter of a rectangle 5 cm long and 4 cm wide."
+    },
+    {
+      "id": "curriculum-jss2-angles-polygons",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Angles & Polygons",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Two angles on a straight line are 152° and x°. Find x.",
+          "explanation": "Angles on a straight line add to 180°."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Two angles on a straight line are 152° and x°. Find x.",
+          "explanation": "x + 152 = 180°."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Two angles on a straight line are 152° and x°. Find x.",
+          "explanation": "x = 180° - 152° = 28°."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Two angles on a straight line are 152° and x°. Find x.",
+          "explanation": "Therefore, x = 28°."
+        }
+      ],
+      "summary": "Step 1: x + 152 = 180°.\nStep 2: x = 180° - 152° = 28°.\nTherefore, x = 28°.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Two angles on a straight line are 152° and x°. Find x.",
+          "text": "Step 1: x + 152 = 180°.\nStep 2: x = 180° - 152° = 28°.\nTherefore, x = 28°."
+        }
+      ],
+      "example": "Two angles on a straight line are 152° and x°. Find x."
+    },
+    {
+      "id": "curriculum-jss2-elevation-depression",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Elevation & Depression",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "From a point 4 m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.",
+          "explanation": "At 45°, tan 45° = opposite/adjacent = 1."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "From a point 4 m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.",
+          "explanation": "tan 45° = height ÷ 4."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "From a point 4 m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.",
+          "explanation": "1 = height ÷ 4."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "From a point 4 m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.",
+          "explanation": "Therefore, the pole is 4 m high."
+        }
+      ],
+      "summary": "Step 1: tan 45° = height ÷ 4.\nStep 2: 1 = height ÷ 4.\nTherefore, the pole is 4 m high.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "From a point 4 m from the foot of a pole, the angle of elevation is 45°. Find the pole's height.",
+          "text": "Step 1: tan 45° = height ÷ 4.\nStep 2: 1 = height ÷ 4.\nTherefore, the pole is 4 m high."
+        }
+      ],
+      "example": "From a point 4 m from the foot of a pole, the angle of elevation is 45°. Find the pole's height."
+    },
+    {
+      "id": "curriculum-jss2-bearings-distances",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Bearings & Distances",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "A learner faces bearing 170° and turns 90° clockwise. What is the new bearing?",
+          "explanation": "Add the clockwise turn and reduce values above 360°."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "A learner faces bearing 170° and turns 90° clockwise. What is the new bearing?",
+          "explanation": "Add: 170° + 90° = 260°."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "A learner faces bearing 170° and turns 90° clockwise. What is the new bearing?",
+          "explanation": "Express the result as a three-figure bearing."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "A learner faces bearing 170° and turns 90° clockwise. What is the new bearing?",
+          "explanation": "Therefore, the new bearing is 260°."
+        }
+      ],
+      "summary": "Step 1: Add: 170° + 90° = 260°.\nStep 2: Express the result as a three-figure bearing.\nTherefore, the new bearing is 260°.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "A learner faces bearing 170° and turns 90° clockwise. What is the new bearing?",
+          "text": "Step 1: Add: 170° + 90° = 260°.\nStep 2: Express the result as a three-figure bearing.\nTherefore, the new bearing is 260°."
+        }
+      ],
+      "example": "A learner faces bearing 170° and turns 90° clockwise. What is the new bearing?"
+    },
+    {
+      "id": "curriculum-jss2-pythagoras-mensuration",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Pythagoras & Mensuration",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "A right-angled triangle has shorter sides 100 cm and 240 cm. Find the hypotenuse.",
+          "explanation": "Use c² = a² + b²."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "A right-angled triangle has shorter sides 100 cm and 240 cm. Find the hypotenuse.",
+          "explanation": "c² = 100² + 240² = 67600."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "A right-angled triangle has shorter sides 100 cm and 240 cm. Find the hypotenuse.",
+          "explanation": "c = √67600."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "A right-angled triangle has shorter sides 100 cm and 240 cm. Find the hypotenuse.",
+          "explanation": "Therefore, the hypotenuse is 260 cm."
+        }
+      ],
+      "summary": "Step 1: c² = 100² + 240² = 67600.\nStep 2: c = √67600.\nTherefore, the hypotenuse is 260 cm.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "A right-angled triangle has shorter sides 100 cm and 240 cm. Find the hypotenuse.",
+          "text": "Step 1: c² = 100² + 240² = 67600.\nStep 2: c = √67600.\nTherefore, the hypotenuse is 260 cm."
+        }
+      ],
+      "example": "A right-angled triangle has shorter sides 100 cm and 240 cm. Find the hypotenuse."
+    },
+    {
+      "id": "curriculum-jss2-statistics-data-presentation",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Statistics & Data Presentation",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "Multiply the number of symbols by the key value."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "One symbol represents 6 learners."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "6 × 6 = 36."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "explanation": "Therefore, the pictogram represents 36 learners."
+        }
+      ],
+      "summary": "Step 1: One symbol represents 6 learners.\nStep 2: 6 × 6 = 36.\nTherefore, the pictogram represents 36 learners.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?",
+          "text": "Step 1: One symbol represents 6 learners.\nStep 2: 6 × 6 = 36.\nTherefore, the pictogram represents 36 learners."
+        }
+      ],
+      "example": "A pictogram uses one symbol for 6 learners. How many learners do 6 symbols represent?"
+    },
+    {
+      "id": "curriculum-jss2-probability",
+      "product": "school",
+      "level": "JSS2",
+      "subject": "Mathematics",
+      "topic": "Probability",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "A bag contains 5 red and 9 blue counters. Find the probability of selecting red.",
+          "explanation": "Use favourable outcomes divided by total outcomes."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "A bag contains 5 red and 9 blue counters. Find the probability of selecting red.",
+          "explanation": "Total counters = 5 + 9 = 14."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "A bag contains 5 red and 9 blue counters. Find the probability of selecting red.",
+          "explanation": "P(red) = 5/14."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "A bag contains 5 red and 9 blue counters. Find the probability of selecting red.",
+          "explanation": "Simplify. Therefore, the answer is 5/14."
+        }
+      ],
+      "summary": "Step 1: Total counters = 5 + 9 = 14.\nStep 2: P(red) = 5/14.\nStep 3: Simplify. Therefore, the answer is 5/14.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "A bag contains 5 red and 9 blue counters. Find the probability of selecting red.",
+          "text": "Step 1: Total counters = 5 + 9 = 14.\nStep 2: P(red) = 5/14.\nStep 3: Simplify. Therefore, the answer is 5/14."
+        }
+      ],
+      "example": "A bag contains 5 red and 9 blue counters. Find the probability of selecting red."
+    },
+    {
+      "id": "curriculum-jss3-number-bases",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Number Bases",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Write 12 in base two.",
+          "explanation": "Divide repeatedly by 2 and read the remainders upwards."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Write 12 in base two.",
+          "explanation": "Divide by 2 and record each remainder: 12 ÷ 2 = 6 remainder 0; 6 ÷ 2 = 3 remainder 0; 3 ÷ 2 = 1 remainder 1; 1 ÷ 2 = 0 remainder 1."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Write 12 in base two.",
+          "explanation": "Read the remainders from the last division to the first: 1100."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Write 12 in base two.",
+          "explanation": "Therefore, 12₁₀ = 1100₂."
+        }
+      ],
+      "summary": "Step 1: Divide by 2 and record each remainder: 12 ÷ 2 = 6 remainder 0; 6 ÷ 2 = 3 remainder 0; 3 ÷ 2 = 1 remainder 1; 1 ÷ 2 = 0 remainder 1.\nStep 2: Read the remainders from the last division to the first: 1100.\nTherefore, 12₁₀ = 1100₂.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Write 12 in base two.",
+          "text": "Step 1: Divide by 2 and record each remainder: 12 ÷ 2 = 6 remainder 0; 6 ÷ 2 = 3 remainder 0; 3 ÷ 2 = 1 remainder 1; 1 ÷ 2 = 0 remainder 1.\nStep 2: Read the remainders from the last division to the first: 1100.\nTherefore, 12₁₀ = 1100₂."
+        }
+      ],
+      "example": "Write 12 in base two."
+    },
+    {
+      "id": "curriculum-jss3-rational-irrational-numbers",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Rational & Irrational Numbers",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Is √51 rational or irrational?",
+          "explanation": "A square root of a whole number is rational only when the number is a perfect square."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Is √51 rational or irrational?",
+          "explanation": "51 is not a perfect square."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Is √51 rational or irrational?",
+          "explanation": "Its square root cannot be written as a terminating or recurring fraction."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Is √51 rational or irrational?",
+          "explanation": "Therefore, √51 is irrational."
+        }
+      ],
+      "summary": "Step 1: 51 is not a perfect square.\nStep 2: Its square root cannot be written as a terminating or recurring fraction.\nTherefore, √51 is irrational.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Is √51 rational or irrational?",
+          "text": "Step 1: 51 is not a perfect square.\nStep 2: Its square root cannot be written as a terminating or recurring fraction.\nTherefore, √51 is irrational."
+        }
+      ],
+      "example": "Is √51 rational or irrational?"
+    },
+    {
+      "id": "curriculum-jss3-ratio-proportion-variation",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Ratio, Proportion & Variation",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "y varies directly as x. If y = 3 when x = 6, find y when x = 15.",
+          "explanation": "For direct variation, y/x is constant."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "y varies directly as x. If y = 3 when x = 6, find y when x = 15.",
+          "explanation": "k = y/x = 3/6."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "y varies directly as x. If y = 3 when x = 6, find y when x = 15.",
+          "explanation": "y = kx = 3/6 × 15."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "y varies directly as x. If y = 3 when x = 6, find y when x = 15.",
+          "explanation": "Therefore, y = 15/2."
+        }
+      ],
+      "summary": "Step 1: k = y/x = 3/6.\nStep 2: y = kx = 3/6 × 15.\nTherefore, y = 15/2.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "y varies directly as x. If y = 3 when x = 6, find y when x = 15.",
+          "text": "Step 1: k = y/x = 3/6.\nStep 2: y = kx = 3/6 × 15.\nTherefore, y = 15/2."
+        }
+      ],
+      "example": "y varies directly as x. If y = 3 when x = 6, find y when x = 15."
+    },
+    {
+      "id": "curriculum-jss3-approximation",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Approximation",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Round 21.013 to 2 decimal places.",
+          "explanation": "Check the third decimal digit."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Round 21.013 to 2 decimal places.",
+          "explanation": "Look at the third decimal digit in 21.013."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Round 21.013 to 2 decimal places.",
+          "explanation": "Round the second decimal digit correctly."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Round 21.013 to 2 decimal places.",
+          "explanation": "Therefore, the answer is 21.01."
+        }
+      ],
+      "summary": "Step 1: Look at the third decimal digit in 21.013.\nStep 2: Round the second decimal digit correctly.\nTherefore, the answer is 21.01.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Round 21.013 to 2 decimal places.",
+          "text": "Step 1: Look at the third decimal digit in 21.013.\nStep 2: Round the second decimal digit correctly.\nTherefore, the answer is 21.01."
+        }
+      ],
+      "example": "Round 21.013 to 2 decimal places."
+    },
+    {
+      "id": "curriculum-jss3-factorisation-quadratic-expressions",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Factorisation & Quadratic Expressions",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Factorise x² + 15x + 50.",
+          "explanation": "Find two numbers whose sum is the x coefficient and product is the constant."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Factorise x² + 15x + 50.",
+          "explanation": "5 + 10 = 15 and 5 × 10 = 50."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Factorise x² + 15x + 50.",
+          "explanation": "Use these in two brackets."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Factorise x² + 15x + 50.",
+          "explanation": "Therefore, the factorisation is (x + 5)(x + 10)."
+        }
+      ],
+      "summary": "Step 1: 5 + 10 = 15 and 5 × 10 = 50.\nStep 2: Use these in two brackets.\nTherefore, the factorisation is (x + 5)(x + 10).",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Factorise x² + 15x + 50.",
+          "text": "Step 1: 5 + 10 = 15 and 5 × 10 = 50.\nStep 2: Use these in two brackets.\nTherefore, the factorisation is (x + 5)(x + 10)."
+        }
+      ],
+      "example": "Factorise x² + 15x + 50."
+    },
+    {
+      "id": "curriculum-jss3-formulae-change-of-subject",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Formulae & Change of Subject",
+      "term": "First Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15.",
+          "explanation": "Divide by 2, then subtract w."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15.",
+          "explanation": "P/2 = l + w, so l = P/2 - w."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15.",
+          "explanation": "l = 48/2 - 15 = 24 - 15 = 9."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15.",
+          "explanation": "Check in the original formula: P = 2(9 + 15) = 2 × 24 = 48. This matches the given perimeter."
+        },
+        {
+          "title": "Worked solution 4",
+          "board": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15.",
+          "explanation": "Therefore, l = 9."
+        }
+      ],
+      "summary": "Step 1: P/2 = l + w, so l = P/2 - w.\nStep 2: l = 48/2 - 15 = 24 - 15 = 9.\nStep 3: Check in the original formula: P = 2(9 + 15) = 2 × 24 = 48. This matches the given perimeter.\nTherefore, l = 9.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15.",
+          "text": "Step 1: P/2 = l + w, so l = P/2 - w.\nStep 2: l = 48/2 - 15 = 24 - 15 = 9.\nStep 3: Check in the original formula: P = 2(9 + 15) = 2 × 24 = 48. This matches the given perimeter.\nTherefore, l = 9."
+        }
+      ],
+      "example": "Make l the subject of P = 2(l + w), then find l when P = 48 and w = 15."
+    },
+    {
+      "id": "curriculum-jss3-equations-involving-fractions",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Equations Involving Fractions",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Solve x/9 + 7 = 21.",
+          "explanation": "Subtract 7, then multiply by 9."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Solve x/9 + 7 = 21.",
+          "explanation": "x/9 = 21 - 7 = 14."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Solve x/9 + 7 = 21.",
+          "explanation": "Multiply both sides by 9."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Solve x/9 + 7 = 21.",
+          "explanation": "Therefore, x = 126."
+        }
+      ],
+      "summary": "Step 1: x/9 = 21 - 7 = 14.\nStep 2: Multiply both sides by 9.\nTherefore, x = 126.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Solve x/9 + 7 = 21.",
+          "text": "Step 1: x/9 = 21 - 7 = 14.\nStep 2: Multiply both sides by 9.\nTherefore, x = 126."
+        }
+      ],
+      "example": "Solve x/9 + 7 = 21."
+    },
+    {
+      "id": "curriculum-jss3-simultaneous-equations",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Simultaneous Equations",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Add the equations to eliminate y."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Label the equations: (1) x + y = 17; (2) x - y = 3."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Add (1) and (2): (x + x) + (y - y) = 17 + (3), so 2x = 20."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Divide by 2: x = 20 ÷ 2 = 10."
+        },
+        {
+          "title": "Worked solution 4",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Substitute into (1): 10 + y = 17; y = 17 - 10 = 7."
+        },
+        {
+          "title": "Worked solution 5",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Check (1): 10 + 7 = 17. Check (2): 10 - 7 = 3."
+        },
+        {
+          "title": "Worked solution 6",
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "explanation": "Both equations hold; therefore, x = 10, y = 7."
+        }
+      ],
+      "summary": "Step 1: Label the equations: (1) x + y = 17; (2) x - y = 3.\nStep 2: Add (1) and (2): (x + x) + (y - y) = 17 + (3), so 2x = 20.\nStep 3: Divide by 2: x = 20 ÷ 2 = 10.\nStep 4: Substitute into (1): 10 + y = 17; y = 17 - 10 = 7.\nStep 5: Check (1): 10 + 7 = 17. Check (2): 10 - 7 = 3.\nBoth equations hold; therefore, x = 10, y = 7.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Solve x + y = 17 and x - y = 3.",
+          "text": "Step 1: Label the equations: (1) x + y = 17; (2) x - y = 3.\nStep 2: Add (1) and (2): (x + x) + (y - y) = 17 + (3), so 2x = 20.\nStep 3: Divide by 2: x = 20 ÷ 2 = 10.\nStep 4: Substitute into (1): 10 + y = 17; y = 17 - 10 = 7.\nStep 5: Check (1): 10 + 7 = 17. Check (2): 10 - 7 = 3.\nBoth equations hold; therefore, x = 10, y = 7."
+        }
+      ],
+      "example": "Solve x + y = 17 and x - y = 3."
+    },
+    {
+      "id": "curriculum-jss3-similar-shapes",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Similar Shapes",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Two shapes are similar. A 6 cm side on the smaller shape corresponds to 36 cm on the larger. Find the scale factor.",
+          "explanation": "Divide the larger corresponding side by the smaller one."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Two shapes are similar. A 6 cm side on the smaller shape corresponds to 36 cm on the larger. Find the scale factor.",
+          "explanation": "Scale factor = 36 ÷ 6."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Two shapes are similar. A 6 cm side on the smaller shape corresponds to 36 cm on the larger. Find the scale factor.",
+          "explanation": "36 ÷ 6 = 6."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Two shapes are similar. A 6 cm side on the smaller shape corresponds to 36 cm on the larger. Find the scale factor.",
+          "explanation": "Therefore, the scale factor is 6."
+        }
+      ],
+      "summary": "Step 1: Scale factor = 36 ÷ 6.\nStep 2: 36 ÷ 6 = 6.\nTherefore, the scale factor is 6.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Two shapes are similar. A 6 cm side on the smaller shape corresponds to 36 cm on the larger. Find the scale factor.",
+          "text": "Step 1: Scale factor = 36 ÷ 6.\nStep 2: 36 ÷ 6 = 6.\nTherefore, the scale factor is 6."
+        }
+      ],
+      "example": "Two shapes are similar. A 6 cm side on the smaller shape corresponds to 36 cm on the larger. Find the scale factor."
+    },
+    {
+      "id": "curriculum-jss3-trigonometry",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Trigonometry",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "In a right-angled triangle, opposite = 8 cm, adjacent = 15 cm and hypotenuse = 17 cm. Find cos θ.",
+          "explanation": "Use cos θ = adjacent/hypotenuse."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "In a right-angled triangle, opposite = 8 cm, adjacent = 15 cm and hypotenuse = 17 cm. Find cos θ.",
+          "explanation": "cos θ = adjacent/hypotenuse."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "In a right-angled triangle, opposite = 8 cm, adjacent = 15 cm and hypotenuse = 17 cm. Find cos θ.",
+          "explanation": "Substitute the given sides and simplify."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "In a right-angled triangle, opposite = 8 cm, adjacent = 15 cm and hypotenuse = 17 cm. Find cos θ.",
+          "explanation": "Therefore, cos θ = 15/17."
+        }
+      ],
+      "summary": "Step 1: cos θ = adjacent/hypotenuse.\nStep 2: Substitute the given sides and simplify.\nTherefore, cos θ = 15/17.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "In a right-angled triangle, opposite = 8 cm, adjacent = 15 cm and hypotenuse = 17 cm. Find cos θ.",
+          "text": "Step 1: cos θ = adjacent/hypotenuse.\nStep 2: Substitute the given sides and simplify.\nTherefore, cos θ = 15/17."
+        }
+      ],
+      "example": "In a right-angled triangle, opposite = 8 cm, adjacent = 15 cm and hypotenuse = 17 cm. Find cos θ."
+    },
+    {
+      "id": "curriculum-jss3-geometry-construction",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Geometry & Construction",
+      "term": "Second Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Two angles on a straight line are 136° and x°. Find x.",
+          "explanation": "Angles on a straight line add to 180°."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Two angles on a straight line are 136° and x°. Find x.",
+          "explanation": "x + 136 = 180°."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Two angles on a straight line are 136° and x°. Find x.",
+          "explanation": "x = 180° - 136° = 44°."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Two angles on a straight line are 136° and x°. Find x.",
+          "explanation": "Therefore, x = 44°."
+        }
+      ],
+      "summary": "Step 1: x + 136 = 180°.\nStep 2: x = 180° - 136° = 44°.\nTherefore, x = 44°.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Two angles on a straight line are 136° and x°. Find x.",
+          "text": "Step 1: x + 136 = 180°.\nStep 2: x = 180° - 136° = 44°.\nTherefore, x = 44°."
+        }
+      ],
+      "example": "Two angles on a straight line are 136° and x°. Find x."
+    },
+    {
+      "id": "curriculum-jss3-mensuration-volumes",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Mensuration & Volumes",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the volume of a cuboid 9 cm by 5 cm by 3 cm.",
+          "explanation": "Use length × width × height."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the volume of a cuboid 9 cm by 5 cm by 3 cm.",
+          "explanation": "Volume = 9 × 5 × 3."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the volume of a cuboid 9 cm by 5 cm by 3 cm.",
+          "explanation": "Multiply the dimensions to get 135."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the volume of a cuboid 9 cm by 5 cm by 3 cm.",
+          "explanation": "Therefore, the volume is 135 cm³."
+        }
+      ],
+      "summary": "Step 1: Volume = 9 × 5 × 3.\nStep 2: Multiply the dimensions to get 135.\nTherefore, the volume is 135 cm³.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the volume of a cuboid 9 cm by 5 cm by 3 cm.",
+          "text": "Step 1: Volume = 9 × 5 × 3.\nStep 2: Multiply the dimensions to get 135.\nTherefore, the volume is 135 cm³."
+        }
+      ],
+      "example": "Find the volume of a cuboid 9 cm by 5 cm by 3 cm."
+    },
+    {
+      "id": "curriculum-jss3-statistics-averages",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Statistics & Averages",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "Find the mean of 7, 10 and 13.",
+          "explanation": "Add the numbers and divide by 3."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "Find the mean of 7, 10 and 13.",
+          "explanation": "Their sum is 30."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "Find the mean of 7, 10 and 13.",
+          "explanation": "30 ÷ 3 = 10."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "Find the mean of 7, 10 and 13.",
+          "explanation": "Therefore, the mean is 10."
+        }
+      ],
+      "summary": "Step 1: Their sum is 30.\nStep 2: 30 ÷ 3 = 10.\nTherefore, the mean is 10.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "Find the mean of 7, 10 and 13.",
+          "text": "Step 1: Their sum is 30.\nStep 2: 30 ÷ 3 = 10.\nTherefore, the mean is 10."
+        }
+      ],
+      "example": "Find the mean of 7, 10 and 13."
+    },
+    {
+      "id": "curriculum-jss3-pie-charts",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Pie Charts",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "In a survey of 24 learners, 12 chose football. Find the angle for football on a pie chart.",
+          "explanation": "Use category/total × 360°."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "In a survey of 24 learners, 12 chose football. Find the angle for football on a pie chart.",
+          "explanation": "Angle = 12/24 × 360°."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "In a survey of 24 learners, 12 chose football. Find the angle for football on a pie chart.",
+          "explanation": "Simplify and multiply."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "In a survey of 24 learners, 12 chose football. Find the angle for football on a pie chart.",
+          "explanation": "Therefore, the angle is 180°."
+        }
+      ],
+      "summary": "Step 1: Angle = 12/24 × 360°.\nStep 2: Simplify and multiply.\nTherefore, the angle is 180°.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "In a survey of 24 learners, 12 chose football. Find the angle for football on a pie chart.",
+          "text": "Step 1: Angle = 12/24 × 360°.\nStep 2: Simplify and multiply.\nTherefore, the angle is 180°."
+        }
+      ],
+      "example": "In a survey of 24 learners, 12 chose football. Find the angle for football on a pie chart."
+    },
+    {
+      "id": "curriculum-jss3-commercial-arithmetic",
+      "product": "school",
+      "level": "JSS3",
+      "subject": "Mathematics",
+      "topic": "Commercial Arithmetic",
+      "term": "Third Term",
+      "source": "repository-practice-generator",
+      "steps": [
+        {
+          "title": "Understand the problem",
+          "board": "An item costs ₦600 and sells for ₦1,050. Find the profit.",
+          "explanation": "Subtract cost price from selling price."
+        },
+        {
+          "title": "Worked solution 1",
+          "board": "An item costs ₦600 and sells for ₦1,050. Find the profit.",
+          "explanation": "Profit = selling price - cost price."
+        },
+        {
+          "title": "Worked solution 2",
+          "board": "An item costs ₦600 and sells for ₦1,050. Find the profit.",
+          "explanation": "₦1,050 - ₦600 = ₦450."
+        },
+        {
+          "title": "Worked solution 3",
+          "board": "An item costs ₦600 and sells for ₦1,050. Find the profit.",
+          "explanation": "Therefore, the profit is ₦450."
+        }
+      ],
+      "summary": "Step 1: Profit = selling price - cost price.\nStep 2: ₦1,050 - ₦600 = ₦450.\nTherefore, the profit is ₦450.",
+      "questions": [
+        {
+          "aliases": [
+            "What is the answer?",
+            "What is the solution?"
+          ],
+          "board": "An item costs ₦600 and sells for ₦1,050. Find the profit.",
+          "text": "Step 1: Profit = selling price - cost price.\nStep 2: ₦1,050 - ₦600 = ₦450.\nTherefore, the profit is ₦450."
+        }
+      ],
+      "example": "An item costs ₦600 and sells for ₦1,050. Find the profit."
+    }
+  ]
+}
