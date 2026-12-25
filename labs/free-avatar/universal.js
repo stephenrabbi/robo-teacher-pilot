@@ -1,6 +1,6 @@
 import {createLessonConversation} from '../../classroom/lesson-conversation.mjs';
 import {lessons as samples} from './lesson-samples.mjs';
-import {catalogue} from './catalogue.mjs';
+import {catalogue,lessonChoicesFor} from './catalogue.mjs';
 import {questionsForLesson} from './assessment-bank.mjs';
 import {isLanguageLesson} from './subject-registry.mjs';
 import {showDrawing} from './senior-drawing-board.mjs';
@@ -14,7 +14,7 @@ import {createLocalNarration,listLocalEnglishVoices,chooseLocalEnglishVoice} fro
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const chosen=query.get('catalogue')==='1'?catalogue.find(e=>e.lesson.id===query.get('lesson')):null;
-const lessons=chosen?catalogue.filter(e=>e.lesson.level===chosen.lesson.level&&e.subjectId===chosen.subjectId).map(e=>e.lesson):samples;
+const lessons=chosen?lessonChoicesFor(chosen):samples;
 let current=chosen?.lesson??lessons[0],session=createLessonConversation(current),owner=null,voiceCheckpoint=null,latestAnswer=null,deviceVoices=[],stepBuffer=null,answerBuffer=null,recordingGeneration=0,avatar=null,avatarLoading=false,avatarGeneration=0,neuralReady=false,neuralCheck=false;
 for(const lesson of lessons){
  const option=document.createElement('option');option.value=lesson.id;

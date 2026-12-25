@@ -7,6 +7,7 @@ try{
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'/labs/free-avatar/dist/curriculum.html');
  assert.match(await page.locator('#school-coverage').textContent(),/168 of 168.*39 of 39 core slots.*0 pending/);
+ assert.match(await page.locator('#term-coverage').textContent(),/504 of 504/);
  await page.locator('#coverage-filter').selectOption('core');
  assert.equal(await page.locator('#subjects article').count(),9);
  assert.equal(await page.locator('#subjects article').filter({hasText:'content pending'}).count(),0);
@@ -40,12 +41,20 @@ try{
  await page.getByRole('link',{name:/Separation of powers/}).click();await page.waitForFunction(()=>/SS2.*Government/.test(document.querySelector('#scope')?.textContent));assert.match(await page.locator('#scope').textContent(),/SS2.*Government/);
  await page.locator('#interrupt').click();await page.locator('#question').fill('Why separate powers?');await page.locator('#ask').click();assert.match(await page.locator('#question-reply').textContent(),/accountability/);
  await page.getByRole('link',{name:'Browse the curriculum catalogue'}).click();await page.locator('#level').selectOption('SS3');await page.locator('#subject-filter').selectOption('music');
- assert.match(await page.locator('[data-subject=music]').textContent(),/sample lesson/);assert.equal(await page.locator('[data-subject=music] a').count(),1);
+ assert.match(await page.locator('[data-subject=music]').textContent(),/sample lesson/);assert.equal(await page.locator('[data-subject=music] a[href^="./universal.html"]').count(),4);
  await page.locator('#subject-filter').selectOption('languages');
- assert.equal(await page.locator('[data-subject=languages] a').count(),3);
+ assert.equal(await page.locator('[data-subject=languages] a[href^="./universal.html"]').count(),12);
+ await page.locator('#term-filter').selectOption('First Term');
+ for(const language of ['Yoruba','Igbo','Hausa'])assert.equal(await page.getByRole('link',{name:'Practise '+language+' (2 questions)'}).count(),1);
+ await page.getByRole('link',{name:'Practise Yoruba (2 questions)'}).click();
+ assert.match(await page.locator('#assessment-scope').textContent(),/SS3.*Yoruba/);
+ await page.goBack();
+ await page.locator('#level').selectOption('SS3');await page.locator('#subject-filter').selectOption('languages');await page.locator('#term-filter').selectOption('');
+
  await page.getByRole('link',{name:/Yoruba: Saying goodbye/}).click();
  await page.waitForFunction(()=>/SS3.*Yoruba/.test(document.querySelector('#scope')?.textContent));
  assert.equal(await page.locator('#language-note').isVisible(),true);
+ assert.ok((await page.locator('#lesson option').allTextContents()).every(t=>t.includes('Yoruba')));
  assert.equal(await page.locator('#voice').isDisabled(),true);
  assert.equal(await page.locator('#check-neural').isDisabled(),true);
  assert.equal(await page.locator('#read-neural-step').isDisabled(),true);
@@ -85,5 +94,5 @@ try{
  await page.getByRole('link',{name:'Browse the curriculum catalogue'}).click();
  await page.locator('#level').selectOption('Adult learning (18+)');await page.getByRole('link',{name:/Project scope/}).click();await page.waitForFunction(()=>/Professional/.test(document.querySelector('#scope')?.textContent));assert.match(await page.locator('#scope').textContent(),/Professional/);
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({curriculumNavigation:true,coreFilter:true,pendingFilter:true,newScienceAndPhysics:true,mathsExistingTopic:true,governmentAnswer:true,vocationalAnswer:true,seniorDrawingRestoration:true,artDrawingRestoration:true,completeSlotDraftCoverage:true,languageSpeechGuard:true,professionalSeparated:true,externalRequests:0}));
+ console.log(JSON.stringify({curriculumNavigation:true,coreFilter:true,pendingFilter:true,newScienceAndPhysics:true,mathsExistingTopic:true,governmentAnswer:true,vocationalAnswer:true,seniorDrawingRestoration:true,artDrawingRestoration:true,completeSlotDraftCoverage:true,languageSpeechGuard:true,languageTermIsolation:true,completeTermPlanningCoverage:true,professionalSeparated:true,externalRequests:0}));
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

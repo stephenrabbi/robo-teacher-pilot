@@ -31,8 +31,8 @@ test('questions remain linked to every repository Maths topic and all 18 propose
  const {assessmentBank,questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
  const {catalogue}=await import('../labs/free-avatar/catalogue.mjs');
  const {englishTermEntries}=await import('../labs/free-avatar/english-term-drafts.mjs');
- assert.equal(assessmentBank.length,983);assert.equal(englishTermEntries.length,18);
- assert.equal(new Set(assessmentBank.map(q=>q.id)).size,983);
+ assert.equal(assessmentBank.length,1199);assert.equal(englishTermEntries.length,18);
+ assert.equal(new Set(assessmentBank.map(q=>q.id)).size,1199);
  for(const entry of catalogue.filter(e=>e.kind==='worked example'))assert.equal(questionsForLesson(entry.lesson.id).length,1);
  for(const entry of englishTermEntries)assert.equal(questionsForLesson(entry.lesson.id).length,2);
  for(const level of ['JSS1','JSS2','JSS3'])for(const term of termNames){
@@ -231,4 +231,39 @@ test('five new art illustrations have accessible descriptions, scoped display an
   showDrawing(canvas,lesson.id,restored.position);assert.equal(canvas.hidden,false);assert.equal(canvas['aria-label'],diagram.description);
  }
  assert.equal(count,5);
+});
+
+test('Phase 21 fills all remaining planning cells and separates all three Nigerian language term quizzes and lesson choices',async()=>{
+ const {languageCultureTermEntries}=await import('../labs/free-avatar/language-culture-term-drafts.mjs');
+ const {schoolLevels,subjectOfferings,nigerianLanguageChoices,isLanguageLesson}=await import('../labs/free-avatar/subject-registry.mjs');
+ const {catalogue,termCoverageSummary,lessonChoicesFor}=await import('../labs/free-avatar/catalogue.mjs');
+ const {questionsForLesson,questionsForTerm,assessmentFromQuery,termNames}=await import('../labs/free-avatar/assessment-bank.mjs');
+ const {createLessonConversation}=await import('../classroom/lesson-conversation.mjs');
+ assert.equal(languageCultureTermEntries.length,108);
+ assert.deepEqual(termCoverageSummary(schoolLevels),{slots:504,withDraft:504,pending:0});
+ for(const level of schoolLevels)for(const term of termNames){
+  for(const language of nigerianLanguageChoices){
+   const qs=questionsForTerm(level,'languages',term,language);
+   assert.equal(qs.length,2);assert.ok(qs.every(q=>catalogue.find(e=>e.lesson.id===q.lessonId).lesson.subject===language));
+   assert.equal(assessmentFromQuery(new URLSearchParams({level,subject:'languages',term,language})).scope,level+' · '+language);
+  }
+  assert.deepEqual(questionsForTerm(level,'languages',term),[]);
+  assert.deepEqual(questionsForTerm(level,'languages',term,'French'),[]);
+  assert.equal(assessmentFromQuery(new URLSearchParams({level,subject:'languages',term})),null);
+  for(const subject of subjectOfferings[level].filter(s=>['french','arabic','music','catering'].includes(s.id))){
+   assert.equal(questionsForTerm(level,subject.id,term).length,2);
+   assert.equal(assessmentFromQuery(new URLSearchParams({level,subject:subject.id,term})).scope,level+' · '+subject.name);
+  }
+ }
+ assert.deepEqual(questionsForTerm('SS1','french','First Term','Igbo'),[]);
+ for(const {lesson,questions} of languageCultureTermEntries){
+  assert.equal(lesson.product,'school');assert.equal(questionsForLesson(lesson.id).length,2);
+  const entry=catalogue.find(e=>e.lesson.id===lesson.id);
+  if(entry.subjectId==='languages')assert.ok(lessonChoicesFor(entry).every(l=>l.subject===lesson.subject));
+  if(['Yoruba','Igbo','Hausa','French','Arabic'].includes(lesson.subject))assert.ok(isLanguageLesson(lesson));
+  const s=createLessonConversation(lesson);s.next();const before=s.view(),owner=s.interrupt();
+  assert.equal(s.ask(owner,questions[0].prompt).text,questions[0].feedback);
+  assert.deepEqual(s.resume(owner),{...before,revision:before.revision+1});
+ }
+ for(const id of ['languages','french','arabic','music','catering'])assert.equal(questionsForTerm('Adult learning (18+)',id,'First Term',id==='languages'?'Yoruba':null).length,0);
 });

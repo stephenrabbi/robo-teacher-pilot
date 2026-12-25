@@ -1,12 +1,13 @@
-import {coverageFor,coverageSummary} from './catalogue.mjs';
+import {coverageFor,coverageSummary,termCoverageSummary} from './catalogue.mjs';
 import {questionsForLesson,questionsForTerm} from './assessment-bank.mjs';
-import {schoolLevels} from './subject-registry.mjs';
+import {schoolLevels,nigerianLanguageChoices} from './subject-registry.mjs';
 const $=id=>document.getElementById(id);
 for(const level of [...schoolLevels,'Adult learning (18+)']){
  const o=document.createElement('option');o.value=level;o.textContent=level;$('level').append(o);
 }
-const total=coverageSummary(schoolLevels);
+const total=coverageSummary(schoolLevels),termCoverage=termCoverageSummary(schoolLevels);
 $('school-coverage').textContent=total.withSamples+' of '+total.slots+' school class–subject slots have draft content · '+total.coreWithSamples+' of '+total.coreSlots+' core slots · '+total.pending+' pending. This counts slots, not syllabus completion.';
+$('term-coverage').textContent=termCoverage.withDraft+' of '+termCoverage.slots+' class–subject–term planning cells have at least one term-labelled example. Nigerian language is a choice; full syllabus coverage and educator approval remain pending.';
 function selectSubjects(){
  const rows=coverageFor($('level').value);$('subject-filter').replaceChildren();
  const all=document.createElement('option');all.value='';all.textContent='All subjects';$('subject-filter').append(all);
@@ -29,8 +30,17 @@ function render(){
    const list=document.createElement('ul');
    for(const entry of filtered){const li=document.createElement('li'),a=document.createElement('a');a.href='./universal.html?catalogue=1&lesson='+encodeURIComponent(entry.lesson.id);a.textContent=entry.lesson.topic+(entry.term?' · '+entry.term:'')+' ('+entry.kind+')';li.append(a);const questions=questionsForLesson(entry.lesson.id);if(questions.length){const practice=document.createElement('a');practice.href='./assessment.html?lesson='+encodeURIComponent(entry.lesson.id);practice.textContent='Practice ('+questions.length+')';practice.setAttribute('aria-label','Practice '+entry.lesson.topic);li.append(' · ',practice)}list.append(li)}
    card.append(list);
-   const termQuestions=questionsForTerm(level,subject.id,term);
-   if(termQuestions.length){const a=document.createElement('a');a.href='./assessment.html?'+new URLSearchParams({level,subject:subject.id,term});a.textContent='Practise this term ('+termQuestions.length+' questions)';card.append(a)}
+   const languages=subject.id==='languages'?nigerianLanguageChoices:[null];
+   for(const language of languages){
+    const termQuestions=questionsForTerm(level,subject.id,term,language);
+    if(termQuestions.length){
+     const a=document.createElement('a'),params=new URLSearchParams({level,subject:subject.id,term});
+     if(language)params.set('language',language);
+     a.href='./assessment.html?'+params;
+     a.textContent=language?'Practise '+language+' ('+termQuestions.length+' questions)':'Practise this term ('+termQuestions.length+' questions)';
+     const p=document.createElement('p');p.append(a);card.append(p)
+    }
+   }
   }else{const p=document.createElement('p');p.textContent='Reviewed lesson content not yet available.';card.append(p)}
   fragment.append(card);
  }

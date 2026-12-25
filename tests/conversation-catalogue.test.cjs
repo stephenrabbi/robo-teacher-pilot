@@ -45,8 +45,8 @@ test('all six school classes have draft examples in every core planning slot and
   assert.ok(rows.filter(r=>r.subject.group==='Core').every(r=>r.entries.length>0));
   if(level.startsWith('SS'))assert.ok(rows.filter(r=>['physics','chemistry','biology'].includes(r.subject.id)).every(r=>r.entries.length>0));
  }
- assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:693});
- assert.equal(catalogue.length,696);
+ assert.deepEqual(coverageSummary(schoolLevels),{slots:168,withSamples:168,pending:0,coreSlots:39,coreWithSamples:39,examples:801});
+ assert.equal(catalogue.length,804);
 });
 test('each new prepared draft contains a supported contextual answer, example and restorable board',async()=>{
  const {coreExpansion}=await import('../labs/free-avatar/core-expansion.mjs');
@@ -71,7 +71,8 @@ test('all previously empty slots now have original examples and Nigerian languag
  for(const level of schoolLevels){
    assert.ok(coverageFor(level).every(row=>row.status!=='content pending'));
    const row=coverageFor(level).find(r=>r.subject.id==='languages');
-   assert.deepEqual(row.entries.map(e=>e.lesson.subject).sort(),['Hausa','Igbo','Yoruba']);
+   assert.deepEqual([...new Set(row.entries.map(e=>e.lesson.subject))].sort(),['Hausa','Igbo','Yoruba']);
+   assert.equal(row.entries.length,12);
    assert.ok(row.entries.every(e=>isLanguageLesson(e.lesson)));
  }
  for(const lesson of [...electiveExpansion,...nigerianLanguageSamples]){

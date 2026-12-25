@@ -29,7 +29,7 @@ if(!definition){$('empty').hidden=false}else{
    const label=document.createElement('label');label.className='quiz-option';
    const radio=document.createElement('input');radio.type='radio';radio.name='answer';radio.value=String(index);radio.checked=selected===index;radio.disabled=!!v.attempt;
    radio.onchange=()=>{if(session.view().revision!==v.revision)return;selected=index;$('check-answer').disabled=false};
-   const span=document.createElement('span');span.textContent=option;label.append(radio,span);fragment.append(label);
+   const span=document.createElement('span');span.dir='auto';span.textContent=option;label.append(radio,span);fragment.append(label);
   });
   $('quiz-options').replaceChildren(fragment);$('check-answer').disabled=selected===null||!!v.attempt;
   $('quiz-feedback').hidden=!v.attempt;$('next-question').hidden=!v.attempt;
