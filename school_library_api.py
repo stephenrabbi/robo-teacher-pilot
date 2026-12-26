@@ -22,6 +22,9 @@ _LINK = '<p class="school-library-entry"><a href="/school-library">Explore the J
 def school_library_enabled():
     return os.getenv("ROBO_SCHOOL_LIBRARY_ENABLED", "").strip().lower() in {"1", "true", "yes", "on"}
 
+def school_voice_enabled():
+    return school_library_enabled() and os.getenv("ROBO_SCHOOL_VOICE_ENABLED", "").strip().lower() in {"1", "true", "yes", "on"}
+
 def add_school_library_link(html):
     if not school_library_enabled():
         return html
@@ -51,7 +54,12 @@ def _accepts_gzip(value):
 @router.get("/school-library", include_in_schema=False)
 def school_library_page():
     _require_enabled()
-    return Response((_ROOT / "school-library.html").read_bytes(), media_type="text/html", headers=_HEADERS)
+    html = (_ROOT / "school-library.html").read_text(encoding="utf-8")
+    headers = dict(_HEADERS)
+    if school_voice_enabled():
+        html = html.replace('data-local-voice="off"', 'data-local-voice="on"', 1)
+        headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(self)"
+    return Response(html, media_type="text/html", headers=headers)
 
 @router.get("/school-library/assets/{name}", include_in_schema=False)
 def school_library_asset(name: str, request: Request):

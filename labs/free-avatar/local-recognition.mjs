@@ -9,7 +9,7 @@ export function createQuestionCapture({getRecognition,onStatus,onText,onBusy}){
   if(current){current.onresult=null;current.onerror=null;current.onend=null;try{current.abort()}catch{}}
   onBusy(false);onStatus(message);
  }
- async function start(lang){
+ async function start(lang,onCaptured=null){
   if(busy)return;
   const token=++generation;busy=true;onBusy(true);onStatus('Checking installed local language pack…');
   timer=setTimeout(()=>{if(token===generation)cancel('Language check timed out. Type your question.')},5000);
@@ -23,7 +23,7 @@ export function createQuestionCapture({getRecognition,onStatus,onText,onBusy}){
    rec.onresult=event=>{
     if(token!==generation||owned!==rec)return;
     const result=event.results?.[event.resultIndex||0];
-    if(result?.isFinal&&result[0]?.transcript){onText(result[0].transcript.slice(0,180));finish('Question captured locally. Review it before submitting.')}
+    if(result?.isFinal&&result[0]?.transcript){const text=result[0].transcript.slice(0,180);onText(text);finish(onCaptured?'Question captured locally.':'Question captured locally. Review it before submitting.');if(typeof onCaptured==='function')onCaptured(text)}
    };
    rec.onerror=()=>finish('Local recognition failed or permission denied. Type your question.');
    rec.onend=()=>finish('No final question captured. Try again or type.');

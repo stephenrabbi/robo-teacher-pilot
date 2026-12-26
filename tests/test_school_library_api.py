@@ -42,3 +42,17 @@ class SchoolLibraryApiTests(unittest.TestCase):
             self.assertNotIn("content-encoding", self.client.get("/school-library/assets/library.js", headers={"accept-encoding": "gzip;q=0"}).headers)
         with patch.dict(os.environ, {"ROBO_SCHOOL_LIBRARY_ENABLED": "false"}):
             self.assertEqual(self.client.get("/school-library/assets/library.js").status_code, 404)
+
+    def test_voice_is_separately_gated_and_mic_only_when_enabled(self):
+        for library, voice, status, microphone in [
+            ("false","true",404,"microphone=()"),
+            ("true","false",200,"microphone=()"),
+            ("true","true",200,"microphone=(self)"),
+        ]:
+            with patch.dict(os.environ, {"ROBO_SCHOOL_LIBRARY_ENABLED":library,"ROBO_SCHOOL_VOICE_ENABLED":voice}):
+                r=self.client.get("/school-library")
+                self.assertEqual(r.status_code,status)
+                self.assertIn(microphone,r.headers["permissions-policy"])
+                self.assertIn("camera=()",r.headers["permissions-policy"])
+                if status==200:
+                    self.assertIn('data-local-voice="'+("on" if voice=="true" else "off")+'"',r.text)
