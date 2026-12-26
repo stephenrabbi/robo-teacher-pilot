@@ -35,7 +35,8 @@ export function createSchoolVoiceFlow({narration,capture,getVoice,readStep,submi
   epoch++;checkpoint=null;interrupted=false;capture.cancel();narration.stop();
   if(!resumeLesson())return false;
   const voice=getVoice();
-  if(saved?.text&&voice&&saved.voiceURI===voice)narration.start(saved.text,voice,{kind:'lesson'});
+  if(saved?.type==='recording')narration.resumeCheckpoint?.(saved);
+  else if(saved?.text&&voice&&saved.voiceURI===voice)narration.start(saved.text,voice,{kind:'lesson'});
   onState();return true;
  }
  function stop(){epoch++;checkpoint=null;capture.cancel();narration.stop();onState()}

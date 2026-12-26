@@ -56,3 +56,29 @@ class SchoolLibraryApiTests(unittest.TestCase):
                 self.assertIn("camera=()",r.headers["permissions-policy"])
                 if status==200:
                     self.assertIn('data-local-voice="'+("on" if voice=="true" else "off")+'"',r.text)
+
+    def test_optional_runtime_requires_all_flags_and_verified_asset_manifest(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as base:
+            root = Path(base)
+            from school_library_api import _ROOT
+            (root / "school-library.html").write_bytes((_ROOT / "school-library.html").read_bytes())
+            runtime = root / "dist-school-avatar"
+            runtime.mkdir()
+            (runtime / "school-avatar.js").write_text("export const x=1")
+            (runtime / "secret.txt").write_text("not listed")
+            (runtime / "asset-manifest.json").write_text(json.dumps({"version":1,"files":{"school-avatar.js":{"size":16}}}))
+            with patch("school_library_api._ROOT",root):
+                for library,voice,avatar in [("true","true","false"),("true","false","true"),("false","true","true")]:
+                    with patch.dict(os.environ,{"ROBO_SCHOOL_LIBRARY_ENABLED":library,"ROBO_SCHOOL_VOICE_ENABLED":voice,"ROBO_SCHOOL_AVATAR_ENABLED":avatar}):
+                        self.assertEqual(self.client.get("/school-library/runtime/school-avatar.js").status_code,404)
+                with patch.dict(os.environ,{"ROBO_SCHOOL_LIBRARY_ENABLED":"true","ROBO_SCHOOL_VOICE_ENABLED":"true","ROBO_SCHOOL_AVATAR_ENABLED":"true"}):
+                    r=self.client.get("/school-library")
+                    self.assertIn('data-school-avatar="on"',r.text)
+                    self.assertIn("wasm-unsafe-eval",r.headers["content-security-policy"])
+                    self.assertEqual(self.client.get("/school-library/runtime/school-avatar.js").status_code,200)
+                    self.assertEqual(self.client.get("/school-library/runtime/secret.txt").status_code,404)
+                    (runtime/"school-avatar.js").unlink()
+                    self.assertIn('data-school-avatar="off"',self.client.get("/school-library").text)
