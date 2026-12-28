@@ -622,7 +622,7 @@ def _algebraic_fractions(level):
         f"Simplify ({top}x)/({bottom}x), where x is not zero.",
         "Cancel the common nonzero factor x, then reduce the fraction.",
         answer,
-        f"Step 1: Cancel x because x is not zero. This leaves {top}/{bottom}.\n"
+        f"Step 1: Divide the numerator and denominator by the same nonzero factor x: ({top}x ÷ x)/({bottom}x ÷ x) = {top}/{bottom}.\n"
         f"Step 2: Reduce the fraction. Therefore, the answer is {answer}.",
     )
 
