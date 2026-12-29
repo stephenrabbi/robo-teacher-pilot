@@ -383,7 +383,7 @@ def _binary_place_value_steps(binary: str) -> str:
 
 def _number_bases(level):
     if level == "Easy":
-        value = _int(4, 31)
+        value = _int(1, 31)
         answer = format(value, "b")
         return (
             f"Write {value} in base two.",
