@@ -640,5 +640,6 @@ def _plane_shapes_and_scale(level):
         str(map_length),
         f"Step 1: Each centimetre represents {kilometres_per_cm} km.\n"
         f"Step 2: {actual_distance} ÷ {kilometres_per_cm} = {map_length}.\n"
+        f"Step 3: Check: {map_length} cm × {kilometres_per_cm} km per cm = {actual_distance} km, the distance between the towns.\n"
         f"Therefore, the map distance is {map_length} cm.",
     )
