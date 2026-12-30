@@ -512,7 +512,9 @@ def _elevation(level):
 
 def _bearings(level):
     bearing = _int(1, 35)*10 % 360; turn = _pick((30, 45, 60, 90)); answer = (bearing+turn)%360
-    return (f"A learner faces bearing {bearing:03d}° and turns {turn}° clockwise. What is the new bearing?", "Add the clockwise turn and reduce values above 360°.", f"{answer:03d}", f"Step 1: Add: {bearing}° + {turn}° = {bearing+turn}°.\nStep 2: Express the result as a three-figure bearing.\nTherefore, the new bearing is {answer:03d}°.")
+    wrap_step = (f"Subtract one full turn: {bearing+turn}° − 360° = {answer}°. "
+                 if bearing + turn >= 360 else "The sum is below 360°, so no full turn needs subtracting. ")
+    return (f"A learner faces bearing {bearing:03d}° and turns {turn}° clockwise. What is the new bearing?", "Add the clockwise turn and reduce values above 360°.", f"{answer:03d}", f"Step 1: Add: {bearing}° + {turn}° = {bearing+turn}°.\nStep 2: {wrap_step}\nStep 3: Express the result as a three-figure bearing.\nTherefore, the new bearing is {answer:03d}°.")
 
 
 def _probability(level):
