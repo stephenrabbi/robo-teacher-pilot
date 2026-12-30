@@ -1,0 +1,142 @@
+name: Robo-Teacher Gemini Development Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Smoke tests the federated model; develop proposes one tested change"
+        type: choice
+        options: [smoke, develop]
+        default: smoke
+  schedule:
+    - cron: "14 10 * * *"
+
+permissions: {}
+
+concurrency:
+  group: robo-gemini-development
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ROBO_AGENT_SCHEDULE_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      candidate: ${{ steps.inference.outputs.candidate }}
+    steps:
+      - name: Stop at welcome-credit expiry
+        run: |
+          if [[ "$(date -u +%Y%m%d)" -ge 20270122 ]]; then
+            echo "Welcome credit expires; no model calls allowed."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install inference client
+        run: python -m pip install 'google-auth>=2.30,<3' 'requests>=2.32,<3'
+      - name: Keyless Google Cloud authentication
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          project_id: robo-teacher-dev-agent-2026
+          workload_identity_provider: projects/687342136592/locations/global/workloadIdentityPools/github-robo-agent/providers/github
+          create_credentials_file: true
+      - name: Generate bounded candidate
+        id: inference
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'develop' || inputs.mode }}
+        run: python .github/scripts/robo_gemini_agent.py "$MODE"
+      - name: Upload candidate patch
+        if: steps.inference.outputs.candidate == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: robo-agent-patch-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate.patch
+          retention-days: 7
+          if-no-files-found: error
+
+  validate:
+    needs: agent
+    if: needs.agent.outputs.candidate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: robo-agent-patch-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/robo-candidate
+      - name: Apply and verify proposed patch
+        run: |
+          patch="$RUNNER_TEMP/robo-candidate/candidate.patch"
+          git apply --check --whitespace=error "$patch"
+          git apply --whitespace=error "$patch"
+          git add -N tests/test_robo_agent_regression.py
+          python - <<'PY'
+          import subprocess
+          paths = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
+          assert paths in ({"curriculum.py", "tests/test_robo_agent_regression.py"},
+                           {"subject_tutor.py", "tests/test_robo_agent_regression.py"}), paths
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install existing test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run focused and complete offline tests
+        run: |
+          python -m pytest -q tests/test_robo_agent_regression.py test_prerequisite_learning_path.py
+          python -m pytest -q
+
+  draft:
+    needs: [agent, validate]
+    if: needs.agent.outputs.candidate == 'true' && needs.validate.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: robo-agent-patch-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/robo-candidate
+      - name: Create draft PR only after tests pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="gemini-agent/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          patch="$RUNNER_TEMP/robo-candidate/candidate.patch"
+          git checkout -b "$branch"
+          git apply --check --whitespace=error "$patch"
+          git apply --whitespace=error "$patch"
+          git add -- curriculum.py subject_tutor.py tests/test_robo_agent_regression.py
+          python - <<'PY'
+          import subprocess
+          paths = set(subprocess.check_output(["git", "diff", "--cached", "--name-only"], text=True).splitlines())
+          assert paths in ({"curriculum.py", "tests/test_robo_agent_regression.py"},
+                           {"subject_tutor.py", "tests/test_robo_agent_regression.py"}), paths
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Propose bounded Robo-Teacher improvement"
+          git push origin "$branch"
+          gh pr create --draft --base main --head "$branch" \
+            --title "Gemini: proposed Robo-Teacher correctness improvement" \
+            --body "Generated from approved static source files using Vertex AI. The focused and full offline regression suites passed. Review every change before merging. No production deployment or auto-merge was requested."
