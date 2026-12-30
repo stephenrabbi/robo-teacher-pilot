@@ -536,7 +536,7 @@ def _variation(level):
 def _quadratics(level):
     a, b = _int(1, 12), _int(1, 12); middle=a+b; product=a*b
     if level == "Easy":
-        return (f"Factorise x² + {middle}x + {product}.", "Find two numbers whose sum is the x coefficient and product is the constant.", f"(x+{a})(x+{b})", f"Step 1: {a} + {b} = {middle} and {a} × {b} = {product}.\nStep 2: Use these in two brackets.\nTherefore, the factorisation is (x + {a})(x + {b}).")
+        return (f"Factorise x² + {middle}x + {product}.", "Find two numbers whose sum is the x coefficient and product is the constant.", f"(x+{a})(x+{b})", f"Step 1: {a} + {b} = {middle} and {a} × {b} = {product}.\nStep 2: Use these in two brackets.\nStep 3: Expand to check: (x + {a})(x + {b}) = x² + {a}x + {b}x + {product} = x² + {middle}x + {product}.\nTherefore, the factorisation is (x + {a})(x + {b}).")
     return (f"Solve x² + {middle}x + {product} = 0.", "Factorise, then set each bracket equal to zero.", f"-{a},-{b}", f"Step 1: Factorise as (x + {a})(x + {b}) = 0.\nStep 2: x + {a} = 0 or x + {b} = 0.\nTherefore, x = -{a} or x = -{b}.")
 
 
