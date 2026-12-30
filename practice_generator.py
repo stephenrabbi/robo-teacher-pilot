@@ -216,7 +216,7 @@ def _factors_roots(level):
         common=_int(2,10); a=common*_int(2,8); b=common*_int(2,8); answer=math.gcd(a,b)
         return (f"Find the HCF of {a} and {b}.", "List factors or use prime factorisation.", str(answer), f"Step 1: Find the prime factors of both numbers.\nStep 2: Multiply the shared prime factors.\nTherefore, HCF({a}, {b}) = {answer}.")
     a,b=_int(3,12),_int(4,15); answer=math.lcm(a,b)
-    return (f"Find the LCM of {a} and {b}.", "Use the highest powers in their prime factorisations.", str(answer), f"Step 1: Prime-factorise {a} and {b}.\nStep 2: Use each required prime at its highest power.\nTherefore, LCM({a}, {b}) = {answer}.")
+    return (f"Find the LCM of {a} and {b}.", "Use the highest powers in their prime factorisations.", str(answer), f"Step 1: Prime-factorise {a} and {b}.\nStep 2: Use each required prime at its highest power.\nStep 3: Check that both numbers divide the result exactly: {answer} ÷ {a} = {answer // a} and {answer} ÷ {b} = {answer // b}.\nTherefore, LCM({a}, {b}) = {answer}.")
 
 
 def _decimals(level):
