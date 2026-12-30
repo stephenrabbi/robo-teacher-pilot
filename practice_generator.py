@@ -80,7 +80,7 @@ def _whole_numbers(level):
             a, b = _int(12, 89), _int(11, 79); answer = a + b
             return (f"What is {a} + {b}?", "Add the ones, then the tens.", str(answer), f"Step 1: Add the ones and regroup if needed.\nStep 2: Add the tens.\nTherefore, {a} + {b} = {answer}.")
         a, b = _int(3, 12), _int(3, 12); answer = a * b
-        return (f"What is {a} × {b}?", "Use equal groups or your multiplication table.", str(answer), f"Step 1: This means {a} groups of {b}.\nStep 2: Multiply {a} by {b}.\nTherefore, {a} × {b} = {answer}.")
+        return (f"What is {a} × {b}?", "Use equal groups or your multiplication table.", str(answer), f"Step 1: This means {a} groups of {b}.\nStep 2: Add the equal groups: {' + '.join([str(b)] * a)} = {answer}.\nTherefore, {a} × {b} = {answer}.")
     if level == "Medium":
         if secrets.randbelow(2):
             divisor, answer = _int(4, 15), _int(5, 20); dividend = divisor * answer
