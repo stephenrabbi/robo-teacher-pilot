@@ -448,7 +448,7 @@ def _solid_mensuration(level):
 def _angles(level):
     if level == "Easy":
         angle = _int(25, 155); answer = 180-angle
-        return (f"Two angles on a straight line are {angle}° and x°. Find x.", "Angles on a straight line add to 180°.", str(answer), f"Step 1: x + {angle} = 180°.\nStep 2: x = 180° - {angle}° = {answer}°.\nTherefore, x = {answer}°.")
+        return (f"Two angles on a straight line are {angle}° and x°. Find x.", "Angles on a straight line add to 180°.", str(answer), f"Step 1: x + {angle} = 180°.\nStep 2: x = 180° - {angle}° = {answer}°.\nStep 3: Check: {angle}° + {answer}° = 180°, a straight angle.\nTherefore, x = {answer}°.")
     sides = _int(4, 30); total = (sides-2)*180
     if level == "Medium":
         return (f"Find the sum of the interior angles of a {sides}-sided polygon.", "Use (n - 2) × 180°.", str(total), f"Step 1: n = {sides}.\nStep 2: ({sides} - 2) × 180° = {total}°.\nTherefore, the sum is {total}°.")
