@@ -321,7 +321,7 @@ def _linear_graphs(level):
 def _geometry(level):
     if level == "Easy":
         length,width=_int(5,20),_int(3,15); perimeter=2*(length+width)
-        return (f"Find the perimeter of a rectangle {length} cm long and {width} cm wide.", "Use 2(length + width).", str(perimeter), f"Step 1: {length} + {width} = {length+width}.\nStep 2: 2 × {length+width} = {perimeter}.\nTherefore, the perimeter is {perimeter} cm.")
+        return (f"Find the perimeter of a rectangle {length} cm long and {width} cm wide.", "Use 2(length + width).", str(perimeter), f"Step 1: A rectangle has two lengths and two widths, so perimeter = 2 × (length + width).\nStep 2: {length} + {width} = {length+width}.\nStep 3: 2 × {length+width} = {perimeter}.\nCheck: {length} + {width} + {length} + {width} = {perimeter} cm.\nTherefore, the perimeter is {perimeter} cm.")
     if level == "Medium":
         unit=_int(2,10); distance=_int(3,15); answer=unit*distance
         return (f"A map scale is 1 cm to {unit} km. What distance does {distance} cm represent?", f"Multiply {distance} by {unit} km.", str(answer), f"Step 1: Each centimetre represents {unit} km.\nStep 2: {distance} × {unit} = {answer}.\nTherefore, the distance is {answer} km.")
