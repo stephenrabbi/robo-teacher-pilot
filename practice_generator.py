@@ -437,7 +437,7 @@ def _solid_mensuration(level):
     length, width, height = _int(3, 15), _int(2, 12), _int(2, 10)
     if level == "Easy":
         answer = length*width*height
-        return (f"Find the volume of a cuboid {length} cm by {width} cm by {height} cm.", "Use length × width × height.", str(answer), f"Step 1: Volume = {length} × {width} × {height}.\nStep 2: Multiply the dimensions to get {answer}.\nTherefore, the volume is {answer} cm³.")
+        return (f"Find the volume of a cuboid {length} cm by {width} cm by {height} cm.", "Use length × width × height.", str(answer), f"Step 1: Base area = length × width = {length} × {width} = {length*width} cm².\nStep 2: Volume = base area × height = {length*width} × {height} = {answer} cm³.\nTherefore, the volume is {answer} cm³.")
     if level == "Medium":
         answer = 2*(length*width + length*height + width*height)
         return (f"Find the total surface area of a cuboid {length} cm by {width} cm by {height} cm.", "Add the areas of the six rectangular faces.", str(answer), f"Step 1: Surface area = 2(lw + lh + wh).\nStep 2: Substitute {length}, {width} and {height}.\nTherefore, the surface area is {answer} cm².")
