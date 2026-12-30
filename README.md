@@ -291,6 +291,18 @@ Recurring positive feedback themes included clear step-by-step explanations, sim
 
 Learners also requested richer visuals, voice/video, local-language support, more practice, progress tracking, personalization and lower-data/offline access. Several of these requests directly shaped V2.5 development.
 
+### Second assessment — September 2026 (founder-reported)
+
+A subsequent assessment conducted across two schools in September 2026 was reported by the founder on 30 December 2026:
+
+| Metric | Reported result |
+|---|---:|
+| Baseline mean | **13.4%** |
+| Post-assessment mean | **57.1%** |
+| Observed gain | **+43.7 percentage points** |
+
+These figures are reported separately from the original August 2026 matched evaluation. The sample size, school-level breakdown, assessment instruments, matching method and underlying anonymized records for the September assessment have not yet been documented in this repository. The figures describe improvement following use of Robo-Teacher; they do not establish that Robo-Teacher alone caused the improvement. They should not be pooled with the August cohort until the underlying records and comparability are confirmed.
+
 ### Interpretation boundary
 
 These are **descriptive pre/post pilot results**, not a randomized causal evaluation. The pilot did not use a randomized control group, so the observed improvement should **not** be interpreted as proof that Robo-Teacher alone caused the increase.
