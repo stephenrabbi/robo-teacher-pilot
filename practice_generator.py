@@ -351,7 +351,7 @@ def _statistics_probability(level):
         return (f"Find the mean of {values[0]}, {values[1]} and {values[2]}.", "Add the values and divide by 3.", str(mean), f"Step 1: The total is {sum(values)}.\nStep 2: {sum(values)} ÷ 3 = {mean}.\nTherefore, the mean is {mean}.")
     if level == "Medium":
         red,blue=_int(1,8),_int(2,10); result=Fraction(red,red+blue)
-        return (f"A bag contains {red} red and {blue} blue balls. What is the probability of choosing red?", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total balls = {red} + {blue} = {red+blue}.\nStep 2: P(red) = {red}/{red+blue}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
+        return (f"A bag contains {red} red and {blue} blue balls. One ball is chosen at random, with each ball equally likely to be chosen. What is the probability of choosing red?", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total balls = {red} + {blue} = {red+blue}.\nStep 2: P(red) = {red}/{red+blue}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
     mean=_int(5,15)
     while True:
         a,b,c=_int(1,mean+3),_int(1,mean+3),_int(1,mean+3); x=mean*4-a-b-c
@@ -517,7 +517,7 @@ def _bearings(level):
 
 def _probability(level):
     favourable, other = _int(1, 10), _int(2, 12); result = Fraction(favourable, favourable+other)
-    return (f"A bag contains {favourable} red and {other} blue counters. Find the probability of selecting red.", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total counters = {favourable} + {other} = {favourable+other}.\nStep 2: P(red) = {favourable}/{favourable+other}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
+    return (f"A bag contains {favourable} red and {other} blue counters. One counter is selected at random, with each counter equally likely to be selected. Find the probability of selecting red.", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total counters = {favourable} + {other} = {favourable+other}.\nStep 2: P(red) = {favourable}/{favourable+other}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
 
 
 def _number_types(level):
