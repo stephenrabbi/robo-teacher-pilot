@@ -197,7 +197,8 @@ def _algebra(level):
 def _ratio_percentage(level):
     if level == "Easy":
         percent=_pick((10,20,25,50)); base=_pick((40,60,80,100,120,200)); answer=base*percent//100
-        return (f"What is {percent}% of {base}?", "Write the percentage over 100, then multiply.", str(answer), f"Step 1: {percent}% = {percent}/100.\nStep 2: {percent}/100 × {base} = {answer}.\nTherefore, the answer is {answer}.")
+        share = Fraction(percent, 100)
+        return (f"What is {percent}% of {base}?", "Write the percentage over 100, then multiply.", str(answer), f"Step 1: {percent}% = {percent}/100 = {share}.\nStep 2: Divide {base} by {share.denominator}: {base} ÷ {share.denominator} = {answer}.\nTherefore, the answer is {answer}.")
     if level == "Medium":
         a,b=_int(2,6),_int(3,8); unit=_int(5,20); total=(a+b)*unit; larger=max(a,b)*unit
         return (f"Share {total} in the ratio {a}:{b}. What is the larger share?", f"There are {a+b} parts altogether.", str(larger), f"Step 1: Total parts = {a} + {b} = {a+b}.\nStep 2: One part = {total} ÷ {a+b} = {unit}.\nStep 3: The larger share is {max(a,b)} × {unit} = {larger}.")
@@ -216,7 +217,7 @@ def _factors_roots(level):
         common=_int(2,10); a=common*_int(2,8); b=common*_int(2,8); answer=math.gcd(a,b)
         return (f"Find the HCF of {a} and {b}.", "List factors or use prime factorisation.", str(answer), f"Step 1: Find the prime factors of both numbers.\nStep 2: Multiply the shared prime factors.\nTherefore, HCF({a}, {b}) = {answer}.")
     a,b=_int(3,12),_int(4,15); answer=math.lcm(a,b)
-    return (f"Find the LCM of {a} and {b}.", "Use the highest powers in their prime factorisations.", str(answer), f"Step 1: Prime-factorise {a} and {b}.\nStep 2: Use each required prime at its highest power.\nTherefore, LCM({a}, {b}) = {answer}.")
+    return (f"Find the LCM of {a} and {b}.", "Use the highest powers in their prime factorisations.", str(answer), f"Step 1: Prime-factorise {a} and {b}.\nStep 2: Use each required prime at its highest power.\nStep 3: Check that both numbers divide the result exactly: {answer} ÷ {a} = {answer // a} and {answer} ÷ {b} = {answer // b}.\nTherefore, LCM({a}, {b}) = {answer}.")
 
 
 def _decimals(level):
@@ -250,7 +251,10 @@ def _decimals(level):
 def _directed(level):
     if level == "Easy":
         a,b=-_int(2,15),_int(3,20); answer=a+b
-        return (f"Calculate {a} + {b}.", "Move right for the positive number.", str(answer), f"Step 1: Start at {a} on a number line.\nStep 2: Move {b} places right.\nTherefore, the answer is {answer}.")
+        movement = f"Move {b} places right."
+        if answer > 0:
+            movement = f"Move {-a} places right to reach 0, then {answer} more places right."
+        return (f"Calculate {a} + {b}.", "Move right for the positive number.", str(answer), f"Step 1: Start at {a} on a number line.\nStep 2: {movement}\nTherefore, the answer is {answer}.")
     if level == "Medium":
         a,b=-_int(2,12),_int(2,12); answer=a*b
         return (f"Calculate ({a}) × {b}.", "A negative times a positive is negative.", str(answer), f"Step 1: Multiply the values: {abs(a)} × {b} = {abs(answer)}.\nStep 2: Different signs give a negative result.\nTherefore, the answer is {answer}.")
@@ -302,7 +306,7 @@ def _linear_inequalities(level):
         return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nTherefore, the answer is {x}.")
     if level == "Medium":
         coefficient = _int(2, 6); c = _int(1, 10); bound = coefficient * (x + 1) + c
-        return (f"Solve {coefficient}x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x < {bound-c}.\nStep 2: x < {x+1}.\nThe greatest whole-number value is {x}.")
+        return (f"Solve {coefficient}x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x < {bound-c}.\nStep 2: Divide both sides by positive {coefficient}, keeping the inequality direction: x < {bound-c} ÷ {coefficient} = {x+1}.\nThe greatest whole-number value is {x}.")
     coefficient = _int(2, 6); c = _int(1, 10); bound = coefficient * x - c
     return (f"Solve {coefficient}x - {c} ≥ {bound}. What is the least whole-number value of x?", f"Add {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x ≥ {bound+c}.\nStep 2: x ≥ {x}.\nThe least whole-number value is {x}.")
 
@@ -351,13 +355,13 @@ def _statistics_probability(level):
         return (f"Find the mean of {values[0]}, {values[1]} and {values[2]}.", "Add the values and divide by 3.", str(mean), f"Step 1: The total is {sum(values)}.\nStep 2: {sum(values)} ÷ 3 = {mean}.\nTherefore, the mean is {mean}.")
     if level == "Medium":
         red,blue=_int(1,8),_int(2,10); result=Fraction(red,red+blue)
-        return (f"A bag contains {red} red and {blue} blue balls. What is the probability of choosing red?", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total balls = {red} + {blue} = {red+blue}.\nStep 2: P(red) = {red}/{red+blue}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
+        return (f"A bag contains {red} red and {blue} blue balls. One ball is chosen at random, with each ball equally likely to be chosen. What is the probability of choosing red?", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total balls = {red} + {blue} = {red+blue}.\nStep 2: P(red) = {red}/{red+blue}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
     mean=_int(5,15)
     while True:
         a,b,c=_int(1,mean+3),_int(1,mean+3),_int(1,mean+3); x=mean*4-a-b-c
         if x > 0:
             break
-    return (f"The mean of {a}, {b}, {c} and x is {mean}. Find x.", "Total = mean × number of values.", str(x), f"Step 1: Required total = {mean} × 4 = {mean*4}.\nStep 2: Known total = {a+b+c}.\nStep 3: x = {mean*4} - {a+b+c} = {x}.")
+    return (f"The mean of {a}, {b}, {c} and x is {mean}. Find x.", "Total = mean × number of values.", str(x), f"Step 1: Required total = {mean} × 4 = {mean*4}.\nStep 2: Known total = {a+b+c}.\nStep 3: x = {mean*4} - {a+b+c} = {x}.\nStep 4: Check the mean: ({a} + {b} + {c} + {x}) ÷ 4 = {mean*4} ÷ 4 = {mean}.")
 
 
 def _binary_division_steps(value: int) -> str:
@@ -383,7 +387,7 @@ def _binary_place_value_steps(binary: str) -> str:
 
 def _number_bases(level):
     if level == "Easy":
-        value = _int(4, 31)
+        value = _int(1, 31)
         answer = format(value, "b")
         return (
             f"Write {value} in base two.",
@@ -468,6 +472,7 @@ def _polygon_angles(level):
         "Step 1: The exterior angles of a polygon add to 360°.\n"
         f"Step 2: In a regular polygon they are equal, so n × {exterior_angle}° = 360°.\n"
         f"Step 3: n = 360 ÷ {exterior_angle} = {sides}.\n"
+        f"Step 4: Check one full turn: {sides} × {exterior_angle}° = 360°.\n"
         f"Therefore, the polygon has {sides} sides.",
     )
 
@@ -496,9 +501,11 @@ def _averages(level):
 
 
 def _standard_form(level):
-    coefficient = _int(11, 99); exponent = _int(2, 6); value = coefficient * 10 ** (exponent-1)
+    coefficient = _int(10 if level == "Easy" else 11, 99)
+    exponent = _int(2, 6)
+    value = coefficient * 10 ** (exponent - 1)
     if level == "Easy":
-        return (f"Write {value:,} in standard form.", "Move the decimal point until the first number is between 1 and 10.", f"{coefficient/10:g}*10^{exponent}", f"Step 1: Move the decimal point {exponent} places left.\nStep 2: This gives {coefficient/10:g} × 10^{exponent}.\nTherefore, the answer is {coefficient/10:g} × 10^{exponent}.")
+        return (f"Write {value:,} in standard form.", "Move the decimal point until the first number is at least 1 and less than 10.", f"{coefficient/10:g}*10^{exponent}", f"Step 1: Move the decimal point {exponent} places left.\nStep 2: This gives {coefficient/10:g} × 10^{exponent}.\nTherefore, the answer is {coefficient/10:g} × 10^{exponent}.")
     if level == "Medium":
         return (f"Write {coefficient/10:g} × 10^{exponent} as an ordinary number.", "Move the decimal point to the right by the exponent.", str(value), f"Step 1: The exponent {exponent} means move the decimal point {exponent} places right.\nStep 2: This gives {value}.\nTherefore, the answer is {value:,}.")
     multiplier = _int(2, 8); product = coefficient*multiplier/10
@@ -517,7 +524,7 @@ def _bearings(level):
 
 def _probability(level):
     favourable, other = _int(1, 10), _int(2, 12); result = Fraction(favourable, favourable+other)
-    return (f"A bag contains {favourable} red and {other} blue counters. Find the probability of selecting red.", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total counters = {favourable} + {other} = {favourable+other}.\nStep 2: P(red) = {favourable}/{favourable+other}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
+    return (f"A bag contains {favourable} red and {other} blue counters. One counter is selected at random, with each counter equally likely to be selected. Find the probability of selecting red.", "Use favourable outcomes divided by total outcomes.", _fraction(result), f"Step 1: Total counters = {favourable} + {other} = {favourable+other}.\nStep 2: P(red) = {favourable}/{favourable+other}.\nStep 3: Simplify. Therefore, the answer is {_fraction(result)}.")
 
 
 def _number_types(level):
@@ -537,7 +544,7 @@ def _quadratics(level):
     a, b = _int(1, 12), _int(1, 12); middle=a+b; product=a*b
     if level == "Easy":
         return (f"Factorise x² + {middle}x + {product}.", "Find two numbers whose sum is the x coefficient and product is the constant.", f"(x+{a})(x+{b})", f"Step 1: {a} + {b} = {middle} and {a} × {b} = {product}.\nStep 2: Use these in two brackets.\nTherefore, the factorisation is (x + {a})(x + {b}).")
-    return (f"Solve x² + {middle}x + {product} = 0.", "Factorise, then set each bracket equal to zero.", f"-{a},-{b}", f"Step 1: Factorise as (x + {a})(x + {b}) = 0.\nStep 2: x + {a} = 0 or x + {b} = 0.\nTherefore, x = -{a} or x = -{b}.")
+    return (f"Solve x² + {middle}x + {product} = 0.", "Factorise, then set each bracket equal to zero.", f"-{a},-{b}", f"Step 1: Factorise as (x + {a})(x + {b}) = 0.\nStep 2: A product is zero only if at least one factor is zero, so x + {a} = 0 or x + {b} = 0.\nTherefore, x = -{a} or x = -{b}.")
 
 
 def _formulae(level):
@@ -554,25 +561,27 @@ def _simultaneous(level):
     if level == "Challenge":
         x, y = _int(1, 15), _int(1, 15)
         coefficient = _int(2, 5)
-        total = x + y
-        weighted_total = coefficient * x + y
+        y_coefficient = _int(2, 4)
+        total = x + y_coefficient * y
+        weighted_total = coefficient * x + y_coefficient * y
         difference = weighted_total - total
         return (
-            f"Solve x + y = {total} and {coefficient}x + y = {weighted_total}.",
+            f"Solve x + {y_coefficient}y = {total} and {coefficient}x + {y_coefficient}y = {weighted_total}.",
             "Subtract the first equation from the second to eliminate y.",
             f"x={x},y={y}",
-            f"Step 1: Label the equations: (1) x + y = {total}; "
-            f"(2) {coefficient}x + y = {weighted_total}.\n"
+            f"Step 1: Label the equations: (1) x + {y_coefficient}y = {total}; "
+            f"(2) {coefficient}x + {y_coefficient}y = {weighted_total}.\n"
             f"Step 2: Subtract (1) from (2): ({coefficient}x - x) + "
-            f"(y - y) = {weighted_total} - {total}, so "
+            f"({y_coefficient}y - {y_coefficient}y) = {weighted_total} - {total}, so "
             f"{coefficient - 1}x = {difference}.\n"
             f"Step 3: Divide both sides by {coefficient - 1}: "
             f"x = {difference} ÷ {coefficient - 1} = {x}.\n"
-            f"Step 4: Substitute into (1): {x} + y = {total}, so "
-            f"y = {total} - {x} = {y}.\n"
-            f"Step 5: Check (1): {x} + {y} = {total}. "
-            f"Check (2): {coefficient}({x}) + {y} = "
-            f"{coefficient*x} + {y} = {weighted_total}.\n"
+            f"Step 4: Substitute into (1): {x} + {y_coefficient}y = {total}, so "
+            f"{y_coefficient}y = {total} - {x} = {y_coefficient*y}. "
+            f"Divide by {y_coefficient} to get y = {y}.\n"
+            f"Step 5: Check (1): {x} + {y_coefficient}({y}) = {total}. "
+            f"Check (2): {coefficient}({x}) + {y_coefficient}({y}) = "
+            f"{coefficient*x} + {y_coefficient*y} = {weighted_total}.\n"
             f"Both equations hold; therefore, x = {x}, y = {y}.",
         )
     x, y = _int(1, 15), _int(1, 15)
@@ -596,7 +605,7 @@ def _simultaneous(level):
 
 def _similar_shapes(level):
     scale, side = _int(2, 6), _int(2, 15); image=scale*side
-    return (f"Two shapes are similar. A {side} cm side on the smaller shape corresponds to {image} cm on the larger. Find the scale factor.", "Divide the larger corresponding side by the smaller one.", str(scale), f"Step 1: Scale factor = {image} ÷ {side}.\nStep 2: {image} ÷ {side} = {scale}.\nTherefore, the scale factor is {scale}.")
+    return (f"Two shapes are similar. A {side} cm side on the smaller shape corresponds to {image} cm on the larger. Find the scale factor from the smaller shape to the larger shape.", "Divide the larger corresponding side by the smaller one.", str(scale), f"Step 1: Scale factor = {image} ÷ {side}.\nStep 2: {image} ÷ {side} = {scale}.\nTherefore, the scale factor is {scale}.")
 
 
 def _trigonometry(level):
@@ -604,7 +613,7 @@ def _trigonometry(level):
     ratio = _pick(("sin", "cos", "tan"))
     values = {"sin": Fraction(opposite,hypotenuse), "cos": Fraction(adjacent,hypotenuse), "tan": Fraction(opposite,adjacent)}
     names = {"sin":"opposite/hypotenuse", "cos":"adjacent/hypotenuse", "tan":"opposite/adjacent"}
-    return (f"In a right-angled triangle, opposite = {opposite} cm, adjacent = {adjacent} cm and hypotenuse = {hypotenuse} cm. Find {ratio} θ.", f"Use {ratio} θ = {names[ratio]}.", _fraction(values[ratio]), f"Step 1: {ratio} θ = {names[ratio]}.\nStep 2: Substitute the given sides and simplify.\nTherefore, {ratio} θ = {_fraction(values[ratio])}.")
+    return (f"In a right-angled triangle, the side opposite angle θ is {opposite} cm, the adjacent leg is {adjacent} cm and the hypotenuse is {hypotenuse} cm. Find {ratio} θ.", f"Use {ratio} θ = {names[ratio]}.", _fraction(values[ratio]), f"Step 1: {ratio} θ = {names[ratio]}.\nStep 2: Substitute the given sides and simplify.\nTherefore, {ratio} θ = {_fraction(values[ratio])}.")
 
 
 def _pie_charts(level):
@@ -622,7 +631,7 @@ def _algebraic_fractions(level):
         f"Simplify ({top}x)/({bottom}x), where x is not zero.",
         "Cancel the common nonzero factor x, then reduce the fraction.",
         answer,
-        f"Step 1: Cancel x because x is not zero. This leaves {top}/{bottom}.\n"
+        f"Step 1: Divide the numerator and denominator by the same nonzero factor x: ({top}x ÷ x)/({bottom}x ÷ x) = {top}/{bottom}.\n"
         f"Step 2: Reduce the fraction. Therefore, the answer is {answer}.",
     )
 
@@ -640,5 +649,6 @@ def _plane_shapes_and_scale(level):
         str(map_length),
         f"Step 1: Each centimetre represents {kilometres_per_cm} km.\n"
         f"Step 2: {actual_distance} ÷ {kilometres_per_cm} = {map_length}.\n"
+        f"Step 3: Check: {map_length} cm × {kilometres_per_cm} km per cm = {actual_distance} km, the distance between the towns.\n"
         f"Therefore, the map distance is {map_length} cm.",
     )
