@@ -302,7 +302,7 @@ def _linear_inequalities(level):
         return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nTherefore, the answer is {x}.")
     if level == "Medium":
         coefficient = _int(2, 6); c = _int(1, 10); bound = coefficient * (x + 1) + c
-        return (f"Solve {coefficient}x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x < {bound-c}.\nStep 2: x < {x+1}.\nThe greatest whole-number value is {x}.")
+        return (f"Solve {coefficient}x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x < {bound-c}.\nStep 2: Divide both sides by positive {coefficient}, keeping the inequality direction: x < {bound-c} ÷ {coefficient} = {x+1}.\nThe greatest whole-number value is {x}.")
     coefficient = _int(2, 6); c = _int(1, 10); bound = coefficient * x - c
     return (f"Solve {coefficient}x - {c} ≥ {bound}. What is the least whole-number value of x?", f"Add {c}, then divide by {coefficient}.", str(x), f"Step 1: {coefficient}x ≥ {bound+c}.\nStep 2: x ≥ {x}.\nThe least whole-number value is {x}.")
 
