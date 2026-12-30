@@ -468,6 +468,7 @@ def _polygon_angles(level):
         "Step 1: The exterior angles of a polygon add to 360°.\n"
         f"Step 2: In a regular polygon they are equal, so n × {exterior_angle}° = 360°.\n"
         f"Step 3: n = 360 ÷ {exterior_angle} = {sides}.\n"
+        f"Step 4: Check one full turn: {sides} × {exterior_angle}° = 360°.\n"
         f"Therefore, the polygon has {sides} sides.",
     )
 
