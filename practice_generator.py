@@ -290,7 +290,7 @@ def _inequalities_graphs(level):
         return (f"Solve x + {c} < {bound}. What is the greatest whole-number value of x?", f"Subtract {c} from both sides.", str(x), f"Step 1: x < {bound-c}.\nStep 2: The greatest whole number below {bound-c} is {x}.\nTherefore, the answer is {x}.")
     if level == "Medium":
         m,x,c=_int(2,6),_int(1,8),_int(-5,8); y=m*x+c
-        return (f"For y = {m}x {'+' if c>=0 else '-'} {abs(c)}, find y when x = {x}.", "Substitute the value of x.", str(y), f"Step 1: Substitute x = {x}.\nStep 2: y = {m}({x}) {'+' if c>=0 else '-'} {abs(c)} = {y}.\nTherefore, y = {y}.")
+        return (f"For y = {m}x {'+' if c>=0 else '-'} {abs(c)}, find y when x = {x}.", "Substitute the value of x.", str(y), f"Step 1: Substitute x = {x}.\nStep 2: Multiply first: {m} × {x} = {m*x}.\nStep 3: y = {m*x} {'+' if c>=0 else '-'} {abs(c)} = {y}.\nTherefore, y = {y}.")
     x1,y1=_int(0,5),_int(0,8); gradient=_int(2,6); dx=_int(2,6); x2=x1+dx; y2=y1+gradient*dx
     return (f"Find the gradient between ({x1}, {y1}) and ({x2}, {y2}).", "Use change in y divided by change in x.", str(gradient), f"Step 1: Change in y = {y2} - {y1} = {y2-y1}.\nStep 2: Change in x = {x2} - {x1} = {dx}.\nGradient = {y2-y1} ÷ {dx} = {gradient}.")
 
@@ -310,7 +310,7 @@ def _linear_inequalities(level):
 def _linear_graphs(level):
     if level == "Easy":
         m, x, c = _int(2, 6), _int(1, 8), _int(-5, 8); y = m*x+c
-        return (f"For y = {m}x {'+' if c>=0 else '-'} {abs(c)}, find y when x = {x}.", "Substitute the value of x.", str(y), f"Step 1: Substitute x = {x}.\nStep 2: y = {m}({x}) {'+' if c>=0 else '-'} {abs(c)} = {y}.\nTherefore, y = {y}.")
+        return (f"For y = {m}x {'+' if c>=0 else '-'} {abs(c)}, find y when x = {x}.", "Substitute the value of x.", str(y), f"Step 1: Substitute x = {x}.\nStep 2: Multiply first: {m} × {x} = {m*x}.\nStep 3: y = {m*x} {'+' if c>=0 else '-'} {abs(c)} = {y}.\nTherefore, y = {y}.")
     x1, y1 = _int(0, 5), _int(0, 8); gradient = _int(2, 6); dx = _int(2, 6); x2 = x1+dx; y2 = y1+gradient*dx
     if level == "Medium":
         return (f"Find the gradient between ({x1}, {y1}) and ({x2}, {y2}).", "Use change in y divided by change in x.", str(gradient), f"Step 1: Change in y = {y2-y1}.\nStep 2: Change in x = {dx}.\nGradient = {y2-y1} ÷ {dx} = {gradient}.")
