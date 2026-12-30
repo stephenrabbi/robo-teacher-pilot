@@ -357,7 +357,7 @@ def _statistics_probability(level):
         a,b,c=_int(1,mean+3),_int(1,mean+3),_int(1,mean+3); x=mean*4-a-b-c
         if x > 0:
             break
-    return (f"The mean of {a}, {b}, {c} and x is {mean}. Find x.", "Total = mean × number of values.", str(x), f"Step 1: Required total = {mean} × 4 = {mean*4}.\nStep 2: Known total = {a+b+c}.\nStep 3: x = {mean*4} - {a+b+c} = {x}.")
+    return (f"The mean of {a}, {b}, {c} and x is {mean}. Find x.", "Total = mean × number of values.", str(x), f"Step 1: Required total = {mean} × 4 = {mean*4}.\nStep 2: Known total = {a+b+c}.\nStep 3: x = {mean*4} - {a+b+c} = {x}.\nStep 4: Check the mean: ({a} + {b} + {c} + {x}) ÷ 4 = {mean*4} ÷ 4 = {mean}.")
 
 
 def _binary_division_steps(value: int) -> str:
