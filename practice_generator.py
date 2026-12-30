@@ -197,7 +197,8 @@ def _algebra(level):
 def _ratio_percentage(level):
     if level == "Easy":
         percent=_pick((10,20,25,50)); base=_pick((40,60,80,100,120,200)); answer=base*percent//100
-        return (f"What is {percent}% of {base}?", "Write the percentage over 100, then multiply.", str(answer), f"Step 1: {percent}% = {percent}/100.\nStep 2: {percent}/100 × {base} = {answer}.\nTherefore, the answer is {answer}.")
+        share = Fraction(percent, 100)
+        return (f"What is {percent}% of {base}?", "Write the percentage over 100, then multiply.", str(answer), f"Step 1: {percent}% = {percent}/100 = {share}.\nStep 2: Divide {base} by {share.denominator}: {base} ÷ {share.denominator} = {answer}.\nTherefore, the answer is {answer}.")
     if level == "Medium":
         a,b=_int(2,6),_int(3,8); unit=_int(5,20); total=(a+b)*unit; larger=max(a,b)*unit
         return (f"Share {total} in the ratio {a}:{b}. What is the larger share?", f"There are {a+b} parts altogether.", str(larger), f"Step 1: Total parts = {a} + {b} = {a+b}.\nStep 2: One part = {total} ÷ {a+b} = {unit}.\nStep 3: The larger share is {max(a,b)} × {unit} = {larger}.")
