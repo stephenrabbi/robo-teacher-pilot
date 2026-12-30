@@ -496,9 +496,11 @@ def _averages(level):
 
 
 def _standard_form(level):
-    coefficient = _int(11, 99); exponent = _int(2, 6); value = coefficient * 10 ** (exponent-1)
+    coefficient = _int(10 if level == "Easy" else 11, 99)
+    exponent = _int(2, 6)
+    value = coefficient * 10 ** (exponent - 1)
     if level == "Easy":
-        return (f"Write {value:,} in standard form.", "Move the decimal point until the first number is between 1 and 10.", f"{coefficient/10:g}*10^{exponent}", f"Step 1: Move the decimal point {exponent} places left.\nStep 2: This gives {coefficient/10:g} × 10^{exponent}.\nTherefore, the answer is {coefficient/10:g} × 10^{exponent}.")
+        return (f"Write {value:,} in standard form.", "Move the decimal point until the first number is at least 1 and less than 10.", f"{coefficient/10:g}*10^{exponent}", f"Step 1: Move the decimal point {exponent} places left.\nStep 2: This gives {coefficient/10:g} × 10^{exponent}.\nTherefore, the answer is {coefficient/10:g} × 10^{exponent}.")
     if level == "Medium":
         return (f"Write {coefficient/10:g} × 10^{exponent} as an ordinary number.", "Move the decimal point to the right by the exponent.", str(value), f"Step 1: The exponent {exponent} means move the decimal point {exponent} places right.\nStep 2: This gives {value}.\nTherefore, the answer is {value:,}.")
     multiplier = _int(2, 8); product = coefficient*multiplier/10
