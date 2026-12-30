@@ -554,25 +554,27 @@ def _simultaneous(level):
     if level == "Challenge":
         x, y = _int(1, 15), _int(1, 15)
         coefficient = _int(2, 5)
-        total = x + y
-        weighted_total = coefficient * x + y
+        y_coefficient = _int(2, 4)
+        total = x + y_coefficient * y
+        weighted_total = coefficient * x + y_coefficient * y
         difference = weighted_total - total
         return (
-            f"Solve x + y = {total} and {coefficient}x + y = {weighted_total}.",
+            f"Solve x + {y_coefficient}y = {total} and {coefficient}x + {y_coefficient}y = {weighted_total}.",
             "Subtract the first equation from the second to eliminate y.",
             f"x={x},y={y}",
-            f"Step 1: Label the equations: (1) x + y = {total}; "
-            f"(2) {coefficient}x + y = {weighted_total}.\n"
+            f"Step 1: Label the equations: (1) x + {y_coefficient}y = {total}; "
+            f"(2) {coefficient}x + {y_coefficient}y = {weighted_total}.\n"
             f"Step 2: Subtract (1) from (2): ({coefficient}x - x) + "
-            f"(y - y) = {weighted_total} - {total}, so "
+            f"({y_coefficient}y - {y_coefficient}y) = {weighted_total} - {total}, so "
             f"{coefficient - 1}x = {difference}.\n"
             f"Step 3: Divide both sides by {coefficient - 1}: "
             f"x = {difference} ÷ {coefficient - 1} = {x}.\n"
-            f"Step 4: Substitute into (1): {x} + y = {total}, so "
-            f"y = {total} - {x} = {y}.\n"
-            f"Step 5: Check (1): {x} + {y} = {total}. "
-            f"Check (2): {coefficient}({x}) + {y} = "
-            f"{coefficient*x} + {y} = {weighted_total}.\n"
+            f"Step 4: Substitute into (1): {x} + {y_coefficient}y = {total}, so "
+            f"{y_coefficient}y = {total} - {x} = {y_coefficient*y}. "
+            f"Divide by {y_coefficient} to get y = {y}.\n"
+            f"Step 5: Check (1): {x} + {y_coefficient}({y}) = {total}. "
+            f"Check (2): {coefficient}({x}) + {y_coefficient}({y}) = "
+            f"{coefficient*x} + {y_coefficient*y} = {weighted_total}.\n"
             f"Both equations hold; therefore, x = {x}, y = {y}.",
         )
     x, y = _int(1, 15), _int(1, 15)
