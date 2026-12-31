@@ -480,7 +480,7 @@ def _polygon_angles(level):
 def _data_presentation(level):
     categories = _int(4, 12); each = _int(2, 9); total = categories*each
     if level == "Easy":
-        return (f"A pictogram uses one symbol for {each} learners. How many learners do {categories} symbols represent?", "Multiply the number of symbols by the key value.", str(total), f"Step 1: One symbol represents {each} learners.\nStep 2: {categories} × {each} = {total}.\nTherefore, the pictogram represents {total} learners.")
+        return (f"A pictogram uses one symbol for {each} learners. How many learners do {categories} symbols represent?", "Multiply the number of symbols by the key value.", str(total), f"Step 1: One symbol represents {each} learners.\nStep 2: {categories} × {each} = {total}.\nStep 3: Check using the key: {total} learners ÷ {each} learners per symbol = {categories} symbols.\nTherefore, the pictogram represents {total} learners.")
     frequencies = [_int(2, 12) for _ in range(4)]; answer = sum(frequencies)
     if level == "Medium":
         values = ", ".join(map(str, frequencies))
